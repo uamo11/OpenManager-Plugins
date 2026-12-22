@@ -3,10 +3,38 @@
   "schemaVersion": 1,
   "id": "org.openmanager.run-python",
   "name": "Python Runner",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "uamo11",
-  "description": "Run .py scripts directly from OpenManager files in the built-in terminal",
+  "category": "Scripting",
+  "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/preview.png"
+  ],
+  "description": "Run .py scripts directly from OpenManager files. Auto-detects python3, python, and Termux paths with configurable binary, unbuffered output, and root mode.",
   "permissions": ["terminal.exec", "file.read"],
+  "settings": [
+    {
+      "key": "python_bin",
+      "title": "Python binary path",
+      "type": "string",
+      "defaultValue": "",
+      "description": "Optional custom path (e.g. /data/data/com.termux/files/usr/bin/python3). Leave empty for auto-detection."
+    },
+    {
+      "key": "unbuffered",
+      "title": "Unbuffered output (-u)",
+      "type": "bool",
+      "defaultValue": "false",
+      "description": "Print script output immediately without buffering."
+    },
+    {
+      "key": "use_root",
+      "title": "Run as root (Termux)",
+      "type": "bool",
+      "defaultValue": "false",
+      "description": "Launch the terminal session with su so OpenManager can execute Termux python3."
+    }
+  ],
   "actions": [
     {
       "id": "run_py",
@@ -16,7 +44,7 @@
       "icon": "terminal",
       "runner": {
         "kind": "terminal_command",
-        "commandTemplate": "if command -v python3 >/dev/null 2>&1; then python3 {path}; elif command -v python >/dev/null 2>&1; then python {path}; else echo 'python3 not found'; fi",
+        "commandTemplate": "_om_py={setting.python_bin}; _om_u={setting.unbuffered}; _om_tlib=''; if [ -n \"$_om_py\" ] && [ -x \"$_om_py\" ]; then _om_bin=\"$_om_py\"; elif [ -n \"$_om_py\" ] && command -v \"$_om_py\" >/dev/null 2>&1; then _om_bin=\"$_om_py\"; elif command -v python3 >/dev/null 2>&1; then _om_bin=python3; elif command -v python >/dev/null 2>&1; then _om_bin=python; elif [ -n \"$PREFIX\" ] && [ -x \"$PREFIX/bin/python3\" ]; then _om_bin=\"$PREFIX/bin/python3\"; elif [ -x /data/data/com.termux/files/usr/bin/python3 ]; then _om_bin=/data/data/com.termux/files/usr/bin/python3; _om_tlib=/data/data/com.termux/files/usr/lib; else echo 'Python 3 was not found in this shell.'; echo 'Install Termux (pkg install python) and enable Run as root in Plugins -> Python Runner -> Settings,'; echo 'or enter your python3 binary path there.'; exit 127; fi; if [ -n \"$_om_tlib\" ] && [ \"$_om_u\" = true ]; then env -u PYTHONHOME LD_LIBRARY_PATH=\"$_om_tlib\" \"$_om_bin\" -u {path}; elif [ -n \"$_om_tlib\" ]; then env -u PYTHONHOME LD_LIBRARY_PATH=\"$_om_tlib\" \"$_om_bin\" {path}; elif [ \"$_om_u\" = true ]; then \"$_om_bin\" -u {path}; else \"$_om_bin\" {path}; fi",
         "cwd": "{dir}"
       }
     }

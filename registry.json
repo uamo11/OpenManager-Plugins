@@ -8,12 +8,12 @@
       "format": "omplugin",
       "id": "org.openmanager.run-python",
       "name": "Python Runner",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "uamo11",
-      "description": "Run .py scripts directly from OpenManager files in the built-in terminal",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/run-python-1.0.0.omplugin",
-      "sha256": "c950a5e9d011cca91768626f232024da5c646618369a3eea980959dc4fd39784",
-      "sizeBytes": 2156,
+      "description": "Run .py scripts directly from OpenManager files. Auto-detects python3, python, and Termux paths with configurable binary, unbuffered output, and root mode.",
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/run-python-1.1.0.omplugin",
+      "sha256": "9630f0696907abda29ddb5bcede7501bbb911d6f80367cac1ab875e345439078",
+      "sizeBytes": 4128,
       "permissions": [
         "terminal.exec",
         "file.read"
@@ -21,18 +21,46 @@
       "tags": [
         "plugin",
         "run-python"
+      ],
+      "category": "Scripting",
+      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/preview.png"
+      ],
+      "settings": [
+        {
+          "key": "python_bin",
+          "title": "Python binary path",
+          "type": "string",
+          "defaultValue": "",
+          "description": "Optional custom path (e.g. /data/data/com.termux/files/usr/bin/python3). Leave empty for auto-detection."
+        },
+        {
+          "key": "unbuffered",
+          "title": "Unbuffered output (-u)",
+          "type": "bool",
+          "defaultValue": "false",
+          "description": "Print script output immediately without buffering."
+        },
+        {
+          "key": "use_root",
+          "title": "Run as root (Termux)",
+          "type": "bool",
+          "defaultValue": "false",
+          "description": "Launch the terminal session with su so OpenManager can execute Termux python3."
+        }
       ]
     },
     {
       "format": "omplugin",
       "id": "org.openmanager.text-translator",
       "name": "Text Translator",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "uamo11",
-      "description": "Translate selected text right inside OpenManager's text editor",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/text-translator-1.0.0.omplugin",
-      "sha256": "f0dc454749181602120864ae75b8d19e9bf94832721e857b7b614bea5198146d",
-      "sizeBytes": 3140,
+      "description": "Translate selected text right inside OpenManager's text editor with an 11-language picker and in-dialog cache.",
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/text-translator-1.1.0.omplugin",
+      "sha256": "4013214867fac1f6a9060587b43d146d54bc924eb024435d2e91a98c878c2177",
+      "sizeBytes": 3686,
       "permissions": [
         "network.https",
         "editor.selection"
@@ -40,22 +68,54 @@
       "tags": [
         "plugin",
         "text-translator"
+      ],
+      "category": "Editor",
+      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/text-translator/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/text-translator/preview.png"
+      ],
+      "settings": [
+        {
+          "key": "default_lang",
+          "title": "Default target language",
+          "type": "select",
+          "defaultValue": "es",
+          "options": [
+            "es",
+            "en",
+            "zh-CN",
+            "ru",
+            "id",
+            "pt",
+            "vi",
+            "ja",
+            "ko",
+            "fr",
+            "de"
+          ],
+          "description": "Language chosen when opening the translation dialog."
+        }
       ]
     },
     {
       "format": "omtheme",
       "id": "org.openmanager.theme.cyber-emerald",
       "name": "Cyber Emerald",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "uamo11",
       "description": "Deep obsidian surfaces with emerald accents and custom terminal, drawer, toolbar, and bottom-bar icons",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/cyber-emerald-1.0.0.omtheme",
-      "sha256": "83b76403074342687c461b74ab01305444cf55eada3b9b693a9c1e00fe0d3357",
-      "sizeBytes": 15982,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/cyber-emerald-1.1.0.omtheme",
+      "sha256": "5eb2cda822438c1086bca45f37fc22644872a9d9245450b3cc535db8760c5318",
+      "sizeBytes": 18543,
       "permissions": [],
       "tags": [
         "theme",
         "dark"
+      ],
+      "category": "Themes",
+      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/themes/cyber-emerald/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/themes/cyber-emerald/preview.png"
       ]
     }
   ]

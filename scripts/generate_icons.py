@@ -274,11 +274,22 @@ def translator_icon():
     ]
 
 
+def cyber_emerald_icon():
+    gem = polygon([(48, 16), (76, 40), (48, 80), (20, 40)], 3.5)
+    inner = polygon([(48, 28), (64, 41), (48, 66), (32, 41)], 1.5)
+    return tile(EMERALD) + [
+        (gem, (BRIGHT, EMERALD)),
+        (inner, OBSIDIAN),
+        (polygon([(48, 34), (56, 42), (48, 56), (40, 42)], 1.0), PALE),
+    ]
+
+
 def all_icons():
     icons = {f"themes/cyber-emerald/icons/{slot}.png": layers
              for slot, layers in theme_icons().items()}
     icons["plugins/run-python/icon.png"] = python_icon()
     icons["plugins/text-translator/icon.png"] = translator_icon()
+    icons["themes/cyber-emerald/icon.png"] = cyber_emerald_icon()
     return icons
 
 

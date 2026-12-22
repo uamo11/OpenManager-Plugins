@@ -3,10 +3,25 @@
   "schemaVersion": 1,
   "id": "org.openmanager.text-translator",
   "name": "Text Translator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "uamo11",
-  "description": "Translate selected text right inside OpenManager's text editor",
+  "category": "Editor",
+  "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/text-translator/preview.png"
+  ],
+  "description": "Translate selected text right inside OpenManager's text editor with an 11-language picker and in-dialog cache.",
   "permissions": ["network.https", "editor.selection"],
+  "settings": [
+    {
+      "key": "default_lang",
+      "title": "Default target language",
+      "type": "select",
+      "defaultValue": "es",
+      "options": ["es", "en", "zh-CN", "ru", "id", "pt", "vi", "ja", "ko", "fr", "de"],
+      "description": "Language chosen when opening the translation dialog."
+    }
+  ],
   "actions": [
     {
       "id": "translate_selection",

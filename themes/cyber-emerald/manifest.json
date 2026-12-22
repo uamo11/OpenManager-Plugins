@@ -3,8 +3,12 @@
   "schemaVersion": 1,
   "id": "org.openmanager.theme.cyber-emerald",
   "name": "Cyber Emerald",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "uamo11",
+  "category": "Themes",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/themes/cyber-emerald/preview.png"
+  ],
   "description": "Deep obsidian surfaces with emerald accents and custom terminal, drawer, toolbar, and bottom-bar icons",
   "mode": "dark",
   "colors": {

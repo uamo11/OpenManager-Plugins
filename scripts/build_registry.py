@@ -24,7 +24,8 @@ DIST = ROOT / "dist"
 REGISTRY = ROOT / "registry.json"
 
 HOMEPAGE = "https://github.com/uamo11/OpenManager-Plugins"
-DOWNLOAD_BASE = "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/"
+RAW_BASE = "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/"
+DOWNLOAD_BASE = RAW_BASE + "dist/"
 SCHEMA_VERSION = 1
 ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 ICON_SIZE = 96
@@ -36,14 +37,18 @@ NAME_RE = re.compile(r"[a-z][a-z0-9_]*")
 EXTENSION_RE = re.compile(r"[a-z0-9]+")
 COLOR_RE = re.compile(r"#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})")
 LANG_RE = re.compile(r"[a-z]{2,3}(-[A-Za-z]{2,4})?")
-PLACEHOLDER_RE = re.compile(r"\{(\w+)\}")
+PLACEHOLDER_RE = re.compile(r"\{([a-z0-9_.]+)\}")
+SETTING_KEY_RE = re.compile(r"[a-z0-9_]{1,40}")
 
 PERMISSIONS = {"terminal.exec", "file.read", "network.https", "editor.selection"}
 ACTION_TYPES = {"file_action", "editor_selection"}
 RUNNER_PERMISSION = {"terminal_command": "terminal.exec", "http_translate": "network.https"}
-PLACEHOLDERS = {"path", "dir"}
+PLACEHOLDERS = {"path", "dir", "name", "stem", "ext"}
+SETTING_TYPES = {"string", "bool", "select", "int"}
 
 COMMON_KEYS = {"format", "schemaVersion", "id", "name", "version", "author", "description"}
+OPTIONAL_PLUGIN_KEYS = {"category", "icon", "screenshots", "settings"}
+OPTIONAL_THEME_KEYS = {"category", "screenshots"}
 COLOR_KEYS = {
     "accent", "toolbarBg", "appBarBg", "activePanelBg", "inactivePanelBg", "paneDivider",
     "bottomBarBg", "drawerBg", "drawerHeaderBg", "drawerCircleBg", "dialogBg", "cardBg",
@@ -75,11 +80,39 @@ def is_text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def check_keys(obj, expected, where):
+def check_keys(obj, expected, where, optional=frozenset()):
     require(isinstance(obj, dict), f"{where} must be an object")
-    missing, unknown = expected - obj.keys(), obj.keys() - expected
+    missing = expected - obj.keys()
+    unknown = obj.keys() - expected - optional
     require(not missing, f"{where}: missing {sorted(missing)}")
     require(not unknown, f"{where}: unknown {sorted(unknown)}")
+
+
+def check_settings(settings, where="settings"):
+    require(isinstance(settings, list) and len(settings) <= 24, f"{where} must be a list (<= 24)")
+    seen = set()
+    for index, setting in enumerate(settings):
+        s_where = f"{where}[{index}]"
+        check_keys(setting, {"key", "title", "type"}, s_where, {"defaultValue", "options", "description"})
+        require(matches(SETTING_KEY_RE, setting["key"]), f"{s_where}: invalid key")
+        require(setting["key"] not in seen, f"{s_where}: duplicate key {setting['key']!r}")
+        seen.add(setting["key"])
+        require(is_text(setting["title"]), f"{s_where}: title must be non-empty")
+        require(setting["type"] in SETTING_TYPES, f"{s_where}: invalid type {setting['type']!r}")
+        if setting["type"] == "select":
+            opts = setting.get("options")
+            require(isinstance(opts, list) and opts and all(is_text(o) for o in opts),
+                    f"{s_where}: select requires non-empty options list")
+    return seen
+
+
+def check_screenshots(screenshots, where="screenshots"):
+    require(isinstance(screenshots, list) and len(screenshots) <= 8, f"{where} must be a list (<= 8)")
+    for shot in screenshots:
+        require(is_text(shot), f"{where}: URL must be non-empty")
+        url = urlsplit(shot)
+        require(url.scheme == "https" and url.hostname and "@" not in url.netloc,
+                f"{where}: must be an https:// URL without credentials: {shot!r}")
 
 
 def unique_object(pairs):
@@ -113,7 +146,7 @@ def check_common(manifest, fmt):
         require(is_text(manifest[key]), f"{key} must be a non-empty string")
 
 
-def check_runner(runner, permissions, where):
+def check_runner(runner, permissions, where, setting_keys=frozenset()):
     require(isinstance(runner, dict), f"{where}: runner must be an object")
     kind = runner.get("kind")
     require(isinstance(kind, str) and kind in RUNNER_PERMISSION,
@@ -122,9 +155,10 @@ def check_runner(runner, permissions, where):
             f"{where}: {kind} requires permission {RUNNER_PERMISSION[kind]}")
     if kind == "terminal_command":
         check_keys(runner, {"kind", "commandTemplate", "cwd"}, f"{where}.runner")
+        allowed_placeholders = PLACEHOLDERS | {f"setting.{k}" for k in setting_keys}
         for key in ("commandTemplate", "cwd"):
             require(is_text(runner[key]), f"{where}: {key} must be a non-empty string")
-            unknown = set(PLACEHOLDER_RE.findall(runner[key])) - PLACEHOLDERS
+            unknown = set(PLACEHOLDER_RE.findall(runner[key])) - allowed_placeholders
             require(not unknown, f"{where}: unknown placeholders in {key}: {sorted(unknown)}")
         require(".." not in runner["cwd"].split("/"), f"{where}: cwd must not contain '..'")
     else:
@@ -142,8 +176,14 @@ def check_runner(runner, permissions, where):
 
 
 def check_plugin(folder, manifest):
-    check_keys(manifest, COMMON_KEYS | {"permissions", "actions"}, "manifest")
+    check_keys(manifest, COMMON_KEYS | {"permissions", "actions"}, "manifest", OPTIONAL_PLUGIN_KEYS)
     check_common(manifest, "omplugin")
+    setting_keys = check_settings(manifest.get("settings", []))
+    if "screenshots" in manifest:
+        check_screenshots(manifest["screenshots"])
+    if "category" in manifest:
+        require(is_text(manifest["category"]) and len(manifest["category"]) <= 32,
+                "category must be a non-empty string (<= 32 chars)")
     permissions = manifest["permissions"]
     require(isinstance(permissions, list) and all(isinstance(p, str) for p in permissions),
             "permissions must be a list of strings")
@@ -178,23 +218,30 @@ def check_plugin(folder, manifest):
         else:
             require("editor.selection" in permissions,
                     f"{where}: editor_selection requires editor.selection")
-        check_runner(action["runner"], permissions, where)
+        check_runner(action["runner"], permissions, where, setting_keys)
 
-    check_icon(folder, "icon.png")
-    return {"icon.png"}
+    icon_rel = manifest.get("icon", "icon.png")
+    check_icon(folder, icon_rel)
+    return {icon_rel}
 
 
 def check_theme(folder, manifest):
-    check_keys(manifest, COMMON_KEYS | {"mode", "colors", "icons"}, "manifest")
+    check_keys(manifest, COMMON_KEYS | {"mode", "colors", "icons"}, "manifest", OPTIONAL_THEME_KEYS)
     check_common(manifest, "omtheme")
+    if "screenshots" in manifest:
+        check_screenshots(manifest["screenshots"])
     require(manifest["mode"] in ("dark", "light"), "mode must be 'dark' or 'light'")
     check_keys(manifest["colors"], COLOR_KEYS, "colors")
     for key, value in manifest["colors"].items():
         require(matches(COLOR_RE, value), f"colors.{key}: expected #RRGGBB or #AARRGGBB")
     check_keys(manifest["icons"], ICON_SLOTS, "icons")
-    for relative in manifest["icons"].values():
+    assets = set(manifest["icons"].values())
+    for relative in assets:
         check_icon(folder, relative)
-    return set(manifest["icons"].values())
+    if (folder / "icon.png").is_file():
+        check_icon(folder, "icon.png")
+        assets.add("icon.png")
+    return assets
 
 
 KINDS = (
@@ -211,9 +258,9 @@ def package_files(folder, assets):
         require(not path.is_symlink(), f"symlinks are not allowed: {relative}")
         if path.is_file() and not any(part.startswith(".") for part in relative.parts):
             found[relative.as_posix()] = path
-    extra = found.keys() - assets - {"manifest.json"}
+    extra = found.keys() - assets - {"manifest.json", "preview.png"}
     require(not extra, f"files not referenced by the manifest: {sorted(extra)}")
-    return found
+    return {k: v for k, v in found.items() if k != "preview.png"}
 
 
 def build_zip(files):
@@ -272,6 +319,20 @@ def build_all():
                 "permissions": manifest["permissions"] if item_type == "plugin" else [],
                 "tags": [item_type, manifest["mode"]] if item_type == "theme" else [item_type, folder.name],
             }
+            if manifest.get("category"):
+                entry["category"] = manifest["category"]
+            elif item_type == "theme":
+                entry["category"] = "Themes"
+            icon_rel = manifest.get("icon", "icon.png") if item_type == "plugin" else "icon.png"
+            if (folder / icon_rel).is_file():
+                entry["iconUrl"] = f"{RAW_BASE}{directory}/{folder.name}/{icon_rel}"
+            shots = list(manifest.get("screenshots", []))
+            if not shots and (folder / "preview.png").is_file():
+                shots = [f"{RAW_BASE}{directory}/{folder.name}/preview.png"]
+            if shots:
+                entry["screenshots"] = shots
+            if manifest.get("settings"):
+                entry["settings"] = manifest["settings"]
             registry["items"].append(entry)
     if errors:
         raise ManifestError("\n".join(errors))
