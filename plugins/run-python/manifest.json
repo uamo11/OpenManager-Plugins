@@ -1,0 +1,24 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "id": "org.openmanager.run-python",
+  "name": "Python Runner",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "description": "Run .py scripts directly from OpenManager files in the built-in terminal",
+  "permissions": ["terminal.exec", "file.read"],
+  "actions": [
+    {
+      "id": "run_py",
+      "type": "file_action",
+      "title": "Run Python",
+      "extensions": ["py"],
+      "icon": "terminal",
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "if command -v python3 >/dev/null 2>&1; then python3 {path}; elif command -v python >/dev/null 2>&1; then python {path}; else echo 'python3 not found'; fi",
+        "cwd": "{dir}"
+      }
+    }
+  ]
+}

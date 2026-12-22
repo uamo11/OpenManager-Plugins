@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "name": "OpenManager Plugins",
+  "description": "Official plugins (.omplugin) and themes (.omtheme) for OpenManager",
+  "homepage": "https://github.com/uamo11/OpenManager-Plugins",
+  "items": [
+    {
+      "format": "omplugin",
+      "id": "org.openmanager.run-python",
+      "name": "Python Runner",
+      "version": "1.0.0",
+      "author": "uamo11",
+      "description": "Run .py scripts directly from OpenManager files in the built-in terminal",
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/run-python-1.0.0.omplugin",
+      "sha256": "c950a5e9d011cca91768626f232024da5c646618369a3eea980959dc4fd39784",
+      "sizeBytes": 2156,
+      "permissions": [
+        "terminal.exec",
+        "file.read"
+      ],
+      "tags": [
+        "plugin",
+        "run-python"
+      ]
+    },
+    {
+      "format": "omplugin",
+      "id": "org.openmanager.text-translator",
+      "name": "Text Translator",
+      "version": "1.0.0",
+      "author": "uamo11",
+      "description": "Translate selected text right inside OpenManager's text editor",
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/text-translator-1.0.0.omplugin",
+      "sha256": "f0dc454749181602120864ae75b8d19e9bf94832721e857b7b614bea5198146d",
+      "sizeBytes": 3140,
+      "permissions": [
+        "network.https",
+        "editor.selection"
+      ],
+      "tags": [
+        "plugin",
+        "text-translator"
+      ]
+    },
+    {
+      "format": "omtheme",
+      "id": "org.openmanager.theme.cyber-emerald",
+      "name": "Cyber Emerald",
+      "version": "1.0.0",
+      "author": "uamo11",
+      "description": "Deep obsidian surfaces with emerald accents and custom terminal, drawer, toolbar, and bottom-bar icons",
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/cyber-emerald-1.0.0.omtheme",
+      "sha256": "83b76403074342687c461b74ab01305444cf55eada3b9b693a9c1e00fe0d3357",
+      "sizeBytes": 15982,
+      "permissions": [],
+      "tags": [
+        "theme",
+        "dark"
+      ]
+    }
+  ]
+}

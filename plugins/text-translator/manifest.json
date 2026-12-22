@@ -1,0 +1,24 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "id": "org.openmanager.text-translator",
+  "name": "Text Translator",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "description": "Translate selected text right inside OpenManager's text editor",
+  "permissions": ["network.https", "editor.selection"],
+  "actions": [
+    {
+      "id": "translate_selection",
+      "type": "editor_selection",
+      "title": "Translate (Plugin)",
+      "icon": "translate",
+      "runner": {
+        "kind": "http_translate",
+        "endpoint": "https://translate.googleapis.com/translate_a/single",
+        "defaultTargetLang": "es",
+        "timeoutMs": 6000
+      }
+    }
+  ]
+}

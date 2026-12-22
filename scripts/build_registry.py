@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""Validate, package and index every plugin and theme in this repository.
+
+Usage:
+    python3 scripts/build_registry.py           # build dist/ and registry.json
+    python3 scripts/build_registry.py --check   # verify they are up to date
+
+Only the Python standard library is needed.
+"""
+
+import argparse
+import hashlib
+import io
+import json
+import re
+import struct
+import sys
+import zipfile
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parent.parent
+DIST = ROOT / "dist"
+REGISTRY = ROOT / "registry.json"
+
+HOMEPAGE = "https://github.com/uamo11/OpenManager-Plugins"
+DOWNLOAD_BASE = "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/"
+SCHEMA_VERSION = 1
+ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
+ICON_SIZE = 96
+
+ID_RE = re.compile(r"[a-z][a-z0-9]*(\.[a-z0-9]+(-[a-z0-9]+)*)+")
+VERSION_RE = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
+SLUG_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+NAME_RE = re.compile(r"[a-z][a-z0-9_]*")
+EXTENSION_RE = re.compile(r"[a-z0-9]+")
+COLOR_RE = re.compile(r"#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})")
+LANG_RE = re.compile(r"[a-z]{2,3}(-[A-Za-z]{2,4})?")
+PLACEHOLDER_RE = re.compile(r"\{(\w+)\}")
+
+PERMISSIONS = {"terminal.exec", "file.read", "network.https", "editor.selection"}
+ACTION_TYPES = {"file_action", "editor_selection"}
+RUNNER_PERMISSION = {"terminal_command": "terminal.exec", "http_translate": "network.https"}
+PLACEHOLDERS = {"path", "dir"}
+
+COMMON_KEYS = {"format", "schemaVersion", "id", "name", "version", "author", "description"}
+COLOR_KEYS = {
+    "accent", "toolbarBg", "appBarBg", "activePanelBg", "inactivePanelBg", "paneDivider",
+    "bottomBarBg", "drawerBg", "drawerHeaderBg", "drawerCircleBg", "dialogBg", "cardBg",
+    "screenBg", "textPrimary", "filePrimaryText", "textSecondary", "iconTint",
+    "drawerIconTint", "dividerLineColor",
+}
+ICON_SLOTS = {
+    "terminal_send", "terminal_stop", "terminal_audit", "terminal_copy", "terminal_more",
+    "nav_about", "nav_exit", "nav_terminal", "nav_editor", "nav_apps", "nav_settings",
+    "toolbar_back", "toolbar_menu", "toolbar_more",
+    "bottom_home", "bottom_add", "bottom_swap",
+}
+
+
+class ManifestError(Exception):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise ManifestError(message)
+
+
+def matches(regex, value):
+    return isinstance(value, str) and regex.fullmatch(value) is not None
+
+
+def is_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def check_keys(obj, expected, where):
+    require(isinstance(obj, dict), f"{where} must be an object")
+    missing, unknown = expected - obj.keys(), obj.keys() - expected
+    require(not missing, f"{where}: missing {sorted(missing)}")
+    require(not unknown, f"{where}: unknown {sorted(unknown)}")
+
+
+def unique_object(pairs):
+    obj = dict(pairs)
+    require(len(obj) == len(pairs), "duplicate keys in manifest.json")
+    return obj
+
+
+def check_icon(folder, relative):
+    require(is_text(relative), "icon path must be a non-empty string")
+    require(not relative.startswith("/") and "\\" not in relative and ":" not in relative
+            and all(part not in ("", ".", "..") for part in relative.split("/")),
+            f"unsafe icon path: {relative!r}")
+    path = folder / relative
+    require(path.is_file(), f"icon not found: {relative}")
+    data = path.read_bytes()
+    require(data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR" and len(data) > 33,
+            f"not a PNG file: {relative}")
+    width, height, depth, color_type = struct.unpack(">IIBB", data[16:26])
+    require((width, height, depth, color_type) == (ICON_SIZE, ICON_SIZE, 8, 6),
+            f"icon must be a {ICON_SIZE}x{ICON_SIZE} 8-bit RGBA PNG: {relative}")
+
+
+def check_common(manifest, fmt):
+    require(manifest["format"] == fmt, f"format must be {fmt!r}")
+    require(type(manifest["schemaVersion"]) is int and manifest["schemaVersion"] == SCHEMA_VERSION,
+            f"schemaVersion must be {SCHEMA_VERSION}")
+    require(matches(ID_RE, manifest["id"]), f"invalid id: {manifest['id']!r}")
+    require(matches(VERSION_RE, manifest["version"]), "version must look like 1.2.3")
+    for key in ("name", "author", "description"):
+        require(is_text(manifest[key]), f"{key} must be a non-empty string")
+
+
+def check_runner(runner, permissions, where):
+    require(isinstance(runner, dict), f"{where}: runner must be an object")
+    kind = runner.get("kind")
+    require(isinstance(kind, str) and kind in RUNNER_PERMISSION,
+            f"{where}: runner kind not allowed: {kind!r}")
+    require(RUNNER_PERMISSION[kind] in permissions,
+            f"{where}: {kind} requires permission {RUNNER_PERMISSION[kind]}")
+    if kind == "terminal_command":
+        check_keys(runner, {"kind", "commandTemplate", "cwd"}, f"{where}.runner")
+        for key in ("commandTemplate", "cwd"):
+            require(is_text(runner[key]), f"{where}: {key} must be a non-empty string")
+            unknown = set(PLACEHOLDER_RE.findall(runner[key])) - PLACEHOLDERS
+            require(not unknown, f"{where}: unknown placeholders in {key}: {sorted(unknown)}")
+        require(".." not in runner["cwd"].split("/"), f"{where}: cwd must not contain '..'")
+    else:
+        check_keys(runner, {"kind", "endpoint", "defaultTargetLang", "timeoutMs"},
+                   f"{where}.runner")
+        require(is_text(runner["endpoint"]), f"{where}: endpoint must be a string")
+        url = urlsplit(runner["endpoint"])
+        require(url.scheme == "https" and url.hostname and "@" not in url.netloc,
+                f"{where}: endpoint must be an https:// URL without credentials")
+        require(matches(LANG_RE, runner["defaultTargetLang"]),
+                f"{where}: invalid defaultTargetLang")
+        timeout = runner["timeoutMs"]
+        require(type(timeout) is int and 1000 <= timeout <= 30000,
+                f"{where}: timeoutMs must be between 1000 and 30000")
+
+
+def check_plugin(folder, manifest):
+    check_keys(manifest, COMMON_KEYS | {"permissions", "actions"}, "manifest")
+    check_common(manifest, "omplugin")
+    permissions = manifest["permissions"]
+    require(isinstance(permissions, list) and all(isinstance(p, str) for p in permissions),
+            "permissions must be a list of strings")
+    require(len(set(permissions)) == len(permissions), "duplicate permissions")
+    unknown = set(permissions) - PERMISSIONS
+    require(not unknown, f"permissions not allowed: {sorted(unknown)}")
+
+    actions = manifest["actions"]
+    require(isinstance(actions, list) and actions, "actions must be a non-empty list")
+    seen = set()
+    for index, action in enumerate(actions):
+        where = f"actions[{index}]"
+        require(isinstance(action, dict), f"{where} must be an object")
+        kind = action.get("type")
+        require(isinstance(kind, str) and kind in ACTION_TYPES,
+                f"{where}: type not allowed: {kind!r}")
+        keys = {"id", "type", "title", "icon", "runner"}
+        if kind == "file_action":
+            keys.add("extensions")
+        check_keys(action, keys, where)
+        require(matches(NAME_RE, action["id"]), f"{where}: invalid id")
+        require(action["id"] not in seen, f"{where}: duplicate id {action['id']!r}")
+        seen.add(action["id"])
+        require(is_text(action["title"]), f"{where}: title must be a non-empty string")
+        require(matches(NAME_RE, action["icon"]), f"{where}: icon must be a built-in icon name")
+        if kind == "file_action":
+            extensions = action["extensions"]
+            require(isinstance(extensions, list) and extensions
+                    and all(matches(EXTENSION_RE, e) for e in extensions),
+                    f"{where}: extensions must be lowercase and without a dot")
+            require("file.read" in permissions, f"{where}: file_action requires file.read")
+        else:
+            require("editor.selection" in permissions,
+                    f"{where}: editor_selection requires editor.selection")
+        check_runner(action["runner"], permissions, where)
+
+    check_icon(folder, "icon.png")
+    return {"icon.png"}
+
+
+def check_theme(folder, manifest):
+    check_keys(manifest, COMMON_KEYS | {"mode", "colors", "icons"}, "manifest")
+    check_common(manifest, "omtheme")
+    require(manifest["mode"] in ("dark", "light"), "mode must be 'dark' or 'light'")
+    check_keys(manifest["colors"], COLOR_KEYS, "colors")
+    for key, value in manifest["colors"].items():
+        require(matches(COLOR_RE, value), f"colors.{key}: expected #RRGGBB or #AARRGGBB")
+    check_keys(manifest["icons"], ICON_SLOTS, "icons")
+    for relative in manifest["icons"].values():
+        check_icon(folder, relative)
+    return set(manifest["icons"].values())
+
+
+KINDS = (
+    ("plugins", "plugin", ".omplugin", check_plugin),
+    ("themes", "theme", ".omtheme", check_theme),
+)
+
+
+def package_files(folder, assets):
+    """Return the files to ship, rejecting anything the manifest does not use."""
+    found = {}
+    for path in folder.rglob("*"):
+        relative = path.relative_to(folder)
+        require(not path.is_symlink(), f"symlinks are not allowed: {relative}")
+        if path.is_file() and not any(part.startswith(".") for part in relative.parts):
+            found[relative.as_posix()] = path
+    extra = found.keys() - assets - {"manifest.json"}
+    require(not extra, f"files not referenced by the manifest: {sorted(extra)}")
+    return found
+
+
+def build_zip(files):
+    """Build byte-for-byte reproducible ZIP data.
+
+    Entries are stored, not deflated: deflate output varies between zlib
+    versions, and the PNGs are already compressed.
+    """
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_STORED) as archive:
+        for name in sorted(files):
+            info = zipfile.ZipInfo(name, ZIP_TIMESTAMP)
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, files[name].read_bytes())
+    return buffer.getvalue()
+
+
+def build_all():
+    """Return (packages by filename, registry), or raise with every error found."""
+    packages, errors, seen_ids = {}, [], set()
+    registry = {
+        "schemaVersion": SCHEMA_VERSION,
+        "name": "OpenManager Plugins",
+        "description": "Official plugins (.omplugin) and themes (.omtheme) for OpenManager",
+        "homepage": HOMEPAGE,
+        "items": [],
+    }
+    for directory, item_type, suffix, check in KINDS:
+        fmt = "omplugin" if item_type == "plugin" else "omtheme"
+        for manifest_path in sorted((ROOT / directory).glob("*/manifest.json")):
+            folder = manifest_path.parent
+            try:
+                require(matches(SLUG_RE, folder.name), "folder name must be kebab-case")
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"),
+                                      object_pairs_hook=unique_object)
+                assets = check(folder, manifest)
+                require(manifest["id"] not in seen_ids, f"duplicate id: {manifest['id']}")
+                data = build_zip(package_files(folder, assets))
+            except (ManifestError, ValueError, OSError) as error:
+                errors.append(f"{directory}/{folder.name}: {error}")
+                continue
+            seen_ids.add(manifest["id"])
+            filename = f"{folder.name}-{manifest['version']}{suffix}"
+            packages[filename] = data
+            entry = {
+                "format": fmt,
+                "id": manifest["id"],
+                "name": manifest["name"],
+                "version": manifest["version"],
+                "author": manifest["author"],
+                "description": manifest["description"],
+                "downloadUrl": DOWNLOAD_BASE + filename,
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "sizeBytes": len(data),
+                "permissions": manifest["permissions"] if item_type == "plugin" else [],
+                "tags": [item_type, manifest["mode"]] if item_type == "theme" else [item_type, folder.name],
+            }
+            registry["items"].append(entry)
+    if errors:
+        raise ManifestError("\n".join(errors))
+    return packages, registry
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true",
+                        help="verify dist/ and registry.json without writing anything")
+    args = parser.parse_args()
+
+    try:
+        packages, registry = build_all()
+    except ManifestError as error:
+        print(error, file=sys.stderr)
+        return 1
+
+    outputs = {DIST / name: data for name, data in packages.items()}
+    outputs[REGISTRY] = (json.dumps(registry, indent=2, ensure_ascii=False) + "\n").encode()
+
+    if args.check:
+        stale = [path.relative_to(ROOT).as_posix() for path, data in outputs.items()
+                 if not path.is_file() or path.read_bytes() != data]
+        if stale:
+            print("out of date: " + ", ".join(stale), file=sys.stderr)
+            return 1
+    else:
+        DIST.mkdir(exist_ok=True)
+        for path, data in outputs.items():
+            path.write_bytes(data)
+
+    for entry in registry["items"]:
+        filename = entry["downloadUrl"].rsplit("/", 1)[1]
+        print(f"{entry['sha256']}  {entry['sizeBytes']:>6}  {filename}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

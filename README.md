@@ -1,0 +1,42 @@
+# OpenManager Plugins & Themes
+
+Official multi-plugin and multi-theme GitHub repository for **OpenManager** (`.omplugin` and `.omtheme`).
+
+A single GitHub repository can host any number of plugins and themes using one `registry.json` index at the repository root.
+
+## How to add this repository in OpenManager
+
+OpenManager pre-registers this repository by default. To add any community GitHub repository:
+
+1. Open **Tools → Extensions & Themes** in OpenManager.
+2. Go to the **Repos** tab and tap **Add GitHub repo**.
+3. Paste `owner/repo` or `https://github.com/owner/repo` (or a direct `https://.../registry.json` URL).
+4. Browse, review declared permissions, and install with automatic **SHA-256 verification**.
+
+## Included packages
+
+### Plugins (`.omplugin`)
+| Package | ID | Description | Permissions |
+| --- | --- | --- | --- |
+| `dist/run-python-1.0.0.omplugin` | `org.openmanager.run-python` | Adds **Run Python** when opening/managing `.py` files and runs them safely in the built-in terminal. | `terminal.exec`, `file.read` |
+| `dist/text-translator-1.0.0.omplugin` | `org.openmanager.text-translator` | Adds **Translate (Plugin)** to the text editor selection menu via HTTPS. | `network.https`, `editor.selection` |
+
+### Themes (`.omtheme`)
+| Package | ID | Description | Mode |
+| --- | --- | --- | --- |
+| `dist/cyber-emerald-1.0.0.omtheme` | `org.openmanager.theme.cyber-emerald` | Deep obsidian palette with emerald accents and **17 custom 96×96 RGBA icons** (including `terminal_send`, terminal toolbar, drawer, top toolbar, and bottom bar). | `dark` |
+
+## Security & Performance
+
+- **Declarative, sandboxed manifests only** — no arbitrary DEX, native `.so`, or reflection code is loaded.
+- **Sub-100 ms runtime** — OpenManager pre-indexes installed manifests into a single cached `index.json` and keeps custom theme icons in an in-memory `LruCache`.
+- **Verified installs** — strict central-directory ZIP validation (blocks zip-slip, symlinks, zip bombs > 50×, duplicate names), SHA-256 verification, SSRF-blocked HTTPS checks, and automatic POSIX single-quote escaping for shell commands.
+
+## Build & validate
+
+```bash
+python3 scripts/build_registry.py
+python3 scripts/build_registry.py --check
+```
+
+See [SCHEMA.md](SCHEMA.md) for the complete v1 format specification.
