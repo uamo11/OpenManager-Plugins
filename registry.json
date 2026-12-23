@@ -55,12 +55,12 @@
       "format": "omplugin",
       "id": "org.openmanager.text-translator",
       "name": "Text Translator",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "uamo11",
       "description": "Translate selected text right inside OpenManager's text editor with an 11-language picker and in-dialog cache.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/text-translator-1.1.0.omplugin",
-      "sha256": "4013214867fac1f6a9060587b43d146d54bc924eb024435d2e91a98c878c2177",
-      "sizeBytes": 3686,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/text-translator-1.2.0.omplugin",
+      "sha256": "4982c715e248ba53ee82e8398612ca4ebfa9ef5882641136ca46fc512a382396",
+      "sizeBytes": 3399,
       "permissions": [
         "network.https",
         "editor.selection"
