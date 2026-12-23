@@ -10,12 +10,17 @@
   "screenshots": [
     "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/preview.png"
   ],
-  "description": "Run .py scripts directly from OpenManager files. Auto-detects python3, python, and Termux paths with configurable binary, unbuffered output, and root mode.",
-  "permissions": [
-    "terminal.exec",
-    "file.read"
-  ],
+  "description": "Run .py scripts directly from OpenManager files. Uses built-in PocketPy (om-py, ~470 KB, no root or Termux) automatically, or prefers custom/system/Termux Python 3 when available.",
+  "permissions": ["terminal.exec", "file.read"],
   "settings": [
+    {
+      "key": "engine",
+      "title": "Python engine",
+      "type": "select",
+      "defaultValue": "auto",
+      "options": ["auto", "embedded", "system"],
+      "description": "auto prefers system/Termux python3 and falls back to built-in PocketPy (om-py)."
+    },
     {
       "key": "python_bin",
       "title": "Python binary path",
@@ -43,13 +48,11 @@
       "id": "run_py",
       "type": "file_action",
       "title": "Run Python",
-      "extensions": [
-        "py"
-      ],
+      "extensions": ["py"],
       "icon": "terminal",
       "runner": {
         "kind": "terminal_command",
-        "commandTemplate": "_om_py={setting.python_bin}; _om_u={setting.unbuffered}; _om_tlib=''; if [ -n \"$_om_py\" ] && [ -x \"$_om_py\" ]; then _om_bin=\"$_om_py\"; elif [ -n \"$_om_py\" ] && command -v \"$_om_py\" >/dev/null 2>&1; then _om_bin=\"$_om_py\"; elif command -v python3 >/dev/null 2>&1; then _om_bin=python3; elif command -v python >/dev/null 2>&1; then _om_bin=python; elif [ -n \"$PREFIX\" ] && [ -x \"$PREFIX/bin/python3\" ]; then _om_bin=\"$PREFIX/bin/python3\"; elif [ -x /data/data/com.termux/files/usr/bin/python3 ]; then _om_bin=/data/data/com.termux/files/usr/bin/python3; _om_tlib=/data/data/com.termux/files/usr/lib; else echo 'Python 3 was not found in this shell.'; echo 'Install Termux (pkg install python) and enable Run as root in Plugins -> Python Runner -> Settings,'; echo 'or enter your python3 binary path there.'; exit 127; fi; if [ -n \"$_om_tlib\" ] && [ \"$_om_u\" = true ]; then env -u PYTHONHOME LD_LIBRARY_PATH=\"$_om_tlib\" \"$_om_bin\" -u {path}; elif [ -n \"$_om_tlib\" ]; then env -u PYTHONHOME LD_LIBRARY_PATH=\"$_om_tlib\" \"$_om_bin\" {path}; elif [ \"$_om_u\" = true ]; then \"$_om_bin\" -u {path}; else \"$_om_bin\" {path}; fi",
+        "commandTemplate": "_om_eng={setting.engine}; _om_py={setting.python_bin}; _om_u={setting.unbuffered}; _om_bin=''; _om_tlib=''; if [ \"$_om_eng\" = embedded ] && command -v om-py >/dev/null 2>&1; then _om_bin=om-py; else if [ -n \"$_om_py\" ] && [ -x \"$_om_py\" ]; then _om_bin=\"$_om_py\"; elif [ -n \"$_om_py\" ] && command -v \"$_om_py\" >/dev/null 2>&1; then _om_bin=\"$_om_py\"; elif command -v python3 >/dev/null 2>&1; then _om_bin=python3; elif command -v python >/dev/null 2>&1; then _om_bin=python; elif [ -n \"$PREFIX\" ] && [ -x \"$PREFIX/bin/python3\" ]; then _om_bin=\"$PREFIX/bin/python3\"; elif [ -x /data/data/com.termux/files/usr/bin/python3 ]; then _om_bin=/data/data/com.termux/files/usr/bin/python3; _om_tlib=/data/data/com.termux/files/usr/lib; fi; if [ -z \"$_om_bin\" ] && [ \"$_om_eng\" != system ] && command -v om-py >/dev/null 2>&1; then _om_bin=om-py; fi; fi; if [ -z \"$_om_bin\" ]; then echo 'Python 3 was not found. Update OpenManager to v3.6.22+ for built-in om-py,'; echo 'or configure Termux python3 in Plugins -> Python Runner -> Settings.'; exit 127; fi; if [ -n \"$_om_tlib\" ] && [ \"$_om_u\" = true ]; then env -u PYTHONHOME LD_LIBRARY_PATH=\"$_om_tlib\" \"$_om_bin\" -u {path}; elif [ -n \"$_om_tlib\" ]; then env -u PYTHONHOME LD_LIBRARY_PATH=\"$_om_tlib\" \"$_om_bin\" {path}; elif [ \"$_om_u\" = true ]; then \"$_om_bin\" -u {path}; else \"$_om_bin\" {path}; fi",
         "cwd": "{dir}"
       }
     }

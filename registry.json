@@ -10,10 +10,10 @@
       "name": "Python Runner",
       "version": "1.2.0",
       "author": "uamo11",
-      "description": "Run .py scripts directly from OpenManager files. Auto-detects python3, python, and Termux paths with configurable binary, unbuffered output, and root mode.",
+      "description": "Run .py scripts directly from OpenManager files. Uses built-in PocketPy (om-py, ~470 KB, no root or Termux) automatically, or prefers custom/system/Termux Python 3 when available.",
       "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/run-python-1.2.0.omplugin",
-      "sha256": "173b1d410634fdea5fe552e650dae093b0fef5655a4c5e5486e5e5176e765810",
-      "sizeBytes": 5355,
+      "sha256": "7b9bc24f0cd0b23aa80d39b260584f2d176ca7488c1d8056559db6b0c3c141a3",
+      "sizeBytes": 5859,
       "permissions": [
         "terminal.exec",
         "file.read"
@@ -28,6 +28,18 @@
         "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/preview.png"
       ],
       "settings": [
+        {
+          "key": "engine",
+          "title": "Python engine",
+          "type": "select",
+          "defaultValue": "auto",
+          "options": [
+            "auto",
+            "embedded",
+            "system"
+          ],
+          "description": "auto prefers system/Termux python3 and falls back to built-in PocketPy (om-py)."
+        },
         {
           "key": "python_bin",
           "title": "Python binary path",
