@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "org.openmanager.run-python",
   "name": "Python Runner",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "uamo11",
   "category": "Scripting",
   "icon": "icon.png",
@@ -11,7 +11,10 @@
     "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/preview.png"
   ],
   "description": "Run .py scripts directly from OpenManager files. Auto-detects python3, python, and Termux paths with configurable binary, unbuffered output, and root mode.",
-  "permissions": ["terminal.exec", "file.read"],
+  "permissions": [
+    "terminal.exec",
+    "file.read"
+  ],
   "settings": [
     {
       "key": "python_bin",
@@ -40,7 +43,9 @@
       "id": "run_py",
       "type": "file_action",
       "title": "Run Python",
-      "extensions": ["py"],
+      "extensions": [
+        "py"
+      ],
       "icon": "terminal",
       "runner": {
         "kind": "terminal_command",

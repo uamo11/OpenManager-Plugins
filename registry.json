@@ -8,12 +8,12 @@
       "format": "omplugin",
       "id": "org.openmanager.run-python",
       "name": "Python Runner",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "uamo11",
       "description": "Run .py scripts directly from OpenManager files. Auto-detects python3, python, and Termux paths with configurable binary, unbuffered output, and root mode.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/run-python-1.1.0.omplugin",
-      "sha256": "9630f0696907abda29ddb5bcede7501bbb911d6f80367cac1ab875e345439078",
-      "sizeBytes": 4128,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/run-python-1.2.0.omplugin",
+      "sha256": "173b1d410634fdea5fe552e650dae093b0fef5655a4c5e5486e5e5176e765810",
+      "sizeBytes": 5355,
       "permissions": [
         "terminal.exec",
         "file.read"
