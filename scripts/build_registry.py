@@ -29,6 +29,8 @@ DOWNLOAD_BASE = RAW_BASE + "dist/"
 SCHEMA_VERSION = 1
 ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 ICON_SIZE = 96
+# icon.png is shown bigger in the store: up to 54 dp, 216 px on the densest phones.
+STORE_ICON_SIZES = range(96, 513)
 
 ID_RE = re.compile(r"[a-z][a-z0-9]*(\.[a-z0-9]+(-[a-z0-9]+)*)+")
 VERSION_RE = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
@@ -113,6 +115,8 @@ def check_screenshots(screenshots, where="screenshots"):
         url = urlsplit(shot)
         require(url.scheme == "https" and url.hostname and "@" not in url.netloc,
                 f"{where}: must be an https:// URL without credentials: {shot!r}")
+        if shot.startswith(RAW_BASE):
+            require((ROOT / shot[len(RAW_BASE):]).is_file(), f"{where}: not in the repository: {shot!r}")
 
 
 def unique_object(pairs):
@@ -121,7 +125,7 @@ def unique_object(pairs):
     return obj
 
 
-def check_icon(folder, relative):
+def check_icon(folder, relative, sizes=(ICON_SIZE,)):
     require(is_text(relative), "icon path must be a non-empty string")
     require(not relative.startswith("/") and "\\" not in relative and ":" not in relative
             and all(part not in ("", ".", "..") for part in relative.split("/")),
@@ -132,8 +136,8 @@ def check_icon(folder, relative):
     require(data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR" and len(data) > 33,
             f"not a PNG file: {relative}")
     width, height, depth, color_type = struct.unpack(">IIBB", data[16:26])
-    require((width, height, depth, color_type) == (ICON_SIZE, ICON_SIZE, 8, 6),
-            f"icon must be a {ICON_SIZE}x{ICON_SIZE} 8-bit RGBA PNG: {relative}")
+    require(width == height and width in sizes and (depth, color_type) == (8, 6),
+            f"icon must be a square 8-bit RGBA PNG of {min(sizes)} to {max(sizes)} px: {relative}")
 
 
 def check_common(manifest, fmt):
@@ -221,7 +225,7 @@ def check_plugin(folder, manifest):
         check_runner(action["runner"], permissions, where, setting_keys)
 
     icon_rel = manifest.get("icon", "icon.png")
-    check_icon(folder, icon_rel)
+    check_icon(folder, icon_rel, STORE_ICON_SIZES)
     return {icon_rel}
 
 
@@ -239,7 +243,7 @@ def check_theme(folder, manifest):
     for relative in assets:
         check_icon(folder, relative)
     if (folder / "icon.png").is_file():
-        check_icon(folder, "icon.png")
+        check_icon(folder, "icon.png", STORE_ICON_SIZES)
         assets.add("icon.png")
     return assets
 
@@ -256,6 +260,9 @@ def package_files(folder, assets):
     for path in folder.rglob("*"):
         relative = path.relative_to(folder)
         require(not path.is_symlink(), f"symlinks are not allowed: {relative}")
+        # Screenshots are downloaded when the details are opened, not installed.
+        if relative.parts[0] == "screenshots":
+            continue
         if path.is_file() and not any(part.startswith(".") for part in relative.parts):
             found[relative.as_posix()] = path
     extra = found.keys() - assets - {"manifest.json", "preview.png"}
@@ -325,7 +332,9 @@ def build_all():
                 entry["category"] = "Themes"
             icon_rel = manifest.get("icon", "icon.png") if item_type == "plugin" else "icon.png"
             if (folder / icon_rel).is_file():
-                entry["iconUrl"] = f"{RAW_BASE}{directory}/{folder.name}/{icon_rel}"
+                # Up to 3.6.22 the app kept an image forever: a new icon needs a new address.
+                digest = hashlib.sha256((folder / icon_rel).read_bytes()).hexdigest()[:8]
+                entry["iconUrl"] = f"{RAW_BASE}{directory}/{folder.name}/{icon_rel}?v={digest}"
             shots = list(manifest.get("screenshots", []))
             if not shots and (folder / "preview.png").is_file():
                 shots = [f"{RAW_BASE}{directory}/{folder.name}/preview.png"]

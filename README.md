@@ -18,13 +18,27 @@ OpenManager pre-registers this repository by default. To add any community GitHu
 ### Plugins (`.omplugin`)
 | Package | ID | Description | Permissions |
 | --- | --- | --- | --- |
-| `dist/run-python-1.0.0.omplugin` | `org.openmanager.run-python` | Adds **Run Python** when opening/managing `.py` files and runs them safely in the built-in terminal. | `terminal.exec`, `file.read` |
-| `dist/text-translator-1.0.0.omplugin` | `org.openmanager.text-translator` | Adds **Translate (Plugin)** to the text editor selection menu via HTTPS. | `network.https`, `editor.selection` |
+| `dist/run-python-1.3.0.omplugin` | `org.openmanager.run-python` | Adds **Run Python** when opening/managing `.py` files and runs them safely in the built-in terminal. | `terminal.exec`, `file.read` |
+| `dist/text-translator-1.3.0.omplugin` | `org.openmanager.text-translator` | Adds **Translate (Plugin)** to the text editor selection menu. Free by default, or with your own service (DeepL, Google Cloud, Microsoft, LibreTranslate, OpenAI-compatible) from its settings. | `network.https`, `editor.selection` |
 
 ### Themes (`.omtheme`)
 | Package | ID | Description | Mode |
 | --- | --- | --- | --- |
-| `dist/cyber-emerald-1.0.0.omtheme` | `org.openmanager.theme.cyber-emerald` | Deep obsidian palette with emerald accents and **17 custom 96×96 RGBA icons** (including `terminal_send`, terminal toolbar, drawer, top toolbar, and bottom bar). | `dark` |
+| `dist/cyber-emerald-1.2.0.omtheme` | `org.openmanager.theme.cyber-emerald` | Deep obsidian palette with emerald accents and **17 custom 96×96 RGBA icons** (including `terminal_send`, terminal toolbar, drawer, top toolbar, and bottom bar). | `dark` |
+
+## Screenshots
+
+**Python Runner**
+
+<img src="plugins/run-python/screenshots/run-1-choose.png" width="200"> <img src="plugins/run-python/screenshots/run-2-output.png" width="200"> <img src="plugins/run-python/screenshots/run-3-settings.png" width="200">
+
+**Text Translator**
+
+<img src="plugins/text-translator/screenshots/translate-1-select.png" width="200"> <img src="plugins/text-translator/screenshots/translate-2-result.png" width="200"> <img src="plugins/text-translator/screenshots/translate-3-own-api.png" width="200">
+
+**Cyber Emerald**
+
+<img src="themes/cyber-emerald/screenshots/emerald-1-drawer.png" width="200"> <img src="themes/cyber-emerald/screenshots/emerald-2-terminal.png" width="200">
 
 ## Security & Performance
 
@@ -40,3 +54,8 @@ python3 scripts/build_registry.py --check
 ```
 
 See [SCHEMA.md](SCHEMA.md) for the complete v1 format specification.
+
+## Credits
+
+- Python Runner icon: the [Python logo](https://www.python.org/community/logos/), a trademark of the Python Software Foundation.
+- Text Translator icon: [Flaticon](https://www.flaticon.com/) (icon 8462185).

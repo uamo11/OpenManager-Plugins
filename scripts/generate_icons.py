@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Draw the official 96x96 RGBA PNG icons using only the Python stdlib.
+"""Draw the theme's RGBA PNG icons using only the Python stdlib.
+
+The plugins' icons are logos, not drawn here: see "Credits" in README.md.
 
 Every glyph is a signed distance function (negative inside, in pixels), so
 edges get exact one-pixel anti-aliasing without supersampling.
@@ -17,6 +19,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SIZE = 96
+# The store shows this one bigger than the 24 dp of the others.
+STORE_SCALE = 3
 
 MINT = (0xA7, 0xF3, 0xD0)
 EMERALD = (0x10, 0xB9, 0x81)
@@ -24,8 +28,6 @@ BRIGHT = (0x34, 0xD3, 0x99)
 PALE = (0xEC, 0xFF, 0xF8)
 OBSIDIAN = (0x11, 0x1A, 0x18)
 SURFACE = (0x1E, 0x30, 0x2B)
-PY_BLUE = (0x5A, 0x9F, 0xD4)
-PY_YELLOW = (0xFF, 0xD4, 0x3B)
 
 
 # --- Signed distance primitives ---------------------------------------------
@@ -104,15 +106,15 @@ def bezier(p0, p1, p2, p3, steps=16):
 
 # --- Rasterizer and PNG encoder ---------------------------------------------
 
-def render(layers):
+def render(layers, scale=1):
     """Composite (sdf, color) layers; color is RGB or a (top, bottom) gradient."""
     out = bytearray()
-    for py in range(SIZE):
-        for px in range(SIZE):
-            x, y = px + 0.5, py + 0.5
+    for py in range(SIZE * scale):
+        for px in range(SIZE * scale):
+            x, y = (px + 0.5) / scale, (py + 0.5) / scale
             r = g = b = alpha = 0.0  # premultiplied
             for sdf, color in layers:
-                cov = min(1.0, max(0.0, 0.5 - sdf(x, y)))
+                cov = min(1.0, max(0.0, 0.5 - sdf(x, y) * scale))
                 if cov == 0.0:
                     continue
                 if isinstance(color[0], tuple):
@@ -249,31 +251,6 @@ def tile(border):
     return [(shape, OBSIDIAN), (stroke(shape, 3.5), border)]
 
 
-def python_icon():
-    return tile(PY_BLUE) + [
-        (union(line([(28, 32), (14, 48), (28, 64)], 7),
-               line([(68, 32), (82, 48), (68, 64)], 7)), PY_BLUE),
-        (polygon([(40, 34), (61, 48), (40, 62)], 3.5), PY_YELLOW),
-    ]
-
-
-def translator_icon():
-    back = box(12, 12, 55, 55, 9)
-    front = box(42, 42, 84, 84, 9)
-    return tile(EMERALD) + [
-        (back, SURFACE),
-        (union(line([(20, 38), (28.5, 19), (36, 38)], 5),
-               line([(24, 32), (33, 32)], 4.5)), MINT),
-        # Dark margin that separates the two cards.
-        (cut(grow(front, 3.5), front), OBSIDIAN),
-        (front, (BRIGHT, EMERALD)),
-        (union(line([(63, 48), (63, 52)], 4.5),
-               line([(50, 56), (76, 56)], 4.5),
-               line([(71, 57), (65, 67), (51, 77)], 4.5),
-               line([(55, 57), (61, 67), (75, 77)], 4.5)), OBSIDIAN),
-    ]
-
-
 def cyber_emerald_icon():
     gem = polygon([(48, 16), (76, 40), (48, 80), (20, 40)], 3.5)
     inner = polygon([(48, 28), (64, 41), (48, 66), (32, 41)], 1.5)
@@ -287,9 +264,6 @@ def cyber_emerald_icon():
 def all_icons():
     icons = {f"themes/cyber-emerald/icons/{slot}.png": layers
              for slot, layers in theme_icons().items()}
-    icons["plugins/run-python/icon.png"] = python_icon()
-    icons["plugins/text-translator/icon.png"] = translator_icon()
-    icons["themes/cyber-emerald/icon.png"] = cyber_emerald_icon()
     return icons
 
 
@@ -327,6 +301,9 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(encode_png(SIZE, SIZE, rgba))
         print(f"{path} ({target.stat().st_size} bytes)")
+    size = SIZE * STORE_SCALE
+    icon = render(cyber_emerald_icon(), STORE_SCALE)
+    (ROOT / "themes/cyber-emerald/icon.png").write_bytes(encode_png(size, size, icon))
 
 
 if __name__ == "__main__":

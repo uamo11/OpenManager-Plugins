@@ -8,12 +8,12 @@
       "format": "omplugin",
       "id": "org.openmanager.run-python",
       "name": "Python Runner",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "author": "uamo11",
       "description": "Run .py scripts directly from OpenManager files. Uses built-in PocketPy (om-py, ~470 KB, no root or Termux) automatically, or prefers custom/system/Termux Python 3 when available.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/run-python-1.2.0.omplugin",
-      "sha256": "7b9bc24f0cd0b23aa80d39b260584f2d176ca7488c1d8056559db6b0c3c141a3",
-      "sizeBytes": 5859,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/run-python-1.3.0.omplugin",
+      "sha256": "ff52d1842382426c7822339db10595c6f0b3c2c6e66c147b34d9d9af9196ba12",
+      "sizeBytes": 18083,
       "permissions": [
         "terminal.exec",
         "file.read"
@@ -23,9 +23,11 @@
         "run-python"
       ],
       "category": "Scripting",
-      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/icon.png",
+      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/icon.png?v=87c27095",
       "screenshots": [
-        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/preview.png"
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/screenshots/run-1-choose.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/screenshots/run-2-output.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/screenshots/run-3-settings.png"
       ],
       "settings": [
         {
@@ -67,12 +69,12 @@
       "format": "omplugin",
       "id": "org.openmanager.text-translator",
       "name": "Text Translator",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "author": "uamo11",
-      "description": "Translate selected text right inside OpenManager's text editor with an 11-language picker and in-dialog cache.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/text-translator-1.2.0.omplugin",
-      "sha256": "4982c715e248ba53ee82e8398612ca4ebfa9ef5882641136ca46fc512a382396",
-      "sizeBytes": 3399,
+      "description": "Translate the selected text right inside OpenManager's text editor, in 11 languages. Free and without a key, or with your own service from the settings (OpenManager 3.6.23 or later): DeepL, Google Cloud, Microsoft, LibreTranslate, or any OpenAI-compatible API such as Ollama.",
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/text-translator-1.3.0.omplugin",
+      "sha256": "3d657aa1546ee0f6a0a0386b682f2cec6897aa1fce0883d2eb5031cda874e28e",
+      "sizeBytes": 18831,
       "permissions": [
         "network.https",
         "editor.selection"
@@ -82,9 +84,11 @@
         "text-translator"
       ],
       "category": "Editor",
-      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/text-translator/icon.png",
+      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/text-translator/icon.png?v=71bd6e81",
       "screenshots": [
-        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/text-translator/preview.png"
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/text-translator/screenshots/translate-1-select.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/text-translator/screenshots/translate-2-result.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/text-translator/screenshots/translate-3-own-api.png"
       ],
       "settings": [
         {
@@ -113,21 +117,22 @@
       "format": "omtheme",
       "id": "org.openmanager.theme.cyber-emerald",
       "name": "Cyber Emerald",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "uamo11",
       "description": "Deep obsidian surfaces with emerald accents and custom terminal, drawer, toolbar, and bottom-bar icons",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/cyber-emerald-1.1.0.omtheme",
-      "sha256": "5eb2cda822438c1086bca45f37fc22644872a9d9245450b3cc535db8760c5318",
-      "sizeBytes": 18543,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/cyber-emerald-1.2.0.omtheme",
+      "sha256": "ba34d5a84d0c88b4c4cd7856a6889af5c6dd325373ad45bbeb29fcfd7dc20de1",
+      "sizeBytes": 24222,
       "permissions": [],
       "tags": [
         "theme",
         "dark"
       ],
       "category": "Themes",
-      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/themes/cyber-emerald/icon.png",
+      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/themes/cyber-emerald/icon.png?v=3b045067",
       "screenshots": [
-        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/themes/cyber-emerald/preview.png"
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/themes/cyber-emerald/screenshots/emerald-1-drawer.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/themes/cyber-emerald/screenshots/emerald-2-terminal.png"
       ]
     }
   ]

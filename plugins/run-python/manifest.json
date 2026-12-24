@@ -3,22 +3,31 @@
   "schemaVersion": 1,
   "id": "org.openmanager.run-python",
   "name": "Python Runner",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "uamo11",
   "category": "Scripting",
   "icon": "icon.png",
   "screenshots": [
-    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/preview.png"
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/screenshots/run-1-choose.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/screenshots/run-2-output.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/run-python/screenshots/run-3-settings.png"
   ],
   "description": "Run .py scripts directly from OpenManager files. Uses built-in PocketPy (om-py, ~470 KB, no root or Termux) automatically, or prefers custom/system/Termux Python 3 when available.",
-  "permissions": ["terminal.exec", "file.read"],
+  "permissions": [
+    "terminal.exec",
+    "file.read"
+  ],
   "settings": [
     {
       "key": "engine",
       "title": "Python engine",
       "type": "select",
       "defaultValue": "auto",
-      "options": ["auto", "embedded", "system"],
+      "options": [
+        "auto",
+        "embedded",
+        "system"
+      ],
       "description": "auto prefers system/Termux python3 and falls back to built-in PocketPy (om-py)."
     },
     {
@@ -48,7 +57,9 @@
       "id": "run_py",
       "type": "file_action",
       "title": "Run Python",
-      "extensions": ["py"],
+      "extensions": [
+        "py"
+      ],
       "icon": "terminal",
       "runner": {
         "kind": "terminal_command",

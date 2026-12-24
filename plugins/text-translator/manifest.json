@@ -3,14 +3,16 @@
   "schemaVersion": 1,
   "id": "org.openmanager.text-translator",
   "name": "Text Translator",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "uamo11",
   "category": "Editor",
   "icon": "icon.png",
   "screenshots": [
-    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/text-translator/preview.png"
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/text-translator/screenshots/translate-1-select.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/text-translator/screenshots/translate-2-result.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/text-translator/screenshots/translate-3-own-api.png"
   ],
-  "description": "Translate selected text right inside OpenManager's text editor with an 11-language picker and in-dialog cache.",
+  "description": "Translate the selected text right inside OpenManager's text editor, in 11 languages. Free and without a key, or with your own service from the settings (OpenManager 3.6.23 or later): DeepL, Google Cloud, Microsoft, LibreTranslate, or any OpenAI-compatible API such as Ollama.",
   "permissions": [
     "network.https",
     "editor.selection"
