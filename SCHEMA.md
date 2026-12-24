@@ -52,7 +52,7 @@ A ZIP archive (max 4 MB unpacked, max 64 entries) containing `manifest.json` (an
 
 ### Plugins that bring a program (`tool`, since OpenManager 3.7.0)
 
-The program becomes a command of the terminal, without root or Termux. Needs the permissions `terminal.exec` and `network.https`. In `registry.json` these plugins go in the list `tools`, next to `items`, so older versions do not offer them.
+The program becomes a command of the terminal, without root or Termux. Needs the permissions `terminal.exec` and `network.https`. In `registry.json` these plugins go in the list `tools`, next to `items`, so older versions do not offer them. There they also have `runtime` and `programSizes`: `{"arm64-v8a": {"downloadBytes": 130529652, "installedBytes": 352870066}}`, what the program itself downloads and takes up, without the Alpine it may share. OpenManager 3.8.3 shows them, adding Alpine if it is not installed yet, instead of `sizeBytes`, which is only the package. In this repository they are measured by installing every program: `scripts/measure_sizes.py` (workflow *Measure sizes*) writes `sizes.json`.
 
 | Key | Meaning |
 | --- | --- |

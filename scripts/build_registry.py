@@ -48,6 +48,8 @@ RUNNER_PERMISSION = {"terminal_command": "terminal.exec", "http_translate": "net
 PLACEHOLDERS = {"path", "dir", "name", "stem", "ext"}
 SETTING_TYPES = {"string", "bool", "select", "int", "folder"}
 COMMAND_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
+# What each program downloads and takes up, by phone: scripts/measure_sizes.py.
+SIZES = json.loads((ROOT / "sizes.json").read_text(encoding="utf-8"))
 TOOL_KEYS = {"runtime", "commands", "abis", "downloadMb"}
 OPTIONAL_TOOL_KEYS = {"packages", "install", "files", "release", "version", "env", "packageManager", "ui"}
 
@@ -398,6 +400,10 @@ def build_all():
                 entry["minVersionCode"] = manifest["minVersionCode"]
             if manifest.get("tool"):
                 entry["abis"] = manifest["tool"]["abis"]
+                entry["runtime"] = manifest["tool"]["runtime"]
+                sizes = SIZES.get(manifest["id"], {})
+                require(set(sizes) == set(entry["abis"]), "its program is not in sizes.json: run scripts/measure_sizes.py")
+                entry["programSizes"] = sizes
             registry["tools" if manifest.get("tool") else "items"].append(entry)
     if errors:
         raise ManifestError("\n".join(errors))

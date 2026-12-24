@@ -1,0 +1,30 @@
+name: Measure sizes
+
+# Installs every program once, to know what it downloads and takes up. Started by hand, or by
+# pushing a branch sizes/**; the result is merged with scripts/measure_sizes.py --merge.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['sizes/**']
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { abi: arm64-v8a, os: ubuntu-24.04-arm }
+          - { abi: x86_64, os: ubuntu-24.04 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/measure_sizes.py ${{ matrix.abi }} > ${{ matrix.abi }}.json
+      - run: cat ${{ matrix.abi }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sizes-${{ matrix.abi }}
+          path: ${{ matrix.abi }}.json
