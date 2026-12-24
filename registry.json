@@ -320,12 +320,12 @@
       "format": "omplugin",
       "id": "org.openmanager.netvex",
       "name": "NetVex · Proxies",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "uamo11",
       "description": "Checks which proxies of your list really work and how fast they are, with the engine of NetVex (open source). HTTP, HTTPS, SOCKS4 and SOCKS5, with its own screen: paste the list, choose a website and copy or save the good ones, the fastest first. Built from source for Android and locked: it only connects to your proxies and, through them, to that website. It gets neither files nor the terminal.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/netvex-1.0.0.omplugin",
-      "sha256": "1133c3936c446a8410496bcc3f94681b5a8e96a39d8191c1646941bfce3fc2b1",
-      "sizeBytes": 19743,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/netvex-1.0.1.omplugin",
+      "sha256": "86b477fc2b0cce586e30a0f32c69367c7983082ee96c51bb88c4d6e0917455ae",
+      "sizeBytes": 19745,
       "permissions": [
         "network.https"
       ],

@@ -4,7 +4,7 @@
   "minVersionCode": 244,
   "id": "org.openmanager.netvex",
   "name": "NetVex · Proxies",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "uamo11",
   "category": "Network",
   "icon": "icon.png",
@@ -20,7 +20,7 @@
       "x86_64"
     ],
     "downloadMb": 3,
-    "release": "https://github.com/uamo11/OpenManager-NetVex/releases/download/v1.0.2/{abi}.json",
+    "release": "https://github.com/uamo11/OpenManager-NetVex/releases/download/v1.0.2.1/{abi}.json",
     "commands": {
       "om-netvex": "om-netvex"
     }
