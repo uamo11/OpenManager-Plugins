@@ -1,0 +1,102 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "id": "org.openmanager.antigravity",
+  "name": "Antigravity",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "AI",
+  "icon": "icon.png",
+  "description": "Google's Antigravity CLI (agy), an AI agent that works in the folder you choose. It is the official program for Android, run directly by the phone. You sign in with your own Google account the first time. No root and no Termux.",
+  "permissions": [
+    "terminal.exec",
+    "file.read",
+    "network.https"
+  ],
+  "tool": {
+    "runtime": "android",
+    "abis": [
+      "arm64-v8a"
+    ],
+    "downloadMb": 95,
+    "release": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/android_arm64.json",
+    "version": "agy --version",
+    "commands": {
+      "agy": "antigravity"
+    },
+    "env": {
+      "AGY_CLI_DISABLE_AUTO_UPDATE": "true"
+    }
+  },
+  "settings": [
+    {
+      "key": "start_dir",
+      "title": "Folder",
+      "type": "folder",
+      "defaultValue": "",
+      "description": "Where it opens. Empty: the folder open in the active panel."
+    },
+    {
+      "key": "model",
+      "title": "Model",
+      "type": "string",
+      "defaultValue": "",
+      "description": "Empty: the one the program chooses.",
+      "optionsCommand": "agy models"
+    },
+    {
+      "key": "continue_last",
+      "title": "Continue the last session",
+      "type": "bool",
+      "defaultValue": "false",
+      "description": "Opens the last conversation instead of a new one."
+    },
+    {
+      "key": "auto_approve",
+      "title": "Do not ask before each action",
+      "type": "bool",
+      "defaultValue": "false",
+      "description": "It can change and delete files of this phone on its own."
+    },
+    {
+      "key": "extra_args",
+      "title": "Extra options",
+      "type": "string",
+      "defaultValue": "",
+      "description": "Added to the command, as in a terminal."
+    }
+  ],
+  "actions": [
+    {
+      "id": "open_folder",
+      "type": "folder_action",
+      "title": "Open Antigravity",
+      "icon": "terminal",
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "set -f; set --; if [ {setting.continue_last} = true ]; then set -- \"$@\" --continue; fi; if [ {setting.auto_approve} = true ]; then set -- \"$@\" --dangerously-skip-permissions; fi; _om_m={setting.model}; if [ -n \"$_om_m\" ]; then set -- \"$@\" --model \"$_om_m\"; fi; _om_x={setting.extra_args}; agy \"$@\" $_om_x",
+        "cwd": "{dir}"
+      }
+    }
+  ],
+  "translations": {
+    "es": {
+      "description": "Antigravity CLI de Google (agy), un agente de IA que trabaja en la carpeta que elijas. Es el programa oficial para Android y lo ejecuta directamente el teléfono. La primera vez inicias sesión con tu cuenta de Google. Sin root y sin Termux."
+    },
+    "zh-CN": {
+      "description": "Google 的 Antigravity CLI（agy），在所选文件夹中工作的 AI 助手。这是官方 Android 版程序，由手机直接运行。首次使用时登录您自己的 Google 账号。无需 root，无需 Termux。"
+    },
+    "ru": {
+      "description": "Antigravity CLI от Google (agy) — ИИ-агент, работающий в выбранной папке. Это официальная программа для Android, её запускает сам телефон. При первом запуске нужно войти в свой аккаунт Google. Без root и Termux."
+    },
+    "pt-BR": {
+      "description": "Antigravity CLI do Google (agy), um agente de IA que trabalha na pasta que você escolher. É o programa oficial para Android, executado diretamente pelo celular. Na primeira vez você entra com a sua conta Google. Sem root e sem Termux."
+    },
+    "id": {
+      "description": "Antigravity CLI dari Google (agy), agen AI yang bekerja di folder pilihan Anda. Ini program resmi untuk Android dan dijalankan langsung oleh ponsel. Pertama kali Anda masuk dengan akun Google sendiri. Tanpa root dan tanpa Termux."
+    },
+    "vi": {
+      "description": "Antigravity CLI của Google (agy), trợ lý AI làm việc trong thư mục bạn chọn. Đây là chương trình chính thức cho Android, do điện thoại chạy trực tiếp. Lần đầu bạn đăng nhập bằng tài khoản Google của mình. Không cần root hay Termux."
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "id": "org.openmanager.pip-uv",
+  "name": "Pip (uv)",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "Scripting",
+  "icon": "icon.png",
+  "description": "Real Python with pip on your phone, powered by uv, the very fast package manager written in Rust. Install numpy, requests or pillow from its settings, or with pip and uv in the terminal. The Python Runner plugin uses this Python on its own as soon as it is installed. No root and no Termux.",
+  "permissions": [
+    "terminal.exec",
+    "file.read",
+    "network.https"
+  ],
+  "tool": {
+    "runtime": "linux",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "downloadMb": 60,
+    "packages": [],
+    "install": "arch=$(uname -m)\nbase=https://github.com/astral-sh/uv/releases/latest/download\nfile=uv-$arch-unknown-linux-musl.tar.gz\ncd /tmp\ncurl -fL -# -o \"$file\" \"$base/$file\"\ncurl -fsSL -o \"$file.sha256\" \"$base/$file.sha256\"\necho \"$(cut -d' ' -f1 \"$file.sha256\")  $file\" | sha256sum -c -\nmkdir -p /root/.local/bin\ntar xzf \"$file\" -C /root/.local/bin --strip-components=1\nrm -f \"$file\" \"$file.sha256\"\ncat > /root/.local/bin/om-pip <<'EOF'\n#!/bin/sh\n# pip, but as fast as uv; what uv does not have goes to the real pip.\ncase \"$1\" in install|uninstall|list|freeze|show|check|tree|sync|compile) exec uv pip \"$@\" ;; esac\nexec /root/.venv/bin/python -m pip \"$@\"\nEOF\ncat > /root/.local/bin/om-python <<'EOF'\n#!/bin/sh\n# A script that lists its own dependencies (PEP 723) runs with them.\ncase \"$1\" in *.py) if head -n 40 \"$1\" 2>/dev/null | grep -q '^# /// script'; then exec uv run -q --script \"$@\"; fi ;; esac\nexec /root/.venv/bin/python \"$@\"\nEOF\nchmod 755 /root/.local/bin/om-pip /root/.local/bin/om-python\nwant=${SETTING_PYTHON:-3.14}\nhave=$(/root/.venv/bin/python -c 'import sys; print(\"%d.%d\" % sys.version_info[:2])' 2>/dev/null || true)\nif [ \"$want\" != \"$have\" ]; then\n    keep=/tmp/om-packages\n    : > $keep\n    if [ -n \"$have\" ]; then uv pip freeze > $keep || true; fi\n    echo \"Python $want\"\n    uv venv --clear --seed --python \"$want\" /root/.venv\n    if [ -s $keep ]; then uv pip install -r $keep; fi\n    rm -f $keep\n    # The Python it replaces: about 90 MB.\n    for d in /root/.local/share/uv/python/cpython-*; do\n        case \"$d\" in */cpython-\"$want\"*) ;; *) rm -rf \"$d\" ;; esac\n    done\nfi",
+    "version": "uv --version",
+    "packageManager": "uv",
+    "files": [
+      "/root/.venv",
+      "/root/.local/share/uv",
+      "/root/.cache/uv",
+      "/root/.local/bin/uv",
+      "/root/.local/bin/uvx",
+      "/root/.local/bin/om-pip",
+      "/root/.local/bin/om-python"
+    ],
+    "commands": {
+      "uv": "/root/.local/bin/uv",
+      "uvx": "/root/.local/bin/uvx",
+      "pip": "/root/.local/bin/om-pip",
+      "pip3": "/root/.local/bin/om-pip",
+      "python": "/root/.local/bin/om-python",
+      "python3": "/root/.local/bin/om-python"
+    },
+    "env": {
+      "UV_LINK_MODE": "copy",
+      "VIRTUAL_ENV": "/root/.venv"
+    }
+  },
+  "settings": [
+    {
+      "key": "python",
+      "title": "Python",
+      "type": "select",
+      "defaultValue": "3.14",
+      "options": [
+        "3.14",
+        "3.13",
+        "3.12"
+      ],
+      "description": "Your packages are installed again when you change it.",
+      "reinstall": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "install_wheel",
+      "type": "file_action",
+      "title": "Install package",
+      "icon": "terminal",
+      "extensions": [
+        "whl"
+      ],
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "pip install {path}",
+        "cwd": "{dir}"
+      }
+    }
+  ],
+  "translations": {
+    "es": {
+      "description": "Python de verdad con pip en tu teléfono, con uv, el gestor de paquetes rapidísimo escrito en Rust. Instala numpy, requests o pillow desde sus ajustes, o con pip y uv en la terminal. El plugin Python Runner usa este Python por sí solo en cuanto está instalado. Sin root y sin Termux."
+    },
+    "zh-CN": {
+      "description": "在手机上使用真正的 Python 和 pip，由 Rust 编写的极速包管理器 uv 驱动。可在设置中安装 numpy、requests 或 pillow，也可在终端使用 pip 和 uv。安装后，Python Runner 插件会自动使用此 Python。无需 root，无需 Termux。"
+    },
+    "ru": {
+      "description": "Настоящий Python с pip на телефоне на базе uv — очень быстрого менеджера пакетов на Rust. Устанавливайте numpy, requests или pillow в настройках или командами pip и uv в терминале. Плагин Python Runner сам использует этот Python после установки. Без root и Termux."
+    },
+    "pt-BR": {
+      "description": "Python de verdade com pip no seu celular, com uv, o gerenciador de pacotes muito rápido escrito em Rust. Instale numpy, requests ou pillow nas configurações, ou com pip e uv no terminal. O plugin Python Runner usa este Python sozinho assim que ele é instalado. Sem root e sem Termux."
+    },
+    "id": {
+      "description": "Python sungguhan dengan pip di ponsel Anda, ditenagai uv, pengelola paket super cepat yang ditulis dengan Rust. Pasang numpy, requests, atau pillow dari setelannya, atau dengan pip dan uv di terminal. Plugin Python Runner otomatis memakai Python ini setelah terpasang. Tanpa root dan tanpa Termux."
+    },
+    "vi": {
+      "description": "Python thật với pip trên điện thoại, dùng uv, trình quản lý gói cực nhanh viết bằng Rust. Cài numpy, requests hay pillow từ phần cài đặt, hoặc bằng pip và uv trong terminal. Plugin Python Runner tự dùng Python này ngay khi được cài. Không cần root hay Termux."
+    }
+  }
+}

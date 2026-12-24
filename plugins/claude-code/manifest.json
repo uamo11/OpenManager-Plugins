@@ -1,0 +1,115 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "id": "org.openmanager.claude-code",
+  "name": "Claude Code",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "AI",
+  "icon": "icon.png",
+  "description": "Anthropic's Claude Code in the terminal of OpenManager: it understands, edits and runs the project in the folder you choose. Installed with its official installer. You sign in with your own Claude account or API key the first time. No root and no Termux.",
+  "permissions": [
+    "terminal.exec",
+    "file.read",
+    "network.https"
+  ],
+  "tool": {
+    "runtime": "linux",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "downloadMb": 130,
+    "packages": [
+      "bash",
+      "libgcc",
+      "libstdc++",
+      "ripgrep",
+      "zstd"
+    ],
+    "install": "curl -fsSL https://claude.ai/install.sh | bash\nfor v in /root/.local/share/claude/versions/*; do [ \"$v\" = \"$(readlink -f /root/.local/bin/claude)\" ] || rm -rf \"$v\"; done",
+    "version": "claude --version",
+    "files": [
+      "/root/.local/share/claude",
+      "/root/.local/bin/claude"
+    ],
+    "commands": {
+      "claude": "/root/.local/bin/claude"
+    },
+    "env": {
+      "DISABLE_AUTOUPDATER": "1",
+      "USE_BUILTIN_RIPGREP": "0"
+    }
+  },
+  "settings": [
+    {
+      "key": "start_dir",
+      "title": "Folder",
+      "type": "folder",
+      "defaultValue": "",
+      "description": "Where it opens. Empty: the folder open in the active panel."
+    },
+    {
+      "key": "model",
+      "title": "Model",
+      "type": "string",
+      "defaultValue": "",
+      "description": "Empty: the one the program chooses.",
+      "optionsCommand": "printf '%s\\n' fable opus sonnet haiku"
+    },
+    {
+      "key": "continue_last",
+      "title": "Continue the last session",
+      "type": "bool",
+      "defaultValue": "false",
+      "description": "Opens the last conversation instead of a new one."
+    },
+    {
+      "key": "auto_approve",
+      "title": "Do not ask before each action",
+      "type": "bool",
+      "defaultValue": "false",
+      "description": "It can change and delete files of this phone on its own."
+    },
+    {
+      "key": "extra_args",
+      "title": "Extra options",
+      "type": "string",
+      "defaultValue": "",
+      "description": "Added to the command, as in a terminal."
+    }
+  ],
+  "actions": [
+    {
+      "id": "open_folder",
+      "type": "folder_action",
+      "title": "Open Claude Code",
+      "icon": "terminal",
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "set -f; set --; if [ {setting.auto_approve} = true ]; then set -- \"$@\" --permission-mode acceptEdits; fi; _om_m={setting.model}; if [ -n \"$_om_m\" ]; then set -- \"$@\" --model \"$_om_m\"; fi; _om_x={setting.extra_args}; if [ {setting.continue_last} = true ]; then claude --continue \"$@\" $_om_x || { [ \"$SECONDS\" -lt 8 ] && claude \"$@\" $_om_x; }; else claude \"$@\" $_om_x; fi",
+        "cwd": "{dir}"
+      }
+    }
+  ],
+  "translations": {
+    "es": {
+      "description": "Claude Code de Anthropic en la terminal de OpenManager: entiende, edita y ejecuta el proyecto de la carpeta que elijas. Se instala con su instalador oficial. La primera vez inicias sesión con tu cuenta de Claude o tu clave de API. Sin root y sin Termux."
+    },
+    "zh-CN": {
+      "description": "Anthropic 的 Claude Code，在 OpenManager 终端中运行：理解、编辑并运行所选文件夹中的项目。使用官方安装程序安装。首次使用时登录您自己的 Claude 账号或使用 API 密钥。无需 root，无需 Termux。"
+    },
+    "ru": {
+      "description": "Claude Code от Anthropic в терминале OpenManager: понимает, редактирует и запускает проект выбранной папки. Устанавливается официальным установщиком. При первом запуске нужен ваш аккаунт Claude или ключ API. Без root и Termux."
+    },
+    "pt-BR": {
+      "description": "Claude Code da Anthropic no terminal do OpenManager: entende, edita e executa o projeto da pasta que você escolher. Instalado com o instalador oficial. Na primeira vez você entra com a sua conta Claude ou chave de API. Sem root e sem Termux."
+    },
+    "id": {
+      "description": "Claude Code dari Anthropic di terminal OpenManager: memahami, mengedit, dan menjalankan proyek di folder pilihan Anda. Dipasang dengan pemasang resminya. Pertama kali Anda masuk dengan akun Claude atau kunci API sendiri. Tanpa root dan tanpa Termux."
+    },
+    "vi": {
+      "description": "Claude Code của Anthropic trong terminal OpenManager: hiểu, chỉnh sửa và chạy dự án trong thư mục bạn chọn. Cài bằng trình cài đặt chính thức. Lần đầu bạn đăng nhập bằng tài khoản Claude hoặc khóa API của mình. Không cần root hay Termux."
+    }
+  }
+}

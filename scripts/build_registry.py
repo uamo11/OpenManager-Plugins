@@ -43,14 +43,17 @@ PLACEHOLDER_RE = re.compile(r"\{([a-z0-9_.]+)\}")
 SETTING_KEY_RE = re.compile(r"[a-z0-9_]{1,40}")
 
 PERMISSIONS = {"terminal.exec", "file.read", "network.https", "editor.selection"}
-ACTION_TYPES = {"file_action", "editor_selection"}
+ACTION_TYPES = {"file_action", "editor_selection", "folder_action"}
 RUNNER_PERMISSION = {"terminal_command": "terminal.exec", "http_translate": "network.https"}
 PLACEHOLDERS = {"path", "dir", "name", "stem", "ext"}
-SETTING_TYPES = {"string", "bool", "select", "int"}
+SETTING_TYPES = {"string", "bool", "select", "int", "folder"}
+COMMAND_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
+TOOL_KEYS = {"runtime", "commands", "abis", "downloadMb"}
+OPTIONAL_TOOL_KEYS = {"packages", "install", "files", "release", "version", "env", "packageManager"}
 
 COMMON_KEYS = {"format", "schemaVersion", "id", "name", "version", "author", "description"}
-OPTIONAL_PLUGIN_KEYS = {"category", "icon", "screenshots", "settings"}
-OPTIONAL_THEME_KEYS = {"category", "screenshots"}
+OPTIONAL_PLUGIN_KEYS = {"category", "icon", "screenshots", "settings", "tool", "translations"}
+OPTIONAL_THEME_KEYS = {"category", "screenshots", "translations"}
 COLOR_KEYS = {
     "accent", "toolbarBg", "appBarBg", "activePanelBg", "inactivePanelBg", "paneDivider",
     "bottomBarBg", "drawerBg", "drawerHeaderBg", "drawerCircleBg", "dialogBg", "cardBg",
@@ -95,7 +98,7 @@ def check_settings(settings, where="settings"):
     seen = set()
     for index, setting in enumerate(settings):
         s_where = f"{where}[{index}]"
-        check_keys(setting, {"key", "title", "type"}, s_where, {"defaultValue", "options", "description"})
+        check_keys(setting, {"key", "title", "type"}, s_where, {"defaultValue", "options", "description", "optionsCommand", "reinstall"})
         require(matches(SETTING_KEY_RE, setting["key"]), f"{s_where}: invalid key")
         require(setting["key"] not in seen, f"{s_where}: duplicate key {setting['key']!r}")
         seen.add(setting["key"])
@@ -117,6 +120,27 @@ def check_screenshots(screenshots, where="screenshots"):
                 f"{where}: must be an https:// URL without credentials: {shot!r}")
         if shot.startswith(RAW_BASE):
             require((ROOT / shot[len(RAW_BASE):]).is_file(), f"{where}: not in the repository: {shot!r}")
+
+
+def check_tool(tool, permissions):
+    """The app checks it again, more strictly: OmPackageSecurity.validateTool."""
+    check_keys(tool, TOOL_KEYS, "tool", OPTIONAL_TOOL_KEYS)
+    require(tool["runtime"] in ("linux", "android"), "tool: runtime must be linux or android")
+    require({"terminal.exec", "network.https"} <= set(permissions), "tool: needs terminal.exec and network.https")
+    require(tool["commands"] and all(matches(COMMAND_RE, name) for name in tool["commands"]), "tool: invalid commands")
+    if tool["runtime"] == "linux":
+        require(is_text(tool.get("install")), "tool: install must be a script")
+        require(all(p.startswith("/") for p in tool["commands"].values()), "tool: programs must be absolute paths")
+    else:
+        require(str(tool.get("release", "")).startswith("https://"), "tool: release must be an https:// URL")
+    for path in tool.get("files", []):
+        require(path.startswith("/root/") and len(path) > 6 and ".." not in path.split("/"), f"tool: cannot delete {path!r}")
+
+
+def check_translations(translations):
+    for language, texts in translations.items():
+        require(matches(LANG_RE, language), f"translations: invalid language {language!r}")
+        check_keys(texts, set(), f"translations.{language}", {"description"})
 
 
 def unique_object(pairs):
@@ -219,11 +243,16 @@ def check_plugin(folder, manifest):
                     and all(matches(EXTENSION_RE, e) for e in extensions),
                     f"{where}: extensions must be lowercase and without a dot")
             require("file.read" in permissions, f"{where}: file_action requires file.read")
+        elif kind == "folder_action":
+            require("file.read" in permissions, f"{where}: folder_action requires file.read")
         else:
             require("editor.selection" in permissions,
                     f"{where}: editor_selection requires editor.selection")
         check_runner(action["runner"], permissions, where, setting_keys)
 
+    if "tool" in manifest:
+        check_tool(manifest["tool"], permissions)
+    check_translations(manifest.get("translations", {}))
     icon_rel = manifest.get("icon", "icon.png")
     check_icon(folder, icon_rel, STORE_ICON_SIZES)
     return {icon_rel}
@@ -295,6 +324,9 @@ def build_all():
         "description": "Official plugins (.omplugin) and themes (.omtheme) for OpenManager",
         "homepage": HOMEPAGE,
         "items": [],
+        # Plugins that bring a program. Apart, so OpenManager before 3.7.0, which cannot install
+        # them, does not offer them.
+        "tools": [],
     }
     for directory, item_type, suffix, check in KINDS:
         fmt = "omplugin" if item_type == "plugin" else "omtheme"
@@ -342,7 +374,11 @@ def build_all():
                 entry["screenshots"] = shots
             if manifest.get("settings"):
                 entry["settings"] = manifest["settings"]
-            registry["items"].append(entry)
+            if manifest.get("translations"):
+                entry["translations"] = manifest["translations"]
+            if manifest.get("tool"):
+                entry["abis"] = manifest["tool"]["abis"]
+            registry["tools" if manifest.get("tool") else "items"].append(entry)
     if errors:
         raise ManifestError("\n".join(errors))
     return packages, registry
@@ -374,7 +410,7 @@ def main():
         for path, data in outputs.items():
             path.write_bytes(data)
 
-    for entry in registry["items"]:
+    for entry in registry["items"] + registry["tools"]:
         filename = entry["downloadUrl"].rsplit("/", 1)[1]
         print(f"{entry['sha256']}  {entry['sizeBytes']:>6}  {filename}")
     return 0

@@ -1,0 +1,112 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "id": "org.openmanager.opencode",
+  "name": "OpenCode",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "AI",
+  "icon": "icon.png",
+  "description": "The open source AI coding agent, right in the terminal of OpenManager: it reads, writes and runs the code of the folder you choose. Free models included (DeepSeek among them), no account or key needed; you can also connect your own provider with /connect. No root and no Termux.",
+  "permissions": [
+    "terminal.exec",
+    "file.read",
+    "network.https"
+  ],
+  "tool": {
+    "runtime": "linux",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "downloadMb": 145,
+    "packages": [
+      "bash",
+      "libgcc",
+      "libstdc++",
+      "ripgrep"
+    ],
+    "install": "curl -fsSL https://opencode.ai/install | bash -s -- --no-modify-path",
+    "version": "opencode --version",
+    "files": [
+      "/root/.opencode"
+    ],
+    "commands": {
+      "opencode": "/root/.opencode/bin/opencode"
+    },
+    "env": {
+      "OPENCODE_DISABLE_AUTOUPDATE": "true"
+    }
+  },
+  "settings": [
+    {
+      "key": "start_dir",
+      "title": "Folder",
+      "type": "folder",
+      "defaultValue": "",
+      "description": "Where it opens. Empty: the folder open in the active panel."
+    },
+    {
+      "key": "model",
+      "title": "Model",
+      "type": "string",
+      "defaultValue": "",
+      "description": "Empty: the one the program chooses.",
+      "optionsCommand": "opencode models --standalone"
+    },
+    {
+      "key": "continue_last",
+      "title": "Continue the last session",
+      "type": "bool",
+      "defaultValue": "false",
+      "description": "Opens the last conversation instead of a new one."
+    },
+    {
+      "key": "auto_approve",
+      "title": "Do not ask before each action",
+      "type": "bool",
+      "defaultValue": "false",
+      "description": "It can change and delete files of this phone on its own."
+    },
+    {
+      "key": "extra_args",
+      "title": "Extra options",
+      "type": "string",
+      "defaultValue": "",
+      "description": "Added to the command, as in a terminal."
+    }
+  ],
+  "actions": [
+    {
+      "id": "open_folder",
+      "type": "folder_action",
+      "title": "Open OpenCode",
+      "icon": "terminal",
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "set -f; set -- --standalone; if [ {setting.continue_last} = true ]; then set -- \"$@\" --continue; fi; if [ {setting.auto_approve} = true ]; then set -- \"$@\" --auto; fi; _om_m={setting.model}; if [ -n \"$_om_m\" ]; then export OPENCODE_CONFIG_CONTENT=\"{\\\"model\\\":\\\"$_om_m\\\"}\"; fi; _om_x={setting.extra_args}; opencode \"$@\" $_om_x",
+        "cwd": "{dir}"
+      }
+    }
+  ],
+  "translations": {
+    "es": {
+      "description": "El agente de programación con IA de código abierto, en la terminal de OpenManager: lee, escribe y ejecuta el código de la carpeta que elijas. Incluye modelos gratis (DeepSeek entre ellos), sin cuenta ni clave; también puedes conectar tu proveedor con /connect. Sin root y sin Termux."
+    },
+    "zh-CN": {
+      "description": "开源 AI 编程助手，直接在 OpenManager 终端中运行：读取、编写并执行所选文件夹中的代码。自带免费模型（包括 DeepSeek），无需账号或密钥；也可用 /connect 连接自己的服务商。无需 root，无需 Termux。"
+    },
+    "ru": {
+      "description": "ИИ-агент для программирования с открытым кодом прямо в терминале OpenManager: читает, пишет и запускает код выбранной папки. Бесплатные модели (в том числе DeepSeek) без аккаунта и ключа; свой провайдер подключается через /connect. Без root и Termux."
+    },
+    "pt-BR": {
+      "description": "O agente de programação com IA de código aberto, no terminal do OpenManager: lê, escreve e executa o código da pasta que você escolher. Inclui modelos grátis (DeepSeek entre eles), sem conta nem chave; você também pode conectar seu provedor com /connect. Sem root e sem Termux."
+    },
+    "id": {
+      "description": "Agen pemrograman AI sumber terbuka di terminal OpenManager: membaca, menulis, dan menjalankan kode di folder pilihan Anda. Termasuk model gratis (salah satunya DeepSeek), tanpa akun atau kunci; penyedia Anda sendiri bisa dihubungkan dengan /connect. Tanpa root dan tanpa Termux."
+    },
+    "vi": {
+      "description": "Trợ lý lập trình AI mã nguồn mở ngay trong terminal của OpenManager: đọc, viết và chạy mã trong thư mục bạn chọn. Có sẵn mô hình miễn phí (gồm DeepSeek), không cần tài khoản hay khóa; cũng có thể kết nối nhà cung cấp riêng bằng /connect. Không cần root hay Termux."
+    }
+  }
+}
