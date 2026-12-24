@@ -46,6 +46,7 @@ A ZIP archive (max 4 MB unpacked, max 64 entries) containing `manifest.json` (an
   - `open_url`: `urlTemplate` (`https://` only, placeholders percent-encoded).
 
 - **Settings** (`settings`): types `string`, `bool`, `select`, `int`, and since 3.7.0 `folder` (chosen with OpenManager's picker). With a `tool`, `optionsCommand` prints one value per line to choose from, and `reinstall: true` installs the program again when the value changes.
+- **`minVersionCode`**: the first `versionCode` of OpenManager that can install it. 3.7.0 (243) and later do not offer it before.
 - **`translations`** (since 3.7.0): `{"es": {"description": "..."}}`.
 
 ### Plugins that bring a program (`tool`, since OpenManager 3.7.0)
@@ -61,10 +62,11 @@ The program becomes a command of the terminal, without root or Termux. Needs the
 | `packages` | `linux`: Alpine packages it needs. |
 | `install` | `linux`: shell script that installs it, and updates it when run again. Settings arrive as `$SETTING_KEY`. |
 | `files` | `linux`: what is deleted when it is removed; only below `/root/`. |
-| `release` | `android`: address of a JSON with `version`, `url` (a `.tar.gz`) and `sha512`. |
+| `release` | `android`: address of a JSON with `version`, `url` (a `.tar.gz`) and `sha512`. `{abi}` is replaced by the phone's (since 3.8.0). |
 | `version` | Command that prints the version. |
 | `env` | Variables of the program. |
 | `packageManager` | `uv`: adds a screen to manage Python packages. |
+| `ui` | Since 3.8.0. `proxy_check`: a screen of OpenManager instead of the terminal. The program is not a command, the plugin has no `actions` and its only permission is `network.https`: it runs behind a kernel filter that only leaves it outgoing TCP connections. |
 
 Settings with the keys `start_dir`, `model`, `continue_last`, `auto_approve` and `extra_args` are shown in the language of the phone. `start_dir` is where the program opens.
 

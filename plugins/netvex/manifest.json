@@ -4,10 +4,14 @@
   "minVersionCode": 244,
   "id": "org.openmanager.netvex",
   "name": "NetVex · Proxies",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "uamo11",
   "category": "Network",
   "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/netvex/screenshots/netvex-1-results.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/netvex/screenshots/netvex-2-start.png"
+  ],
   "description": "Checks which proxies of your list really work and how fast they are, with the engine of NetVex (open source). HTTP, HTTPS, SOCKS4 and SOCKS5, with its own screen: paste the list, choose a website and copy or save the good ones, the fastest first. Built from source for Android and locked: it only connects to your proxies and, through them, to that website. It gets neither files nor the terminal.",
   "permissions": [
     "network.https"

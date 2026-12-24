@@ -32,6 +32,14 @@ They download the official program and add it to the terminal, without root or T
 | `dist/antigravity-1.0.1.omplugin` | `agy` | Google's [Antigravity CLI](https://antigravity.google), its build for Android. |
 | `dist/claude-code-1.0.1.omplugin` | `claude` | Anthropic's [Claude Code](https://claude.com/claude-code). |
 
+### Plugins with their own screen (OpenManager 3.8.0 or later)
+
+| Package | Description |
+| --- | --- |
+| `dist/netvex-1.0.2.omplugin` | Checks which proxies work and how fast. The engine of [NetVex](https://github.com/drag-team/netvex-go), built from source in [OpenManager-NetVex](https://github.com/uamo11/OpenManager-NetVex) and locked to outgoing connections. |
+
+<img src="plugins/netvex/screenshots/netvex-1-results.png" width="200"> <img src="plugins/netvex/screenshots/netvex-2-start.png" width="200">
+
 ### Themes (`.omtheme`)
 | Package | ID | Description | Mode |
 | --- | --- | --- | --- |

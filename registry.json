@@ -320,12 +320,12 @@
       "format": "omplugin",
       "id": "org.openmanager.netvex",
       "name": "NetVex · Proxies",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "uamo11",
       "description": "Checks which proxies of your list really work and how fast they are, with the engine of NetVex (open source). HTTP, HTTPS, SOCKS4 and SOCKS5, with its own screen: paste the list, choose a website and copy or save the good ones, the fastest first. Built from source for Android and locked: it only connects to your proxies and, through them, to that website. It gets neither files nor the terminal.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/netvex-1.0.1.omplugin",
-      "sha256": "86b477fc2b0cce586e30a0f32c69367c7983082ee96c51bb88c4d6e0917455ae",
-      "sizeBytes": 19745,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/netvex-1.0.2.omplugin",
+      "sha256": "a0c7f69ef02afa6e3339f4f1e802f32288815d76ef47b94bb33a8f6f062dadb2",
+      "sizeBytes": 20008,
       "permissions": [
         "network.https"
       ],
@@ -335,6 +335,10 @@
       ],
       "category": "Network",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/netvex/icon.png?v=5b8a5b62",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/netvex/screenshots/netvex-1-results.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/netvex/screenshots/netvex-2-start.png"
+      ],
       "translations": {
         "es": {
           "description": "Comprueba qué proxies de tu lista funcionan de verdad y lo rápidos que son, con el motor de NetVex (código abierto). HTTP, HTTPS, SOCKS4 y SOCKS5, con su propia pantalla: pega la lista, elige una web y copia o guarda los buenos, el más rápido primero. Compilado desde el código para Android y encerrado: solo se conecta a tus proxies y, a través de ellos, a esa web. No recibe ni archivos ni la terminal."
