@@ -47,6 +47,7 @@ A ZIP archive (max 4 MB unpacked, max 64 entries) containing `manifest.json` (an
 
 - **Settings** (`settings`): types `string`, `bool`, `select`, `int`, and since 3.7.0 `folder` (chosen with OpenManager's picker). With a `tool`, `optionsCommand` prints one value per line to choose from, and `reinstall: true` installs the program again when the value changes.
 - **`minVersionCode`**: the first `versionCode` of OpenManager that can install it. 3.7.0 (243) and later do not offer it before.
+- **`credit`** (shown since 3.8.1): whose work the plugin is made with, when that is not its `author`: `{"name": "NetVex", "author": "drag-team", "url": "https://github.com/drag-team/netvex-go", "license": "Apache-2.0"}`. `license` is optional. The store shows it with a link, and with the GitHub icon if it is there.
 - **`translations`** (since 3.7.0): `{"es": {"description": "..."}}`.
 
 ### Plugins that bring a program (`tool`, since OpenManager 3.7.0)

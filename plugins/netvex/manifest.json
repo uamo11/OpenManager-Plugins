@@ -4,15 +4,21 @@
   "minVersionCode": 244,
   "id": "org.openmanager.netvex",
   "name": "NetVex · Proxies",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "author": "uamo11",
+  "credit": {
+    "name": "NetVex",
+    "author": "drag-team",
+    "url": "https://github.com/drag-team/netvex-go",
+    "license": "Apache-2.0"
+  },
   "category": "Network",
   "icon": "icon.png",
   "screenshots": [
     "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/netvex/screenshots/netvex-1-results.png",
     "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/netvex/screenshots/netvex-2-start.png"
   ],
-  "description": "Checks which proxies of your list really work and how fast they are, with the engine of NetVex (open source). HTTP, HTTPS, SOCKS4 and SOCKS5, with its own screen: paste the list, choose a website and copy or save the good ones, the fastest first. Built from source for Android and locked: it only connects to your proxies and, through them, to that website. It gets neither files nor the terminal.",
+  "description": "Checks which proxies of your list really work and how fast they are, with the engine of NetVex, by drag-team (open source). HTTP, HTTPS, SOCKS4 and SOCKS5, with its own screen: paste the list, choose a website and copy or save the good ones, the fastest first. Built from source for Android and locked: it only connects to your proxies and, through them, to that website. It gets neither files nor the terminal.",
   "permissions": [
     "network.https"
   ],
@@ -32,22 +38,22 @@
   "actions": [],
   "translations": {
     "es": {
-      "description": "Comprueba qué proxies de tu lista funcionan de verdad y lo rápidos que son, con el motor de NetVex (código abierto). HTTP, HTTPS, SOCKS4 y SOCKS5, con su propia pantalla: pega la lista, elige una web y copia o guarda los buenos, el más rápido primero. Compilado desde el código para Android y encerrado: solo se conecta a tus proxies y, a través de ellos, a esa web. No recibe ni archivos ni la terminal."
+      "description": "Comprueba qué proxies de tu lista funcionan de verdad y lo rápidos que son, con el motor de NetVex, de drag-team (código abierto). HTTP, HTTPS, SOCKS4 y SOCKS5, con su propia pantalla: pega la lista, elige una web y copia o guarda los buenos, el más rápido primero. Compilado desde el código para Android y encerrado: solo se conecta a tus proxies y, a través de ellos, a esa web. No recibe ni archivos ni la terminal."
     },
     "zh-CN": {
-      "description": "使用 NetVex（开源）引擎检查列表中哪些代理真正可用以及速度如何。支持 HTTP、HTTPS、SOCKS4 和 SOCKS5，并有自己的界面：粘贴列表、选择网站，即可复制或保存可用代理，最快的排在最前。由源代码为 Android 编译并被隔离：只连接您的代理，并通过它们访问该网站，无法使用文件或终端。"
+      "description": "使用 drag-team 的 NetVex（开源）引擎检查列表中哪些代理真正可用以及速度如何。支持 HTTP、HTTPS、SOCKS4 和 SOCKS5，并有自己的界面：粘贴列表、选择网站，即可复制或保存可用代理，最快的排在最前。由源代码为 Android 编译并被隔离：只连接您的代理，并通过它们访问该网站，无法使用文件或终端。"
     },
     "ru": {
-      "description": "Проверяет, какие прокси из списка действительно работают и насколько они быстры, с помощью движка NetVex (открытый код). HTTP, HTTPS, SOCKS4 и SOCKS5, свой экран: вставьте список, выберите сайт и скопируйте или сохраните рабочие, самые быстрые — первыми. Собран из исходного кода для Android и изолирован: подключается только к вашим прокси и через них к этому сайту. Не получает ни файлов, ни терминала."
+      "description": "Проверяет, какие прокси из списка действительно работают и насколько они быстры, с помощью движка NetVex от drag-team (открытый код). HTTP, HTTPS, SOCKS4 и SOCKS5, свой экран: вставьте список, выберите сайт и скопируйте или сохраните рабочие, самые быстрые — первыми. Собран из исходного кода для Android и изолирован: подключается только к вашим прокси и через них к этому сайту. Не получает ни файлов, ни терминала."
     },
     "pt-BR": {
-      "description": "Verifica quais proxies da sua lista funcionam de verdade e a velocidade deles, com o motor do NetVex (código aberto). HTTP, HTTPS, SOCKS4 e SOCKS5, com tela própria: cole a lista, escolha um site e copie ou salve os bons, o mais rápido primeiro. Compilado do código-fonte para Android e isolado: só se conecta aos seus proxies e, por meio deles, a esse site. Não recebe arquivos nem o terminal."
+      "description": "Verifica quais proxies da sua lista funcionam de verdade e a velocidade deles, com o motor do NetVex, de drag-team (código aberto). HTTP, HTTPS, SOCKS4 e SOCKS5, com tela própria: cole a lista, escolha um site e copie ou salve os bons, o mais rápido primeiro. Compilado do código-fonte para Android e isolado: só se conecta aos seus proxies e, por meio deles, a esse site. Não recebe arquivos nem o terminal."
     },
     "id": {
-      "description": "Memeriksa proxy mana di daftar Anda yang benar-benar berfungsi dan seberapa cepat, dengan mesin NetVex (sumber terbuka). HTTP, HTTPS, SOCKS4, dan SOCKS5, dengan layarnya sendiri: tempel daftar, pilih situs, lalu salin atau simpan yang bagus, yang tercepat lebih dulu. Dibuat dari kode sumber untuk Android dan terkunci: hanya terhubung ke proxy Anda dan, melalui proxy itu, ke situs tersebut. Tidak mendapat file maupun terminal."
+      "description": "Memeriksa proxy mana di daftar Anda yang benar-benar berfungsi dan seberapa cepat, dengan mesin NetVex karya drag-team (sumber terbuka). HTTP, HTTPS, SOCKS4, dan SOCKS5, dengan layarnya sendiri: tempel daftar, pilih situs, lalu salin atau simpan yang bagus, yang tercepat lebih dulu. Dibuat dari kode sumber untuk Android dan terkunci: hanya terhubung ke proxy Anda dan, melalui proxy itu, ke situs tersebut. Tidak mendapat file maupun terminal."
     },
     "vi": {
-      "description": "Kiểm tra proxy nào trong danh sách thực sự hoạt động và nhanh đến đâu, bằng bộ máy của NetVex (mã nguồn mở). HTTP, HTTPS, SOCKS4 và SOCKS5, có màn hình riêng: dán danh sách, chọn trang web rồi sao chép hoặc lưu các proxy tốt, nhanh nhất ở trên. Được biên dịch từ mã nguồn cho Android và bị khóa: chỉ kết nối tới proxy của bạn và qua đó tới trang web ấy. Không nhận tệp hay terminal."
+      "description": "Kiểm tra proxy nào trong danh sách thực sự hoạt động và nhanh đến đâu, bằng bộ máy của NetVex của drag-team (mã nguồn mở). HTTP, HTTPS, SOCKS4 và SOCKS5, có màn hình riêng: dán danh sách, chọn trang web rồi sao chép hoặc lưu các proxy tốt, nhanh nhất ở trên. Được biên dịch từ mã nguồn cho Android và bị khóa: chỉ kết nối tới proxy của bạn và qua đó tới trang web ấy. Không nhận tệp hay terminal."
     }
   }
 }

@@ -36,7 +36,7 @@ They download the official program and add it to the terminal, without root or T
 
 | Package | Description |
 | --- | --- |
-| `dist/netvex-1.0.2.omplugin` | Checks which proxies work and how fast. The engine of [NetVex](https://github.com/drag-team/netvex-go), built from source in [OpenManager-NetVex](https://github.com/uamo11/OpenManager-NetVex) and locked to outgoing connections. |
+| `dist/netvex-1.0.3.omplugin` | Checks which proxies work and how fast. The engine of [NetVex](https://github.com/drag-team/netvex-go), built from source in [OpenManager-NetVex](https://github.com/uamo11/OpenManager-NetVex) and locked to outgoing connections. |
 
 <img src="plugins/netvex/screenshots/netvex-1-results.png" width="200"> <img src="plugins/netvex/screenshots/netvex-2-start.png" width="200">
 
@@ -86,4 +86,5 @@ See [SCHEMA.md](SCHEMA.md) for the complete v1 format specification.
 
 - Python Runner icon: the [Python logo](https://www.python.org/community/logos/), a trademark of the Python Software Foundation.
 - Text Translator icon: [Flaticon](https://www.flaticon.com/) (icon 8462185).
+- NetVex is made by [drag-team](https://github.com/drag-team/netvex-go) (Apache-2.0). The plugin packs its engine and is not made or endorsed by them.
 - The uv, OpenCode, Antigravity and Claude icons belong to Astral, Anomaly, Google and Anthropic. These plugins are not made or endorsed by them.

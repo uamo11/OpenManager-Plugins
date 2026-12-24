@@ -52,7 +52,7 @@ TOOL_KEYS = {"runtime", "commands", "abis", "downloadMb"}
 OPTIONAL_TOOL_KEYS = {"packages", "install", "files", "release", "version", "env", "packageManager", "ui"}
 
 COMMON_KEYS = {"format", "schemaVersion", "id", "name", "version", "author", "description"}
-OPTIONAL_PLUGIN_KEYS = {"category", "icon", "screenshots", "settings", "tool", "translations", "minVersionCode"}
+OPTIONAL_PLUGIN_KEYS = {"category", "icon", "screenshots", "settings", "tool", "translations", "minVersionCode", "credit"}
 OPTIONAL_THEME_KEYS = {"category", "screenshots", "translations"}
 COLOR_KEYS = {
     "accent", "toolbarBg", "appBarBg", "activePanelBg", "inactivePanelBg", "paneDivider",
@@ -213,6 +213,15 @@ def check_plugin(folder, manifest):
     setting_keys = check_settings(manifest.get("settings", []))
     if "screenshots" in manifest:
         check_screenshots(manifest["screenshots"])
+    if "credit" in manifest:
+        credit = manifest["credit"]
+        require(isinstance(credit, dict), "credit must be an object")
+        check_keys(credit, {"name", "author", "url"}, "credit", {"license"})
+        for key in credit.keys() - {"url"}:
+            require(is_text(credit[key]) and len(credit[key]) <= 60, f"credit.{key} must be text (<= 60 chars)")
+        require(is_text(credit["url"]) and urlsplit(credit["url"]).scheme == "https"
+                and urlsplit(credit["url"]).hostname and "@" not in credit["url"],
+                "credit.url must be an https:// address")
     if "category" in manifest:
         require(is_text(manifest["category"]) and len(manifest["category"]) <= 32,
                 "category must be a non-empty string (<= 32 chars)")
@@ -383,6 +392,8 @@ def build_all():
                 entry["settings"] = manifest["settings"]
             if manifest.get("translations"):
                 entry["translations"] = manifest["translations"]
+            if manifest.get("credit"):
+                entry["credit"] = manifest["credit"]
             if manifest.get("minVersionCode"):
                 entry["minVersionCode"] = manifest["minVersionCode"]
             if manifest.get("tool"):
