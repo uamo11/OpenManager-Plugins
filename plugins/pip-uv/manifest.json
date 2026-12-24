@@ -3,10 +3,14 @@
   "schemaVersion": 1,
   "id": "org.openmanager.pip-uv",
   "name": "Pip (uv)",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "uamo11",
   "category": "Scripting",
   "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/pip-uv/screenshots/pip-1-packages.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/pip-uv/screenshots/pip-2-run.png"
+  ],
   "description": "Real Python with pip on your phone, powered by uv, the very fast package manager written in Rust. Install numpy, requests or pillow from its settings, or with pip and uv in the terminal. The Python Runner plugin uses this Python on its own as soon as it is installed. No root and no Termux.",
   "permissions": [
     "terminal.exec",

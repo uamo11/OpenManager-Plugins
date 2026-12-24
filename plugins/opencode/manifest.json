@@ -3,10 +3,15 @@
   "schemaVersion": 1,
   "id": "org.openmanager.opencode",
   "name": "OpenCode",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "uamo11",
   "category": "AI",
   "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/opencode/screenshots/opencode-2-chat.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/opencode/screenshots/opencode-1-folder.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/opencode/screenshots/opencode-3-models.png"
+  ],
   "description": "The open source AI coding agent, right in the terminal of OpenManager: it reads, writes and runs the code of the folder you choose. Free models included (DeepSeek among them), no account or key needed; you can also connect your own provider with /connect. No root and no Termux.",
   "permissions": [
     "terminal.exec",

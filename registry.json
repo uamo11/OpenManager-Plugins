@@ -8,12 +8,12 @@
       "format": "omplugin",
       "id": "org.openmanager.run-python",
       "name": "Python Runner",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "author": "uamo11",
-      "description": "Run .py scripts directly from OpenManager files. Uses built-in PocketPy (om-py, ~470 KB, no root or Termux) automatically, or prefers custom/system/Termux Python 3 when available.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/run-python-1.3.0.omplugin",
-      "sha256": "ff52d1842382426c7822339db10595c6f0b3c2c6e66c147b34d9d9af9196ba12",
-      "sizeBytes": 18083,
+      "description": "Run .py scripts directly from OpenManager files. Uses the real Python of the Pip (uv) plugin when it is installed, with all its packages; without it, the built-in PocketPy (om-py, ~470 KB), or your own Python from the system or Termux.",
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/run-python-1.4.0.omplugin",
+      "sha256": "27b2c96b705f1b00b3759881dcfeb53ba7c32ac33749b9e08513ddaaf6e98ef1",
+      "sizeBytes": 18484,
       "permissions": [
         "terminal.exec",
         "file.read"
@@ -40,7 +40,7 @@
             "embedded",
             "system"
           ],
-          "description": "auto prefers system/Termux python3 and falls back to built-in PocketPy (om-py)."
+          "description": "auto uses the Python of the Pip (uv) plugin, the system or Termux, and otherwise the built-in PocketPy (om-py)."
         },
         {
           "key": "python_bin",
@@ -63,7 +63,12 @@
           "defaultValue": "false",
           "description": "Launch the terminal session with su so OpenManager can execute Termux python3."
         }
-      ]
+      ],
+      "translations": {
+        "es": {
+          "description": "Ejecuta scripts .py directamente desde los archivos de OpenManager. Usa el Python de verdad del plugin Pip (uv) si está instalado, con todos sus paquetes; si no, el PocketPy integrado (om-py, ~470 KB) o tu propio Python del sistema o de Termux."
+        }
+      }
     },
     {
       "format": "omplugin",
@@ -141,12 +146,12 @@
       "format": "omplugin",
       "id": "org.openmanager.antigravity",
       "name": "Antigravity",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "uamo11",
       "description": "Google's Antigravity CLI (agy), an AI agent that works in the folder you choose. It is the official program for Android, run directly by the phone. You sign in with your own Google account the first time. No root and no Termux.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/antigravity-1.0.0.omplugin",
-      "sha256": "30d445bcad24bf4118939c05639890239f6468ac15105d5158967bebbd660f4e",
-      "sizeBytes": 33524,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/antigravity-1.0.1.omplugin",
+      "sha256": "ac741cacc65d6a8c8c0d53a531dbb0414334180aafe56fa36a76333e07a0e801",
+      "sizeBytes": 33808,
       "permissions": [
         "terminal.exec",
         "file.read",
@@ -158,6 +163,10 @@
       ],
       "category": "AI",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/antigravity/icon.png?v=c40403e8",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/antigravity/screenshots/antigravity-1-start.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/antigravity/screenshots/antigravity-2-settings.png"
+      ],
       "settings": [
         {
           "key": "start_dir",
@@ -224,12 +233,12 @@
       "format": "omplugin",
       "id": "org.openmanager.claude-code",
       "name": "Claude Code",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "uamo11",
       "description": "Anthropic's Claude Code in the terminal of OpenManager: it understands, edits and runs the project in the folder you choose. Installed with its official installer. You sign in with your own Claude account or API key the first time. No root and no Termux.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/claude-code-1.0.0.omplugin",
-      "sha256": "37d7e5a7f536a95ececef778842bcf2c1d542604466974f3798ac51573240a16",
-      "sizeBytes": 7436,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/claude-code-1.0.1.omplugin",
+      "sha256": "5fc6448654eb75b534962baf11f30eb22c6cab9b28843cef17605d135e40bde9",
+      "sizeBytes": 7583,
       "permissions": [
         "terminal.exec",
         "file.read",
@@ -241,6 +250,9 @@
       ],
       "category": "AI",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/claude-code/icon.png?v=20fce27d",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/claude-code/screenshots/claude-1-start.png"
+      ],
       "settings": [
         {
           "key": "start_dir",
@@ -308,12 +320,12 @@
       "format": "omplugin",
       "id": "org.openmanager.opencode",
       "name": "OpenCode",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "uamo11",
       "description": "The open source AI coding agent, right in the terminal of OpenManager: it reads, writes and runs the code of the folder you choose. Free models included (DeepSeek among them), no account or key needed; you can also connect your own provider with /connect. No root and no Termux.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/opencode-1.0.0.omplugin",
-      "sha256": "e35fb5b6c7ced56a846bb4af5ab173451874206d015dcdeba36ba883ba2bbac8",
-      "sizeBytes": 6386,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/opencode-1.0.1.omplugin",
+      "sha256": "6daf4b2c9c99ee02be2bcb141ffc224b75969603821b22414078a738dfe55940",
+      "sizeBytes": 6779,
       "permissions": [
         "terminal.exec",
         "file.read",
@@ -325,6 +337,11 @@
       ],
       "category": "AI",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/opencode/icon.png?v=8ff554e6",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/opencode/screenshots/opencode-2-chat.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/opencode/screenshots/opencode-1-folder.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/opencode/screenshots/opencode-3-models.png"
+      ],
       "settings": [
         {
           "key": "start_dir",
@@ -392,12 +409,12 @@
       "format": "omplugin",
       "id": "org.openmanager.pip-uv",
       "name": "Pip (uv)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "uamo11",
       "description": "Real Python with pip on your phone, powered by uv, the very fast package manager written in Rust. Install numpy, requests or pillow from its settings, or with pip and uv in the terminal. The Python Runner plugin uses this Python on its own as soon as it is installed. No root and no Termux.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/pip-uv-1.0.0.omplugin",
-      "sha256": "d6a2fc5fa2c3d8740219a72fa64b9ca14410eb2cdd3a0c63179095e33218b36a",
-      "sizeBytes": 11148,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/pip-uv-1.0.1.omplugin",
+      "sha256": "66e643415878a7fc556950a6e334fcf2e2c7f9175543628e14a80025f7626098",
+      "sizeBytes": 11404,
       "permissions": [
         "terminal.exec",
         "file.read",
@@ -409,6 +426,10 @@
       ],
       "category": "Scripting",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/pip-uv/icon.png?v=3904cf30",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/pip-uv/screenshots/pip-1-packages.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/pip-uv/screenshots/pip-2-run.png"
+      ],
       "settings": [
         {
           "key": "python",

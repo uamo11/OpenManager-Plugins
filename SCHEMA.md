@@ -37,13 +37,36 @@ A ZIP archive (max 4 MB unpacked, max 64 entries) containing `manifest.json` (an
 - **`version`**: raise it for every change, or installed copies are not offered the update.
 
 - **Allowed permissions**: `terminal.exec`, `file.read`, `editor.selection`, `network.https`, `clipboard.write`
-- **Action types**: `file_action`, `editor_selection`
+- **Action types**: `file_action`, `editor_selection`, and since OpenManager 3.7.0 `folder_action` (long press on a folder; `{path}` and `{dir}` are the folder)
 - **Runner kinds**:
   - `terminal_command`: `commandTemplate` (placeholders `{path}`, `{dir}`, `{name}`, `{stem}`, `{ext}` are automatically POSIX single-quoted — do not wrap them in quotes!), optional `cwd`.
   - `http_translate`: `endpoint` (`https://` only, public host), optional `defaultTargetLang`, optional `timeoutMs` (`1000..10000`).
     Since OpenManager 3.6.23 the settings of every plugin with this runner also let the user choose an own translation service. The app stores its key encrypted; the plugin never sees it.
   - `copy_transformed`: `transform` (`uppercase`, `lowercase`, `trim`, `base64_encode`, `base64_decode`, `url_encode`, `url_decode`, `sha256`).
   - `open_url`: `urlTemplate` (`https://` only, placeholders percent-encoded).
+
+- **Settings** (`settings`): types `string`, `bool`, `select`, `int`, and since 3.7.0 `folder` (chosen with OpenManager's picker). With a `tool`, `optionsCommand` prints one value per line to choose from, and `reinstall: true` installs the program again when the value changes.
+- **`translations`** (since 3.7.0): `{"es": {"description": "..."}}`.
+
+### Plugins that bring a program (`tool`, since OpenManager 3.7.0)
+
+The program becomes a command of the terminal, without root or Termux. Needs the permissions `terminal.exec` and `network.https`. In `registry.json` these plugins go in the list `tools`, next to `items`, so older versions do not offer them.
+
+| Key | Meaning |
+| --- | --- |
+| `runtime` | `linux`: runs in OpenManager's Alpine Linux (musl). `android`: a program built for Android (Bionic), run directly. |
+| `commands` | Name in the terminal → program: an absolute path in Alpine, or the file's name in the Android package. |
+| `abis` | Phones it works on: `arm64-v8a`, `x86_64`. |
+| `downloadMb` | Approximate download, shown before starting. |
+| `packages` | `linux`: Alpine packages it needs. |
+| `install` | `linux`: shell script that installs it, and updates it when run again. Settings arrive as `$SETTING_KEY`. |
+| `files` | `linux`: what is deleted when it is removed; only below `/root/`. |
+| `release` | `android`: address of a JSON with `version`, `url` (a `.tar.gz`) and `sha512`. |
+| `version` | Command that prints the version. |
+| `env` | Variables of the program. |
+| `packageManager` | `uv`: adds a screen to manage Python packages. |
+
+Settings with the keys `start_dir`, `model`, `continue_last`, `auto_approve` and `extra_args` are shown in the language of the phone. `start_dir` is where the program opens.
 
 ## 3. Theme Package (`.omtheme`)
 

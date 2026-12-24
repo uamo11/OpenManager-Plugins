@@ -3,10 +3,13 @@
   "schemaVersion": 1,
   "id": "org.openmanager.claude-code",
   "name": "Claude Code",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "uamo11",
   "category": "AI",
   "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/claude-code/screenshots/claude-1-start.png"
+  ],
   "description": "Anthropic's Claude Code in the terminal of OpenManager: it understands, edits and runs the project in the folder you choose. Installed with its official installer. You sign in with your own Claude account or API key the first time. No root and no Termux.",
   "permissions": [
     "terminal.exec",

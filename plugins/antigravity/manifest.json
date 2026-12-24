@@ -3,10 +3,14 @@
   "schemaVersion": 1,
   "id": "org.openmanager.antigravity",
   "name": "Antigravity",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "uamo11",
   "category": "AI",
   "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/antigravity/screenshots/antigravity-1-start.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/antigravity/screenshots/antigravity-2-settings.png"
+  ],
   "description": "Google's Antigravity CLI (agy), an AI agent that works in the folder you choose. It is the official program for Android, run directly by the phone. You sign in with your own Google account the first time. No root and no Termux.",
   "permissions": [
     "terminal.exec",

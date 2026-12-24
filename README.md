@@ -18,8 +18,19 @@ OpenManager pre-registers this repository by default. To add any community GitHu
 ### Plugins (`.omplugin`)
 | Package | ID | Description | Permissions |
 | --- | --- | --- | --- |
-| `dist/run-python-1.3.0.omplugin` | `org.openmanager.run-python` | Adds **Run Python** when opening/managing `.py` files and runs them safely in the built-in terminal. | `terminal.exec`, `file.read` |
+| `dist/run-python-1.4.0.omplugin` | `org.openmanager.run-python` | Adds **Run Python** when opening/managing `.py` files and runs them in the built-in terminal, with the Python of Pip (uv) when it is installed. | `terminal.exec`, `file.read` |
 | `dist/text-translator-1.3.0.omplugin` | `org.openmanager.text-translator` | Adds **Translate (Plugin)** to the text editor selection menu. Free by default, or with your own service (DeepL, Google Cloud, Microsoft, LibreTranslate, OpenAI-compatible) from its settings. | `network.https`, `editor.selection` |
+
+### Plugins with a program (OpenManager 3.7.0 or later, 64-bit phones)
+
+They download the official program and add it to the terminal, without root or Termux.
+
+| Package | Commands | Description |
+| --- | --- | --- |
+| `dist/pip-uv-1.0.1.omplugin` | `python3`, `pip`, `uv`, `uvx` | Real Python and its packages, with [uv](https://github.com/astral-sh/uv). |
+| `dist/opencode-1.0.1.omplugin` | `opencode` | [OpenCode](https://opencode.ai), an open source AI coding agent with free models. |
+| `dist/antigravity-1.0.1.omplugin` | `agy` | Google's [Antigravity CLI](https://antigravity.google), its build for Android. |
+| `dist/claude-code-1.0.1.omplugin` | `claude` | Anthropic's [Claude Code](https://claude.com/claude-code). |
 
 ### Themes (`.omtheme`)
 | Package | ID | Description | Mode |
@@ -31,6 +42,14 @@ OpenManager pre-registers this repository by default. To add any community GitHu
 **Python Runner**
 
 <img src="plugins/run-python/screenshots/run-1-choose.png" width="200"> <img src="plugins/run-python/screenshots/run-2-output.png" width="200"> <img src="plugins/run-python/screenshots/run-3-settings.png" width="200">
+
+**OpenCode**
+
+<img src="plugins/opencode/screenshots/opencode-2-chat.png" width="200"> <img src="plugins/opencode/screenshots/opencode-1-folder.png" width="200"> <img src="plugins/opencode/screenshots/opencode-3-models.png" width="200">
+
+**Pip (uv), Antigravity and Claude Code**
+
+<img src="plugins/pip-uv/screenshots/pip-1-packages.png" width="200"> <img src="plugins/pip-uv/screenshots/pip-2-run.png" width="200"> <img src="plugins/antigravity/screenshots/antigravity-1-start.png" width="200"> <img src="plugins/claude-code/screenshots/claude-1-start.png" width="200">
 
 **Text Translator**
 
@@ -59,3 +78,4 @@ See [SCHEMA.md](SCHEMA.md) for the complete v1 format specification.
 
 - Python Runner icon: the [Python logo](https://www.python.org/community/logos/), a trademark of the Python Software Foundation.
 - Text Translator icon: [Flaticon](https://www.flaticon.com/) (icon 8462185).
+- The uv, OpenCode, Antigravity and Claude icons belong to Astral, Anomaly, Google and Anthropic. These plugins are not made or endorsed by them.
