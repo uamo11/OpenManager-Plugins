@@ -318,6 +318,51 @@
     },
     {
       "format": "omplugin",
+      "id": "org.openmanager.netvex",
+      "name": "NetVex · Proxies",
+      "version": "1.0.0",
+      "author": "uamo11",
+      "description": "Checks which proxies of your list really work and how fast they are, with the engine of NetVex (open source). HTTP, HTTPS, SOCKS4 and SOCKS5, with its own screen: paste the list, choose a website and copy or save the good ones, the fastest first. Built from source for Android and locked: it only connects to your proxies and, through them, to that website. It gets neither files nor the terminal.",
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/netvex-1.0.0.omplugin",
+      "sha256": "1133c3936c446a8410496bcc3f94681b5a8e96a39d8191c1646941bfce3fc2b1",
+      "sizeBytes": 19743,
+      "permissions": [
+        "network.https"
+      ],
+      "tags": [
+        "plugin",
+        "netvex"
+      ],
+      "category": "Network",
+      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/netvex/icon.png?v=5b8a5b62",
+      "translations": {
+        "es": {
+          "description": "Comprueba qué proxies de tu lista funcionan de verdad y lo rápidos que son, con el motor de NetVex (código abierto). HTTP, HTTPS, SOCKS4 y SOCKS5, con su propia pantalla: pega la lista, elige una web y copia o guarda los buenos, el más rápido primero. Compilado desde el código para Android y encerrado: solo se conecta a tus proxies y, a través de ellos, a esa web. No recibe ni archivos ni la terminal."
+        },
+        "zh-CN": {
+          "description": "使用 NetVex（开源）引擎检查列表中哪些代理真正可用以及速度如何。支持 HTTP、HTTPS、SOCKS4 和 SOCKS5，并有自己的界面：粘贴列表、选择网站，即可复制或保存可用代理，最快的排在最前。由源代码为 Android 编译并被隔离：只连接您的代理，并通过它们访问该网站，无法使用文件或终端。"
+        },
+        "ru": {
+          "description": "Проверяет, какие прокси из списка действительно работают и насколько они быстры, с помощью движка NetVex (открытый код). HTTP, HTTPS, SOCKS4 и SOCKS5, свой экран: вставьте список, выберите сайт и скопируйте или сохраните рабочие, самые быстрые — первыми. Собран из исходного кода для Android и изолирован: подключается только к вашим прокси и через них к этому сайту. Не получает ни файлов, ни терминала."
+        },
+        "pt-BR": {
+          "description": "Verifica quais proxies da sua lista funcionam de verdade e a velocidade deles, com o motor do NetVex (código aberto). HTTP, HTTPS, SOCKS4 e SOCKS5, com tela própria: cole a lista, escolha um site e copie ou salve os bons, o mais rápido primeiro. Compilado do código-fonte para Android e isolado: só se conecta aos seus proxies e, por meio deles, a esse site. Não recebe arquivos nem o terminal."
+        },
+        "id": {
+          "description": "Memeriksa proxy mana di daftar Anda yang benar-benar berfungsi dan seberapa cepat, dengan mesin NetVex (sumber terbuka). HTTP, HTTPS, SOCKS4, dan SOCKS5, dengan layarnya sendiri: tempel daftar, pilih situs, lalu salin atau simpan yang bagus, yang tercepat lebih dulu. Dibuat dari kode sumber untuk Android dan terkunci: hanya terhubung ke proxy Anda dan, melalui proxy itu, ke situs tersebut. Tidak mendapat file maupun terminal."
+        },
+        "vi": {
+          "description": "Kiểm tra proxy nào trong danh sách thực sự hoạt động và nhanh đến đâu, bằng bộ máy của NetVex (mã nguồn mở). HTTP, HTTPS, SOCKS4 và SOCKS5, có màn hình riêng: dán danh sách, chọn trang web rồi sao chép hoặc lưu các proxy tốt, nhanh nhất ở trên. Được biên dịch từ mã nguồn cho Android và bị khóa: chỉ kết nối tới proxy của bạn và qua đó tới trang web ấy. Không nhận tệp hay terminal."
+        }
+      },
+      "minVersionCode": 244,
+      "abis": [
+        "arm64-v8a",
+        "x86_64"
+      ]
+    },
+    {
+      "format": "omplugin",
       "id": "org.openmanager.opencode",
       "name": "OpenCode",
       "version": "1.0.1",

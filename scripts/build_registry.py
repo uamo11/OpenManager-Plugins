@@ -49,10 +49,10 @@ PLACEHOLDERS = {"path", "dir", "name", "stem", "ext"}
 SETTING_TYPES = {"string", "bool", "select", "int", "folder"}
 COMMAND_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
 TOOL_KEYS = {"runtime", "commands", "abis", "downloadMb"}
-OPTIONAL_TOOL_KEYS = {"packages", "install", "files", "release", "version", "env", "packageManager"}
+OPTIONAL_TOOL_KEYS = {"packages", "install", "files", "release", "version", "env", "packageManager", "ui"}
 
 COMMON_KEYS = {"format", "schemaVersion", "id", "name", "version", "author", "description"}
-OPTIONAL_PLUGIN_KEYS = {"category", "icon", "screenshots", "settings", "tool", "translations"}
+OPTIONAL_PLUGIN_KEYS = {"category", "icon", "screenshots", "settings", "tool", "translations", "minVersionCode"}
 OPTIONAL_THEME_KEYS = {"category", "screenshots", "translations"}
 COLOR_KEYS = {
     "accent", "toolbarBg", "appBarBg", "activePanelBg", "inactivePanelBg", "paneDivider",
@@ -126,7 +126,11 @@ def check_tool(tool, permissions):
     """The app checks it again, more strictly: OmPackageSecurity.validateTool."""
     check_keys(tool, TOOL_KEYS, "tool", OPTIONAL_TOOL_KEYS)
     require(tool["runtime"] in ("linux", "android"), "tool: runtime must be linux or android")
-    require({"terminal.exec", "network.https"} <= set(permissions), "tool: needs terminal.exec and network.https")
+    if "ui" in tool:
+        require(tool["ui"] == "proxy_check" and tool["runtime"] == "android", "tool: unknown ui")
+        require(permissions == ["network.https"], "tool: with its own screen it can only have network.https")
+    else:
+        require({"terminal.exec", "network.https"} <= set(permissions), "tool: needs terminal.exec and network.https")
     require(tool["commands"] and all(matches(COMMAND_RE, name) for name in tool["commands"]), "tool: invalid commands")
     if tool["runtime"] == "linux":
         require(is_text(tool.get("install")), "tool: install must be a script")
@@ -220,7 +224,10 @@ def check_plugin(folder, manifest):
     require(not unknown, f"permissions not allowed: {sorted(unknown)}")
 
     actions = manifest["actions"]
-    require(isinstance(actions, list) and actions, "actions must be a non-empty list")
+    has_screen = isinstance(manifest.get("tool"), dict) and "ui" in manifest["tool"]
+    require(isinstance(actions, list) and bool(actions) != has_screen, "actions must be a non-empty list, or empty with a screen")
+    minimum = manifest.get("minVersionCode", 0)
+    require(type(minimum) is int and minimum >= 0, "minVersionCode must be a number")
     seen = set()
     for index, action in enumerate(actions):
         where = f"actions[{index}]"
@@ -376,6 +383,8 @@ def build_all():
                 entry["settings"] = manifest["settings"]
             if manifest.get("translations"):
                 entry["translations"] = manifest["translations"]
+            if manifest.get("minVersionCode"):
+                entry["minVersionCode"] = manifest["minVersionCode"]
             if manifest.get("tool"):
                 entry["abis"] = manifest["tool"]["abis"]
             registry["tools" if manifest.get("tool") else "items"].append(entry)
