@@ -419,8 +419,8 @@
       "author": "uamo11",
       "description": "Ubuntu 26.04 LTS in the terminal, in its smallest official form: about 100 MB, with the real apt. Install what you need with apt install: git, python3, nodejs, gcc... It only sees its own folder, OM2/ubuntu-plugin, unless you let it use all your storage. No root and no Termux.",
       "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/linux-ubuntu-1.0.0.omplugin",
-      "sha256": "bb9af1cae1af59c41060df53ddf96c4643a7c3dd0ab6bab647e7143e9cb5165c",
-      "sizeBytes": 11906,
+      "sha256": "61b1bb6437fee736771edf9386773905658f0ed81a9466c9b05fea4e47f077dd",
+      "sizeBytes": 12166,
       "permissions": [
         "terminal.exec",
         "file.read",
@@ -432,6 +432,10 @@
       ],
       "category": "Scripting",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/linux-ubuntu/icon.png?v=5509be09",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/linux-ubuntu/screenshots/ubuntu-1-git.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/linux-ubuntu/screenshots/ubuntu-2-folder.png"
+      ],
       "settings": [
         {
           "key": "all_storage",

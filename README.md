@@ -27,7 +27,7 @@ They download the official program and add it to the terminal, without root or T
 
 | Package | Commands | Description |
 | --- | --- | --- |
-| `dist/linux-alpine-1.0.0.omplugin` | `linux`, `bash`, `git`, `ssh`, `scp`, `sftp`, `nano`, `apk` | A small [Alpine Linux](https://alpinelinux.org) with bash, git, ssh and the GNU tools; `apk add` installs thousands more programs. On kernels older than 3.17 (some phones with Android 7) git and `apk add` can fail. |
+| `dist/linux-alpine-1.0.0.omplugin` | `linux`, `bash`, `git`, `ssh`, `scp`, `sftp`, `nano`, `apk` | A small [Alpine Linux](https://alpinelinux.org) with bash, git, ssh and the GNU tools; `apk add` installs thousands more programs. On kernels older than 4.8 (Android 7 and some later phones) git and `apk add` need OpenManager 3.8.12. |
 | `dist/linux-ubuntu-1.0.0.omplugin` | `ubuntu` | [Ubuntu](https://ubuntu.com) 26.04 LTS in its smallest official form (Ubuntu Base): a 35 MB download, about 110 MB on the phone, with the real `apt`. It only sees its own folder, `OM2/ubuntu-plugin`, unless the user lets it use all the storage. OpenManager 3.8.12 or later. |
 | `dist/pip-uv-1.0.1.omplugin` | `python3`, `pip`, `uv`, `uvx` | Real Python and its packages, with [uv](https://github.com/astral-sh/uv). |
 | `dist/opencode-1.0.1.omplugin` | `opencode` | [OpenCode](https://opencode.ai), an open source AI coding agent with free models. |
@@ -56,6 +56,10 @@ They download the official program and add it to the terminal, without root or T
 **Linux (Alpine)**
 
 <img src="plugins/linux-alpine/screenshots/linux-1-git.png" width="200">
+
+**Linux (Ubuntu)**
+
+<img src="plugins/linux-ubuntu/screenshots/ubuntu-1-git.png" width="200"> <img src="plugins/linux-ubuntu/screenshots/ubuntu-2-folder.png" width="200">
 
 **OpenCode**
 
