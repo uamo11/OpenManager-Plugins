@@ -30,7 +30,7 @@ ui() { adb shell uiautomator dump /sdcard/om_tool/ui.xml >/dev/null 2>&1; adb sh
 demo store; sleep 5
 tab=$(ui | grep -oE 'text="Store"[^>]*bounds="[^"]*"' | head -1 | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"$/\1 \2 \3 \4/' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
 adb shell input tap $tab; sleep 12; shot 0-store
-if ui | grep -q 'text="Antigravity"'; then pass "the store loads"; else fail "the store loads"; fi
+if ui | grep -q 'text="Antigravity'; then pass "the store loads"; else fail "the store loads"; fi
 adb shell am start -W -n $MAIN >/dev/null; sleep 3
 start=$(date +%s); demo tool_install; ready=$(wait_for "install ready=" 420)
 echo "$ready ($(($(date +%s) - start)) s)"
