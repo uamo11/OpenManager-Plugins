@@ -51,11 +51,14 @@ SETTING_TYPES = {"string", "bool", "select", "int", "folder"}
 COMMAND_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
 # What each program downloads and takes up, by phone: scripts/measure_sizes.py.
 SIZES = json.loads((ROOT / "sizes.json").read_text(encoding="utf-8"))
+# Code the app itself runs: each version of OpenManager has the SHA-256 of the one it accepts.
+CODES = {"java_tools"}
+CODE_FILE = "code.jar"
 TOOL_KEYS = {"runtime", "commands", "abis", "downloadMb"}
 OPTIONAL_TOOL_KEYS = {"packages", "install", "files", "release", "version", "env", "packageManager", "ui", "images", "folder"}
 
 COMMON_KEYS = {"format", "schemaVersion", "id", "name", "version", "author", "description"}
-OPTIONAL_PLUGIN_KEYS = {"category", "icon", "screenshots", "settings", "tool", "translations", "minVersionCode", "credit"}
+OPTIONAL_PLUGIN_KEYS = {"category", "icon", "screenshots", "settings", "tool", "translations", "minVersionCode", "credit", "code"}
 OPTIONAL_THEME_KEYS = {"category", "screenshots", "translations"}
 COLOR_KEYS = {
     "accent", "toolbarBg", "appBarBg", "activePanelBg", "inactivePanelBg", "paneDivider",
@@ -246,9 +249,16 @@ def check_plugin(folder, manifest):
 
     actions = manifest["actions"]
     has_screen = isinstance(manifest.get("tool"), dict) and "ui" in manifest["tool"]
-    require(isinstance(actions, list) and bool(actions) != has_screen, "actions must be a non-empty list, or empty with a screen")
+    has_code = "code" in manifest
+    require(isinstance(actions, list) and bool(actions) != (has_screen or has_code),
+            "actions must be a non-empty list, or empty with a screen or with code")
     minimum = manifest.get("minVersionCode", 0)
     require(type(minimum) is int and minimum >= 0, "minVersionCode must be a number")
+    if has_code:
+        require(manifest["code"] in CODES, f"unknown code {manifest['code']!r}")
+        require("tool" not in manifest and not permissions, "a plugin with code has no tool or permissions")
+        require(minimum > 0, "a plugin with code needs the minVersionCode that accepts it")
+        require((folder / CODE_FILE).is_file(), f"{CODE_FILE} is missing")
     seen = set()
     for index, action in enumerate(actions):
         where = f"actions[{index}]"
@@ -286,7 +296,7 @@ def check_plugin(folder, manifest):
     check_translations(manifest.get("translations", {}))
     icon_rel = manifest.get("icon", "icon.png")
     check_icon(folder, icon_rel, STORE_ICON_SIZES)
-    return {icon_rel}
+    return {icon_rel, CODE_FILE} if has_code else {icon_rel}
 
 
 def check_theme(folder, manifest):
@@ -355,7 +365,7 @@ def build_all():
         "description": "Official plugins (.omplugin) and themes (.omtheme) for OpenManager",
         "homepage": HOMEPAGE,
         "items": [],
-        # Plugins that bring a program. Apart, so OpenManager before 3.7.0, which cannot install
+        # Plugins that bring a program or code. Apart, so OpenManager before 3.7.0, which cannot install
         # them, does not offer them.
         "tools": [],
     }
@@ -417,7 +427,7 @@ def build_all():
                 sizes = SIZES.get(manifest["id"], {})
                 require(set(sizes) == set(entry["abis"]), "its program is not in sizes.json: run scripts/measure_sizes.py")
                 entry["programSizes"] = sizes
-            registry["tools" if manifest.get("tool") else "items"].append(entry)
+            registry["tools" if manifest.get("tool") or manifest.get("code") else "items"].append(entry)
     if errors:
         raise ManifestError("\n".join(errors))
     return packages, registry

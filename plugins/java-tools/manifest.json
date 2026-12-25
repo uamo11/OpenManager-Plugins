@@ -1,0 +1,35 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "id": "org.openmanager.java-tools",
+  "name": "Java tools",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "Reverse engineering",
+  "icon": "icon.png",
+  "minVersionCode": 259,
+  "code": "java_tools",
+  "description": "Converts JAR to DEX and DEX to JAR, and shows the Java code of .class files and apps. With Google's D8, dex2jar and CFR. OpenManager downloads it the first time it is needed, and then it works without a connection. Android 7 or later; JAR to DEX, Android 8.",
+  "permissions": [],
+  "actions": [],
+  "translations": {
+    "es": {
+      "description": "Convierte JAR a DEX y DEX a JAR, y muestra el código Java de los archivos .class y de las apps. Con D8 de Google, dex2jar y CFR. OpenManager lo descarga la primera vez que hace falta y después funciona sin conexión. Android 7 o posterior; JAR a DEX, Android 8."
+    },
+    "zh-CN": {
+      "description": "将 JAR 转换为 DEX、DEX 转换为 JAR，并显示 .class 文件和应用的 Java 代码。内含 Google 的 D8、dex2jar 和 CFR。OpenManager 会在首次需要时下载，之后无需联网即可使用。需要 Android 7 或更高版本；JAR 转 DEX 需要 Android 8。"
+    },
+    "ru": {
+      "description": "Преобразует JAR в DEX и DEX в JAR и показывает код Java файлов .class и приложений. С D8 от Google, dex2jar и CFR. OpenManager загружает его, когда он понадобится впервые, а затем он работает без подключения. Android 7 или новее; для JAR в DEX — Android 8."
+    },
+    "pt-BR": {
+      "description": "Converte JAR em DEX e DEX em JAR, e mostra o código Java dos arquivos .class e dos apps. Com o D8 do Google, dex2jar e CFR. O OpenManager o baixa na primeira vez que for necessário e depois funciona sem conexão. Android 7 ou posterior; JAR para DEX, Android 8."
+    },
+    "id": {
+      "description": "Mengubah JAR ke DEX dan DEX ke JAR, serta menampilkan kode Java dari file .class dan aplikasi. Dengan D8 dari Google, dex2jar, dan CFR. OpenManager mengunduhnya saat pertama kali diperlukan, lalu berfungsi tanpa koneksi. Android 7 atau yang lebih baru; JAR ke DEX, Android 8."
+    },
+    "vi": {
+      "description": "Chuyển JAR sang DEX và DEX sang JAR, đồng thời hiển thị mã Java của tệp .class và ứng dụng. Gồm D8 của Google, dex2jar và CFR. OpenManager tải xuống khi cần lần đầu, sau đó dùng được khi không có mạng. Android 7 trở lên; JAR sang DEX cần Android 8."
+    }
+  }
+}

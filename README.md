@@ -34,6 +34,14 @@ They download the official program and add it to the terminal, without root or T
 | `dist/antigravity-1.0.1.omplugin` | `agy` | Google's [Antigravity CLI](https://antigravity.google), its build for Android. |
 | `dist/claude-code-1.0.1.omplugin` | `claude` | Anthropic's [Claude Code](https://claude.com/claude-code). |
 
+### Parts of OpenManager (3.8.20 or later)
+
+Left out of the APK because few people need them. OpenManager offers the download the first time it needs one.
+
+| Package | Description |
+| --- | --- |
+| `dist/java-tools-1.0.0.omplugin` | JAR to DEX, DEX to JAR and the Java code of `.class` files and apps, with [D8](https://r8.googlesource.com/r8) (BSD-3-Clause), [dex2jar](https://github.com/ThexXTURBOXx/dex2jar) (Apache-2.0), [ASM](https://asm.ow2.io) (BSD-3-Clause) and [CFR](https://github.com/leibnitz27/cfr) (MIT). Android 7 or later. |
+
 ### Plugins with their own screen (OpenManager 3.8.0 or later)
 
 | Package | Description |

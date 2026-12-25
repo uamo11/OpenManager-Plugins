@@ -30,7 +30,7 @@ Place `registry.json` at the root of your GitHub repository (`main` or `master` 
 
 ## 2. Plugin Package (`.omplugin`)
 
-A ZIP archive (max 4 MB unpacked, max 64 entries) containing `manifest.json` (and optional `icon.png`).
+A ZIP archive (max 8 MB unpacked, 4 MB before OpenManager 3.8.20; max 64 entries) containing `manifest.json` (and optional `icon.png`).
 
 - **`icon.png`**: square RGBA PNG of 96 to 512 px (288 recommended). It may have no background: the store adds one that contrasts.
 - **`screenshots`**: up to 8 `https://` images, shown whole in the details; phone screenshots work well. In this repository they live in `screenshots/` and are not packed. Use a new file name when an image changes.
@@ -72,6 +72,12 @@ The program becomes a command of the terminal, without root or Termux. Needs the
 | `ui` | Since 3.8.0. `proxy_check`: a screen of OpenManager instead of the terminal. The program is not a command, the plugin has no `actions` and its only permission is `network.https`: it runs behind a kernel filter that only leaves it outgoing TCP connections. |
 
 Settings with the keys `all_storage`, `start_dir`, `model`, `continue_last`, `auto_approve` and `extra_args` are shown in the language of the phone. `start_dir` is where the program opens.
+
+### Plugins that bring code for the app (`code`, since OpenManager 3.8.20)
+
+Parts of OpenManager that few people need, left out of the APK. `"code": "java_tools"` names the part, and `code.jar` has its DEX files. The app runs this code itself, so each version only installs the exact file it was tested with: its SHA-256 is written in the app, and other repositories cannot offer their own. These plugins have no `actions`, `permissions` or `tool`, need `minVersionCode`, and go in the list `tools` of `registry.json`.
+
+The source of `java_tools` is in OpenManager, in `tools/java-tools`, with the script that builds it.
 
 ## 3. Theme Package (`.omtheme`)
 
