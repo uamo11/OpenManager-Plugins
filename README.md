@@ -27,6 +27,7 @@ They download the official program and add it to the terminal, without root or T
 
 | Package | Commands | Description |
 | --- | --- | --- |
+| `dist/linux-alpine-1.0.0.omplugin` | `linux`, `bash`, `git`, `ssh`, `scp`, `sftp`, `nano`, `apk` | A small [Alpine Linux](https://alpinelinux.org) with bash, git, ssh and the GNU tools; `apk add` installs thousands more programs. |
 | `dist/pip-uv-1.0.1.omplugin` | `python3`, `pip`, `uv`, `uvx` | Real Python and its packages, with [uv](https://github.com/astral-sh/uv). |
 | `dist/opencode-1.0.1.omplugin` | `opencode` | [OpenCode](https://opencode.ai), an open source AI coding agent with free models. |
 | `dist/antigravity-1.0.1.omplugin` | `agy` | Google's [Antigravity CLI](https://antigravity.google), its build for Android. |
@@ -50,6 +51,10 @@ They download the official program and add it to the terminal, without root or T
 **Python Runner**
 
 <img src="plugins/run-python/screenshots/run-1-choose.png" width="200"> <img src="plugins/run-python/screenshots/run-2-output.png" width="200"> <img src="plugins/run-python/screenshots/run-3-settings.png" width="200">
+
+**Linux (Alpine)**
+
+<img src="plugins/linux-alpine/screenshots/linux-1-git.png" width="200">
 
 **OpenCode**
 

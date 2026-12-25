@@ -1,0 +1,124 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "id": "org.openmanager.linux-alpine",
+  "name": "Linux (Alpine)",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "Scripting",
+  "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/linux-alpine/screenshots/linux-1-git.png"
+  ],
+  "description": "A real, tiny Linux in the terminal: bash, git, ssh, nano and the GNU tools (coreutils, grep, sed, awk, find, tar...), ready for your scripts. Install thousands more programs with apk: nodejs, python3, go, make, clang... Long press a folder to open Linux there, or a .sh file to run it with bash. No root and no Termux.",
+  "permissions": [
+    "terminal.exec",
+    "file.read",
+    "network.https"
+  ],
+  "tool": {
+    "runtime": "linux",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "downloadMb": 20,
+    "packages": [
+      "bash",
+      "openssh-client-default",
+      "nano",
+      "less",
+      "coreutils",
+      "grep",
+      "sed",
+      "gawk",
+      "findutils",
+      "diffutils",
+      "patch",
+      "tar",
+      "xz",
+      "zip",
+      "unzip"
+    ],
+    "install": "for p in $SETTING_PACKAGES; do\n    case \"$p\" in -*|*[!A-Za-z0-9._+-]*) echo \"Not the name of a package: $p\"; exit 1 ;; esac\ndone\napk upgrade -q --no-progress\n[ -z \"$SETTING_PACKAGES\" ] || apk add -q --no-progress $SETTING_PACKAGES\nmkdir -p /root/.local/bin /root/.om-linux\ncat > /root/.om-linux/bashrc <<'EOF'\nHISTFILE=/root/.bash_history HISTSIZE=5000 HISTCONTROL=ignoreboth\nshopt -s checkwinsize histappend\nalias ls='ls --color=auto' ll='ls -la' grep='grep --color=auto'\nPS1='\\[\\e[1;32m\\]➜ \\[\\e[1;36m\\]\\w\\[\\e[0m\\] '\necho \"Alpine Linux $(cat /etc/alpine-release): bash, git, ssh, nano. More: apk search NAME, apk add NAME\"\n[ ! -f /root/.bashrc ] || . /root/.bashrc\nEOF\ncat > /root/.local/bin/linux <<'EOF'\n#!/bin/sh\n# linux: a shell. linux COMMAND: runs it.\ncase \"$1\" in\n    \"\") exec bash --rcfile /root/.om-linux/bashrc -i ;;\n    --version) exec cat /etc/alpine-release ;;\nesac\nexec \"$@\"\nEOF\nchmod 755 /root/.local/bin/linux",
+    "version": "linux --version",
+    "files": [
+      "/root/.om-linux",
+      "/root/.local/bin/linux"
+    ],
+    "commands": {
+      "linux": "/root/.local/bin/linux",
+      "bash": "/bin/bash",
+      "ssh": "/usr/bin/ssh",
+      "ssh-keygen": "/usr/bin/ssh-keygen",
+      "scp": "/usr/bin/scp",
+      "sftp": "/usr/bin/sftp",
+      "nano": "/usr/bin/nano"
+    }
+  },
+  "settings": [
+    {
+      "key": "start_dir",
+      "title": "Folder",
+      "type": "folder",
+      "defaultValue": "",
+      "description": "Where it opens. Empty: the folder open in the active panel."
+    },
+    {
+      "key": "packages",
+      "title": "More programs",
+      "type": "string",
+      "defaultValue": "",
+      "description": "Alpine packages to install too, separated by spaces: nodejs npm python3 make",
+      "reinstall": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "open_folder",
+      "type": "folder_action",
+      "title": "Open Linux here",
+      "icon": "terminal",
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "linux",
+        "cwd": "{dir}"
+      }
+    },
+    {
+      "id": "run_script",
+      "type": "file_action",
+      "title": "Run in Linux (bash)",
+      "icon": "terminal",
+      "extensions": [
+        "sh",
+        "bash"
+      ],
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "linux bash {path}",
+        "cwd": "{dir}"
+      }
+    }
+  ],
+  "translations": {
+    "es": {
+      "description": "Un Linux de verdad y diminuto en la terminal: bash, git, ssh, nano y las herramientas GNU (coreutils, grep, sed, awk, find, tar...), listo para tus scripts. Instala miles de programas más con apk: nodejs, python3, go, make, clang... Mantén pulsada una carpeta para abrir Linux en ella, o un archivo .sh para ejecutarlo con bash. Sin root y sin Termux."
+    },
+    "zh-CN": {
+      "description": "终端里的真正的小型 Linux：bash、git、ssh、nano 以及 GNU 工具（coreutils、grep、sed、awk、find、tar 等），可直接运行您的脚本。用 apk 还能安装数千个程序：nodejs、python3、go、make、clang 等。长按文件夹可在其中打开 Linux，长按 .sh 文件可用 bash 运行。无需 root，无需 Termux。"
+    },
+    "ru": {
+      "description": "Настоящий крошечный Linux в терминале: bash, git, ssh, nano и утилиты GNU (coreutils, grep, sed, awk, find, tar и другие), готовый для ваших скриптов. Через apk можно установить тысячи других программ: nodejs, python3, go, make, clang... Удерживайте папку, чтобы открыть в ней Linux, или файл .sh, чтобы запустить его в bash. Без root и Termux."
+    },
+    "pt-BR": {
+      "description": "Um Linux de verdade e minúsculo no terminal: bash, git, ssh, nano e as ferramentas GNU (coreutils, grep, sed, awk, find, tar...), pronto para os seus scripts. Instale milhares de outros programas com apk: nodejs, python3, go, make, clang... Mantenha uma pasta pressionada para abrir o Linux nela, ou um arquivo .sh para executá-lo com bash. Sem root e sem Termux."
+    },
+    "id": {
+      "description": "Linux sungguhan yang mungil di terminal: bash, git, ssh, nano, dan alat GNU (coreutils, grep, sed, awk, find, tar...), siap untuk skrip Anda. Pasang ribuan program lain dengan apk: nodejs, python3, go, make, clang... Tekan lama folder untuk membuka Linux di sana, atau file .sh untuk menjalankannya dengan bash. Tanpa root dan tanpa Termux."
+    },
+    "vi": {
+      "description": "Linux thật, nhỏ gọn trong terminal: bash, git, ssh, nano và các công cụ GNU (coreutils, grep, sed, awk, find, tar...), sẵn sàng cho script của bạn. Cài thêm hàng nghìn chương trình bằng apk: nodejs, python3, go, make, clang... Nhấn giữ một thư mục để mở Linux tại đó, hoặc tệp .sh để chạy bằng bash. Không cần root hay Termux."
+    }
+  }
+}

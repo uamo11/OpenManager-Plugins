@@ -336,6 +336,83 @@
     },
     {
       "format": "omplugin",
+      "id": "org.openmanager.linux-alpine",
+      "name": "Linux (Alpine)",
+      "version": "1.0.0",
+      "author": "uamo11",
+      "description": "A real, tiny Linux in the terminal: bash, git, ssh, nano and the GNU tools (coreutils, grep, sed, awk, find, tar...), ready for your scripts. Install thousands more programs with apk: nodejs, python3, go, make, clang... Long press a folder to open Linux there, or a .sh file to run it with bash. No root and no Termux.",
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/linux-alpine-1.0.0.omplugin",
+      "sha256": "3adeface2e271c9da2492ee79897b0c919045342200b172788d7ea32fc682d2a",
+      "sizeBytes": 9476,
+      "permissions": [
+        "terminal.exec",
+        "file.read",
+        "network.https"
+      ],
+      "tags": [
+        "plugin",
+        "linux-alpine"
+      ],
+      "category": "Scripting",
+      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/linux-alpine/icon.png?v=f91715c8",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/linux-alpine/screenshots/linux-1-git.png"
+      ],
+      "settings": [
+        {
+          "key": "start_dir",
+          "title": "Folder",
+          "type": "folder",
+          "defaultValue": "",
+          "description": "Where it opens. Empty: the folder open in the active panel."
+        },
+        {
+          "key": "packages",
+          "title": "More programs",
+          "type": "string",
+          "defaultValue": "",
+          "description": "Alpine packages to install too, separated by spaces: nodejs npm python3 make",
+          "reinstall": true
+        }
+      ],
+      "translations": {
+        "es": {
+          "description": "Un Linux de verdad y diminuto en la terminal: bash, git, ssh, nano y las herramientas GNU (coreutils, grep, sed, awk, find, tar...), listo para tus scripts. Instala miles de programas más con apk: nodejs, python3, go, make, clang... Mantén pulsada una carpeta para abrir Linux en ella, o un archivo .sh para ejecutarlo con bash. Sin root y sin Termux."
+        },
+        "zh-CN": {
+          "description": "终端里的真正的小型 Linux：bash、git、ssh、nano 以及 GNU 工具（coreutils、grep、sed、awk、find、tar 等），可直接运行您的脚本。用 apk 还能安装数千个程序：nodejs、python3、go、make、clang 等。长按文件夹可在其中打开 Linux，长按 .sh 文件可用 bash 运行。无需 root，无需 Termux。"
+        },
+        "ru": {
+          "description": "Настоящий крошечный Linux в терминале: bash, git, ssh, nano и утилиты GNU (coreutils, grep, sed, awk, find, tar и другие), готовый для ваших скриптов. Через apk можно установить тысячи других программ: nodejs, python3, go, make, clang... Удерживайте папку, чтобы открыть в ней Linux, или файл .sh, чтобы запустить его в bash. Без root и Termux."
+        },
+        "pt-BR": {
+          "description": "Um Linux de verdade e minúsculo no terminal: bash, git, ssh, nano e as ferramentas GNU (coreutils, grep, sed, awk, find, tar...), pronto para os seus scripts. Instale milhares de outros programas com apk: nodejs, python3, go, make, clang... Mantenha uma pasta pressionada para abrir o Linux nela, ou um arquivo .sh para executá-lo com bash. Sem root e sem Termux."
+        },
+        "id": {
+          "description": "Linux sungguhan yang mungil di terminal: bash, git, ssh, nano, dan alat GNU (coreutils, grep, sed, awk, find, tar...), siap untuk skrip Anda. Pasang ribuan program lain dengan apk: nodejs, python3, go, make, clang... Tekan lama folder untuk membuka Linux di sana, atau file .sh untuk menjalankannya dengan bash. Tanpa root dan tanpa Termux."
+        },
+        "vi": {
+          "description": "Linux thật, nhỏ gọn trong terminal: bash, git, ssh, nano và các công cụ GNU (coreutils, grep, sed, awk, find, tar...), sẵn sàng cho script của bạn. Cài thêm hàng nghìn chương trình bằng apk: nodejs, python3, go, make, clang... Nhấn giữ một thư mục để mở Linux tại đó, hoặc tệp .sh để chạy bằng bash. Không cần root hay Termux."
+        }
+      },
+      "abis": [
+        "arm64-v8a",
+        "x86_64"
+      ],
+      "runtime": "linux",
+      "programSizes": {
+        "arm64-v8a": {
+          "downloadBytes": 5708758,
+          "installedBytes": 15925067
+        },
+        "x86_64": {
+          "downloadBytes": 5611599,
+          "installedBytes": 11352521
+        }
+      }
+    },
+    {
+      "format": "omplugin",
       "id": "org.openmanager.netvex",
       "name": "NetVex · Proxies",
       "version": "1.0.3",

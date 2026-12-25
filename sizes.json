@@ -15,6 +15,16 @@
       "installedBytes": 325763659
     }
   },
+  "org.openmanager.linux-alpine": {
+    "arm64-v8a": {
+      "downloadBytes": 5708758,
+      "installedBytes": 15925067
+    },
+    "x86_64": {
+      "downloadBytes": 5611599,
+      "installedBytes": 11352521
+    }
+  },
   "org.openmanager.netvex": {
     "arm64-v8a": {
       "downloadBytes": 2532170,
