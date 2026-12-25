@@ -27,7 +27,7 @@ They download the official program and add it to the terminal, without root or T
 
 | Package | Commands | Description |
 | --- | --- | --- |
-| `dist/linux-alpine-1.0.0.omplugin` | `linux`, `bash`, `git`, `ssh`, `scp`, `sftp`, `nano`, `apk` | A small [Alpine Linux](https://alpinelinux.org) with bash, git, ssh and the GNU tools; `apk add` installs thousands more programs. |
+| `dist/linux-alpine-1.0.0.omplugin` | `linux`, `bash`, `git`, `ssh`, `scp`, `sftp`, `nano`, `apk` | A small [Alpine Linux](https://alpinelinux.org) with bash, git, ssh and the GNU tools; `apk add` installs thousands more programs. On kernels older than 3.17 (some phones with Android 7) git and `apk add` can fail. |
 | `dist/pip-uv-1.0.1.omplugin` | `python3`, `pip`, `uv`, `uvx` | Real Python and its packages, with [uv](https://github.com/astral-sh/uv). |
 | `dist/opencode-1.0.1.omplugin` | `opencode` | [OpenCode](https://opencode.ai), an open source AI coding agent with free models. |
 | `dist/antigravity-1.0.1.omplugin` | `agy` | Google's [Antigravity CLI](https://antigravity.google), its build for Android. |
