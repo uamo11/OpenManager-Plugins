@@ -1,0 +1,17 @@
+name: Check Linux images
+
+# GitHub writes to the owner when a scheduled run fails.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_images.py

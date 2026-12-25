@@ -28,6 +28,7 @@ They download the official program and add it to the terminal, without root or T
 | Package | Commands | Description |
 | --- | --- | --- |
 | `dist/linux-alpine-1.0.0.omplugin` | `linux`, `bash`, `git`, `ssh`, `scp`, `sftp`, `nano`, `apk` | A small [Alpine Linux](https://alpinelinux.org) with bash, git, ssh and the GNU tools; `apk add` installs thousands more programs. On kernels older than 3.17 (some phones with Android 7) git and `apk add` can fail. |
+| `dist/linux-ubuntu-1.0.0.omplugin` | `ubuntu` | [Ubuntu](https://ubuntu.com) 26.04 LTS in its smallest official form (Ubuntu Base): a 35 MB download, about 110 MB on the phone, with the real `apt`. It only sees its own folder, `OM2/ubuntu-plugin`, unless the user lets it use all the storage. OpenManager 3.8.12 or later. |
 | `dist/pip-uv-1.0.1.omplugin` | `python3`, `pip`, `uv`, `uvx` | Real Python and its packages, with [uv](https://github.com/astral-sh/uv). |
 | `dist/opencode-1.0.1.omplugin` | `opencode` | [OpenCode](https://opencode.ai), an open source AI coding agent with free models. |
 | `dist/antigravity-1.0.1.omplugin` | `agy` | Google's [Antigravity CLI](https://antigravity.google), its build for Android. |
@@ -90,6 +91,7 @@ See [SCHEMA.md](SCHEMA.md) for the complete v1 format specification.
 ## Credits
 
 - Python Runner icon: the [Python logo](https://www.python.org/community/logos/), a trademark of the Python Software Foundation.
+- Ubuntu and its logo are trademarks of Canonical Ltd. The plugin downloads Ubuntu Base from ubuntu.com and is not made or endorsed by them.
 - Text Translator icon: [Flaticon](https://www.flaticon.com/) (icon 8462185).
 - NetVex is made by [drag-team](https://github.com/drag-team/netvex-go) (Apache-2.0). The plugin packs its engine and is not made or endorsed by them.
 - The uv, OpenCode, Antigravity and Claude icons belong to Astral, Anomaly, Google and Anthropic. These plugins are not made or endorsed by them.

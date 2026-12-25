@@ -56,12 +56,14 @@ The program becomes a command of the terminal, without root or Termux. Needs the
 
 | Key | Meaning |
 | --- | --- |
-| `runtime` | `linux`: runs in OpenManager's Alpine Linux (musl). `android`: a program built for Android (Bionic), run directly. |
-| `commands` | Name in the terminal → program: an absolute path in Alpine, or the file's name in the Android package. |
+| `runtime` | `linux`: runs in OpenManager's Alpine Linux (musl). `system`: another Linux of its own, from `images` (since 3.8.12). `android`: a program built for Android (Bionic), run directly. |
+| `commands` | Name in the terminal → program: an absolute path in Linux, or the file's name in the Android package. |
 | `abis` | Phones it works on: `arm64-v8a`, `x86_64`. |
 | `downloadMb` | Approximate download, shown before starting. |
 | `packages` | `linux`: Alpine packages it needs. |
-| `install` | `linux`: shell script that installs it, and updates it when run again. Settings arrive as `$SETTING_KEY`. |
+| `images` | `system`: for each of `abis`, the `url` of its file system (a `.tar.gz` from its official site) and its `sha256`. |
+| `folder` | `system`: the name of its folder in `OM2`, the only part of the storage it sees. The user is asked once whether it may use the rest; the plugin must have the `bool` setting `all_storage`, off by default, to change it later. |
+| `install` | `linux` and `system`: shell script that installs it, and updates it when run again. Settings arrive as `$SETTING_KEY`. |
 | `files` | `linux`: what is deleted when it is removed; only below `/root/`. |
 | `release` | `android`: address of a JSON with `version`, `url` (a `.tar.gz`) and `sha512`. `{abi}` is replaced by the phone's (since 3.8.0). |
 | `version` | Command that prints the version. |
@@ -69,7 +71,7 @@ The program becomes a command of the terminal, without root or Termux. Needs the
 | `packageManager` | `uv`: adds a screen to manage Python packages. |
 | `ui` | Since 3.8.0. `proxy_check`: a screen of OpenManager instead of the terminal. The program is not a command, the plugin has no `actions` and its only permission is `network.https`: it runs behind a kernel filter that only leaves it outgoing TCP connections. |
 
-Settings with the keys `start_dir`, `model`, `continue_last`, `auto_approve` and `extra_args` are shown in the language of the phone. `start_dir` is where the program opens.
+Settings with the keys `all_storage`, `start_dir`, `model`, `continue_last`, `auto_approve` and `extra_args` are shown in the language of the phone. `start_dir` is where the program opens.
 
 ## 3. Theme Package (`.omtheme`)
 
