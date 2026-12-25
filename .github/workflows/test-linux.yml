@@ -1,10 +1,10 @@
 name: Test Linux (Alpine)
 
-# The plugin in a published OpenManager, on Android: by hand, or by pushing a branch test/**.
+# The plugin in a published OpenManager, on Android: by hand, or by pushing a branch test/alpine.
 on:
   workflow_dispatch:
   push:
-    branches: ['test/**']
+    branches: ['test/alpine*']
 
 permissions:
   contents: read

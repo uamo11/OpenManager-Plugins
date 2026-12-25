@@ -112,6 +112,13 @@ def measure(abi):
                 digest = hashlib.sha512(archive.read_bytes()).hexdigest()
                 if digest != release["sha512"].lower():
                     raise SystemExit(f"{plugin}: wrong checksum")
+            elif tool["runtime"] == "system":
+                # Its script only writes settings: everything it brings is in the image.
+                archive = pathlib.Path(folder, "system.tar.gz")
+                image = tool["images"][abi]
+                size = {"downloadBytes": fetch(image["url"], archive), "installedBytes": unpacked_size(archive)}
+                if hashlib.sha256(archive.read_bytes()).hexdigest() != image["sha256"]:
+                    raise SystemExit(f"{plugin}: wrong checksum")
             else:
                 container = Container("om-base")
                 try:

@@ -34,6 +34,7 @@ STORE_ICON_SIZES = range(96, 513)
 
 ID_RE = re.compile(r"[a-z][a-z0-9]*(\.[a-z0-9]+(-[a-z0-9]+)*)+")
 VERSION_RE = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
+SHA256_RE = re.compile(r"[0-9a-f]{64}")
 SLUG_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 NAME_RE = re.compile(r"[a-z][a-z0-9_]*")
 EXTENSION_RE = re.compile(r"[a-z0-9]+")
@@ -51,7 +52,7 @@ COMMAND_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
 # What each program downloads and takes up, by phone: scripts/measure_sizes.py.
 SIZES = json.loads((ROOT / "sizes.json").read_text(encoding="utf-8"))
 TOOL_KEYS = {"runtime", "commands", "abis", "downloadMb"}
-OPTIONAL_TOOL_KEYS = {"packages", "install", "files", "release", "version", "env", "packageManager", "ui"}
+OPTIONAL_TOOL_KEYS = {"packages", "install", "files", "release", "version", "env", "packageManager", "ui", "images", "folder"}
 
 COMMON_KEYS = {"format", "schemaVersion", "id", "name", "version", "author", "description"}
 OPTIONAL_PLUGIN_KEYS = {"category", "icon", "screenshots", "settings", "tool", "translations", "minVersionCode", "credit"}
@@ -127,14 +128,23 @@ def check_screenshots(screenshots, where="screenshots"):
 def check_tool(tool, permissions):
     """The app checks it again, more strictly: OmPackageSecurity.validateTool."""
     check_keys(tool, TOOL_KEYS, "tool", OPTIONAL_TOOL_KEYS)
-    require(tool["runtime"] in ("linux", "android"), "tool: runtime must be linux or android")
+    require(tool["runtime"] in ("linux", "system", "android"), "tool: runtime must be linux, system or android")
     if "ui" in tool:
         require(tool["ui"] == "proxy_check" and tool["runtime"] == "android", "tool: unknown ui")
         require(permissions == ["network.https"], "tool: with its own screen it can only have network.https")
     else:
         require({"terminal.exec", "network.https"} <= set(permissions), "tool: needs terminal.exec and network.https")
     require(tool["commands"] and all(matches(COMMAND_RE, name) for name in tool["commands"]), "tool: invalid commands")
-    if tool["runtime"] == "linux":
+    if tool["runtime"] == "system":
+        require(matches(SLUG_RE, tool.get("folder")), "tool: a system needs the name of its folder")
+        require(set(tool.get("images", {})) == set(tool["abis"]), "tool: a system needs an image for each of its abis")
+        for image in tool["images"].values():
+            check_keys(image, {"url", "sha256"}, "tool.images")
+            require(image["url"].startswith("https://") and matches(SHA256_RE, image["sha256"]), "tool: invalid image")
+        require(not tool.get("packages") and not tool.get("files"), "tool: a system has no packages or files")
+    else:
+        require("images" not in tool and "folder" not in tool, "tool: only a system has images and a folder")
+    if tool["runtime"] != "android":
         require(is_text(tool.get("install")), "tool: install must be a script")
         require(all(p.startswith("/") for p in tool["commands"].values()), "tool: programs must be absolute paths")
     else:
@@ -270,6 +280,9 @@ def check_plugin(folder, manifest):
 
     if "tool" in manifest:
         check_tool(manifest["tool"], permissions)
+        if manifest["tool"]["runtime"] == "system":
+            require(any(s["key"] == "all_storage" and s["type"] == "bool" and s.get("defaultValue") == "false"
+                        for s in manifest.get("settings", [])), "a system needs the setting all_storage, off by default")
     check_translations(manifest.get("translations", {}))
     icon_rel = manifest.get("icon", "icon.png")
     check_icon(folder, icon_rel, STORE_ICON_SIZES)

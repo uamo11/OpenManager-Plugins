@@ -413,6 +413,81 @@
     },
     {
       "format": "omplugin",
+      "id": "org.openmanager.linux-ubuntu",
+      "name": "Linux (Ubuntu)",
+      "version": "1.0.0",
+      "author": "uamo11",
+      "description": "Ubuntu 26.04 LTS in the terminal, in its smallest official form: about 100 MB, with the real apt. Install what you need with apt install: git, python3, nodejs, gcc... It only sees its own folder, OM2/ubuntu-plugin, unless you let it use all your storage. No root and no Termux.",
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/linux-ubuntu-1.0.0.omplugin",
+      "sha256": "bb9af1cae1af59c41060df53ddf96c4643a7c3dd0ab6bab647e7143e9cb5165c",
+      "sizeBytes": 11906,
+      "permissions": [
+        "terminal.exec",
+        "file.read",
+        "network.https"
+      ],
+      "tags": [
+        "plugin",
+        "linux-ubuntu"
+      ],
+      "category": "Scripting",
+      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/linux-ubuntu/icon.png?v=5509be09",
+      "settings": [
+        {
+          "key": "all_storage",
+          "title": "Use all my storage",
+          "type": "bool",
+          "defaultValue": "false",
+          "description": "Off: it only sees its folder in OM2, and not your photos or the rest of your files."
+        },
+        {
+          "key": "packages",
+          "title": "More programs",
+          "type": "string",
+          "defaultValue": "",
+          "description": "Ubuntu packages to install too, separated by spaces: git python3 nodejs npm",
+          "reinstall": true
+        }
+      ],
+      "translations": {
+        "es": {
+          "description": "Ubuntu 26.04 LTS en la terminal, en su forma oficial más pequeña: unos 100 MB, con el apt de verdad. Instala lo que necesites con apt install: git, python3, nodejs, gcc... Solo ve su propia carpeta, OM2/ubuntu-plugin, salvo que le permitas usar todo tu almacenamiento. Sin root y sin Termux."
+        },
+        "zh-CN": {
+          "description": "终端里的 Ubuntu 26.04 LTS，官方最小版本：约 100 MB，带真正的 apt。用 apt install 安装所需程序：git、python3、nodejs、gcc 等。它只能看到自己的文件夹 OM2/ubuntu-plugin，除非您允许它使用全部存储空间。无需 root，无需 Termux。"
+        },
+        "ru": {
+          "description": "Ubuntu 26.04 LTS в терминале, в самом маленьком официальном варианте: около 100 МБ, с настоящим apt. Устанавливайте нужное через apt install: git, python3, nodejs, gcc... Видит только свою папку OM2/ubuntu-plugin, если вы не разрешите доступ ко всему хранилищу. Без root и Termux."
+        },
+        "pt-BR": {
+          "description": "Ubuntu 26.04 LTS no terminal, na menor forma oficial: cerca de 100 MB, com o apt de verdade. Instale o que precisar com apt install: git, python3, nodejs, gcc... Ele só vê a própria pasta, OM2/ubuntu-plugin, a menos que você permita usar todo o armazenamento. Sem root e sem Termux."
+        },
+        "id": {
+          "description": "Ubuntu 26.04 LTS di terminal, dalam bentuk resmi terkecil: sekitar 100 MB, dengan apt yang asli. Pasang yang Anda perlukan dengan apt install: git, python3, nodejs, gcc... Hanya melihat foldernya sendiri, OM2/ubuntu-plugin, kecuali Anda mengizinkannya memakai seluruh penyimpanan. Tanpa root dan tanpa Termux."
+        },
+        "vi": {
+          "description": "Ubuntu 26.04 LTS trong terminal, ở dạng chính thức nhỏ nhất: khoảng 100 MB, với apt thật. Cài những gì bạn cần bằng apt install: git, python3, nodejs, gcc... Nó chỉ thấy thư mục riêng OM2/ubuntu-plugin, trừ khi bạn cho phép dùng toàn bộ bộ nhớ. Không cần root hay Termux."
+        }
+      },
+      "minVersionCode": 256,
+      "abis": [
+        "arm64-v8a",
+        "x86_64"
+      ],
+      "runtime": "system",
+      "programSizes": {
+        "arm64-v8a": {
+          "downloadBytes": 35092106,
+          "installedBytes": 110784659
+        },
+        "x86_64": {
+          "downloadBytes": 34931253,
+          "installedBytes": 90200836
+        }
+      }
+    },
+    {
+      "format": "omplugin",
       "id": "org.openmanager.netvex",
       "name": "NetVex · Proxies",
       "version": "1.0.3",

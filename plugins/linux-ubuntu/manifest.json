@@ -1,0 +1,109 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "id": "org.openmanager.linux-ubuntu",
+  "name": "Linux (Ubuntu)",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "Scripting",
+  "icon": "icon.png",
+  "minVersionCode": 256,
+  "description": "Ubuntu 26.04 LTS in the terminal, in its smallest official form: about 100 MB, with the real apt. Install what you need with apt install: git, python3, nodejs, gcc... It only sees its own folder, OM2/ubuntu-plugin, unless you let it use all your storage. No root and no Termux.",
+  "permissions": [
+    "terminal.exec",
+    "file.read",
+    "network.https"
+  ],
+  "tool": {
+    "runtime": "system",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "downloadMb": 35,
+    "images": {
+      "arm64-v8a": {
+        "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/26.04/release/ubuntu-base-26.04.1-base-arm64.tar.gz",
+        "sha256": "5a1906794ced63a71a8119c3f211ef5f0bbe0a243001b4bbd41fdf80c5b219fd"
+      },
+      "x86_64": {
+        "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/26.04/release/ubuntu-base-26.04.1-base-amd64.tar.gz",
+        "sha256": "a496a960472ce474a59590b8987d3a1135d3cbef1991f3b1abe8cacfea8bf85a"
+      }
+    },
+    "folder": "ubuntu-plugin",
+    "install": "first=1; [ ! -x /usr/local/bin/ubuntu ] || first=\nfor p in $SETTING_PACKAGES; do\n    case \"$p\" in -*|*[!A-Za-z0-9.+:-]*) echo \"Not the name of a package: $p\"; exit 1 ;; esac\ndone\ncat > /etc/apt/apt.conf.d/99openmanager <<'EOC'\nAPT::Sandbox::User \"root\";\nAPT::Install-Recommends \"false\";\nAcquire::Languages \"none\";\nAcquire::GzipIndexes \"true\";\nDir::Cache::pkgcache \"\";\nDir::Cache::srcpkgcache \"\";\nAPT::Update::Post-Invoke-Success { \"touch /var/lib/apt/om-updated\"; };\nEOC\necho force-unsafe-io > /etc/dpkg/dpkg.cfg.d/openmanager\n# Folders of the phone's storage belong to another user: git would refuse them.\n[ -f /etc/gitconfig ] || printf '[safe]\\n\\tdirectory = *\\n' > /etc/gitconfig\ncat > /usr/local/bin/apt <<'EOC'\n#!/bin/sh\n# apt, that downloads its list of programs the first time it is needed, and again after a week.\nname=${0##*/}\nfor a in \"$@\"; do\n    case \"$a\" in\n        update) break ;;\n        install|search|show|policy|list|upgrade|full-upgrade|dist-upgrade|build-dep|source|download)\n            [ -n \"$(find /var/lib/apt/om-updated -mtime -7 2>/dev/null)\" ] || /usr/bin/apt-get update || true\n            break ;;\n    esac\ndone\nexec \"/usr/bin/$name\" \"$@\"\nEOC\nln -sf apt /usr/local/bin/apt-get\ncat > /usr/local/bin/sudo <<'EOC'\n#!/bin/sh\n# Here everything already runs as root.\nwhile :; do\n    case \"$1\" in\n        -u|-g) shift 2 ;;\n        -*) shift ;;\n        [A-Za-z_]*=*) export \"$1\"; shift ;;\n        *) break ;;\n    esac\ndone\n[ $# -gt 0 ] || exit 1\nexec \"$@\"\nEOC\ncat > /usr/local/bin/ubuntu <<'EOC'\n#!/bin/sh\n# ubuntu: a shell. ubuntu COMMAND: runs it.\n. /etc/os-release\ncase \"$1\" in\n    \"\") echo \"$PRETTY_NAME. Programs: apt search NAME, apt install NAME\"; exec bash -i ;;\n    --version) echo \"${VERSION%% *}\"; exit ;;\nesac\nexec \"$@\"\nEOC\nchmod 755 /usr/local/bin/apt /usr/local/bin/sudo /usr/local/bin/ubuntu\nif [ -z \"$first\" ]; then apt-get update; apt-get -y upgrade; fi\n[ -z \"$SETTING_PACKAGES\" ] || /usr/local/bin/apt-get -y install $SETTING_PACKAGES\napt-get clean",
+    "version": "ubuntu --version",
+    "env": {
+      "DEBIAN_FRONTEND": "noninteractive"
+    },
+    "commands": {
+      "ubuntu": "/usr/local/bin/ubuntu"
+    }
+  },
+  "settings": [
+    {
+      "key": "all_storage",
+      "title": "Use all my storage",
+      "type": "bool",
+      "defaultValue": "false",
+      "description": "Off: it only sees its folder in OM2, and not your photos or the rest of your files."
+    },
+    {
+      "key": "packages",
+      "title": "More programs",
+      "type": "string",
+      "defaultValue": "",
+      "description": "Ubuntu packages to install too, separated by spaces: git python3 nodejs npm",
+      "reinstall": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "open_folder",
+      "type": "folder_action",
+      "title": "Open Ubuntu here",
+      "icon": "terminal",
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "ubuntu",
+        "cwd": "{dir}"
+      }
+    },
+    {
+      "id": "run_script",
+      "type": "file_action",
+      "title": "Run in Ubuntu (bash)",
+      "icon": "terminal",
+      "extensions": [
+        "sh",
+        "bash"
+      ],
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "ubuntu bash {path}",
+        "cwd": "{dir}"
+      }
+    }
+  ],
+  "translations": {
+    "es": {
+      "description": "Ubuntu 26.04 LTS en la terminal, en su forma oficial más pequeña: unos 100 MB, con el apt de verdad. Instala lo que necesites con apt install: git, python3, nodejs, gcc... Solo ve su propia carpeta, OM2/ubuntu-plugin, salvo que le permitas usar todo tu almacenamiento. Sin root y sin Termux."
+    },
+    "zh-CN": {
+      "description": "终端里的 Ubuntu 26.04 LTS，官方最小版本：约 100 MB，带真正的 apt。用 apt install 安装所需程序：git、python3、nodejs、gcc 等。它只能看到自己的文件夹 OM2/ubuntu-plugin，除非您允许它使用全部存储空间。无需 root，无需 Termux。"
+    },
+    "ru": {
+      "description": "Ubuntu 26.04 LTS в терминале, в самом маленьком официальном варианте: около 100 МБ, с настоящим apt. Устанавливайте нужное через apt install: git, python3, nodejs, gcc... Видит только свою папку OM2/ubuntu-plugin, если вы не разрешите доступ ко всему хранилищу. Без root и Termux."
+    },
+    "pt-BR": {
+      "description": "Ubuntu 26.04 LTS no terminal, na menor forma oficial: cerca de 100 MB, com o apt de verdade. Instale o que precisar com apt install: git, python3, nodejs, gcc... Ele só vê a própria pasta, OM2/ubuntu-plugin, a menos que você permita usar todo o armazenamento. Sem root e sem Termux."
+    },
+    "id": {
+      "description": "Ubuntu 26.04 LTS di terminal, dalam bentuk resmi terkecil: sekitar 100 MB, dengan apt yang asli. Pasang yang Anda perlukan dengan apt install: git, python3, nodejs, gcc... Hanya melihat foldernya sendiri, OM2/ubuntu-plugin, kecuali Anda mengizinkannya memakai seluruh penyimpanan. Tanpa root dan tanpa Termux."
+    },
+    "vi": {
+      "description": "Ubuntu 26.04 LTS trong terminal, ở dạng chính thức nhỏ nhất: khoảng 100 MB, với apt thật. Cài những gì bạn cần bằng apt install: git, python3, nodejs, gcc... Nó chỉ thấy thư mục riêng OM2/ubuntu-plugin, trừ khi bạn cho phép dùng toàn bộ bộ nhớ. Không cần root hay Termux."
+    }
+  }
+}
