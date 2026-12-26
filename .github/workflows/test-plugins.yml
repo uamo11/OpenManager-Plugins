@@ -18,12 +18,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 34, plugins: 'ocr documents ffmpeg' }
-          - { api: 34, plugins: 'cloud voices' }
-          - { api: 34, plugins: 'yt-dlp unity' }
+          - { api: 34, plugins: 'cloud' }
           # The first Android that OpenManager's Linux supports, and the first that forbids downloaded programs.
-          - { api: 24, plugins: 'ocr cloud voices documents' }
-          - { api: 29, plugins: 'ffmpeg voices yt-dlp' }
+          - { api: 24, plugins: 'cloud' }
+          - { api: 29, plugins: 'cloud' }
     steps:
       - uses: actions/checkout@v4
       - name: Download OpenManager

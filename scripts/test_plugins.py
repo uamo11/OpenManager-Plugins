@@ -213,6 +213,20 @@ def cloud():
     tap("Open")
     result(bool(find("notes.txt", 40)), "its files are shown")
     shot("cloud-2-files")
+    # From cold, where the folder may be asked for again while the service of the account starts.
+    for i in range(6):
+        shell(f"am force-stop {PKG}")
+        home()
+        demo("tool_open")
+        find("Dropbox", 25)
+        tap("Open")
+        if i % 2:
+            home()
+            demo("tool_open")
+            tap("Open")
+        if not result(bool(find("notes.txt", 40)), f"its files are shown after a new start ({i + 1})"):
+            shot(f"cloud-failed-{i + 1}")
+            print("\n".join(l for l in adb("logcat", "-d").splitlines() if re.search(r"OMCloud|OMLinux", l))[-2000:])
     tap("notes.txt")
     time.sleep(6)
     result(bool(find("hello", 15, exact=False)), "a file of it opens")
