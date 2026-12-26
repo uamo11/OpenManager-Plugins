@@ -218,6 +218,11 @@ def background():
         time.sleep(3)
         if not again:
             shot("background-3-notification")
+            # Android 14 shows it folded: dragging it down shows its buttons.
+            row = None if find("Cancel", 3) else find(name, 5)
+            if row:
+                shell(f"input swipe {row[0]} {row[1]} {row[0]} {row[1] + 500} 600")
+                time.sleep(2)
             at = find("Cancel", 5)
             result(bool(at), "it can be cancelled from the notification")
             if at:
@@ -232,6 +237,8 @@ def background():
         time.sleep(4)
         seen = notifications()
     result(any("is ready" in text for text in seen), "a notification says that it ended", str(seen))
+    time.sleep(4)
+    result("Checking that it starts" not in notifications(), "the one with the progress goes away", str(notifications()))
     shot("background-4-ended")
     shell("cmd statusbar expand-notifications")
     time.sleep(3)
