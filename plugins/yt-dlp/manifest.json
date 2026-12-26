@@ -8,6 +8,9 @@
   "author": "uamo11",
   "category": "Media",
   "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/yt-dlp/screenshots/yt-dlp-1-options.png"
+  ],
   "description": "Downloads videos and music from more than a thousand websites with yt-dlp. Copy the link, long press the folder where you want it and choose the quality, or only the sound in MP3 or M4A; also whole lists and subtitles. It keeps itself up to date, because websites change often. Download only what is yours or what you have permission for. The yt-dlp command stays in the terminal too.",
   "permissions": [
     "terminal.exec",

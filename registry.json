@@ -1349,8 +1349,8 @@
       "author": "uamo11",
       "description": "Downloads videos and music from more than a thousand websites with yt-dlp. Copy the link, long press the folder where you want it and choose the quality, or only the sound in MP3 or M4A; also whole lists and subtitles. It keeps itself up to date, because websites change often. Download only what is yours or what you have permission for. The yt-dlp command stays in the terminal too.",
       "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/yt-dlp-1.0.0.omplugin",
-      "sha256": "2a91f89bb3dc4c64c730671f91d4884c8cc5d1c01104d6f3595b1bc3d88f90d9",
-      "sizeBytes": 16918,
+      "sha256": "38c32c244016ecf5209a36eeea54b4e5c6d386c1f53f8dc8931f027394b4fdc0",
+      "sizeBytes": 17062,
       "permissions": [
         "terminal.exec",
         "file.read",
@@ -1362,6 +1362,9 @@
       ],
       "category": "Media",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/yt-dlp/icon.png?v=377ef907",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/yt-dlp/screenshots/yt-dlp-1-options.png"
+      ],
       "translations": {
         "es": {
           "description": "Descarga vídeos y música de más de mil webs con yt-dlp. Copia el enlace, mantén pulsada la carpeta donde lo quieres y elige la calidad, o solo el sonido en MP3 o M4A; también listas enteras y subtítulos. Se actualiza solo, porque las webs cambian a menudo. Descarga solo lo que sea tuyo o para lo que tengas permiso. El comando yt-dlp queda también en la terminal."
