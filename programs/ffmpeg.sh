@@ -8,8 +8,25 @@ even="scale=trunc(iw/2)*2:trunc(ih/2)*2"
 encode() { # encode OUTPUT ARGUMENTS OF FFMPEG...
     out=$1; shift
     echo "$CONVERTING ${out##*/}"
-    ffmpeg -hide_banner -v error -stats "$@" "$out" || { rm -f "$out"; return 1; }
+    partial=$out
+    { ffmpeg -nostdin -hide_banner -v error -nostats -progress pipe:1 "$@" "$out" || echo failed=1; } | awk -F= -v "total=$total" '
+        BEGIN { total += 0 }
+        $1 == "out_time_us" { time = $2 / 1000000 }
+        $1 == "speed" { speed = $2; gsub(/ |N\/A/, "", speed) }
+        $1 == "progress" {
+            part = total > 0 ? 100 * time / total : 0
+            text = total > 0 ? sprintf("%d %%", part > 100 || $2 == "end" ? 100 : part) : sprintf("%d:%02d", time / 60, time % 60)
+            printf "\r%s  %s   ", text, speed
+            fflush()
+        }
+        $1 == "failed" { failed = 1 }
+        END { print ""; exit failed }' || return 1
+    partial=
 }
+# What a conversion that did not finish leaves is not a video.
+trap 'rm -rf "${work:?}"; [ -z "$partial" ] || rm -f "$partial"' EXIT
+partial=
+total=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$file" < /dev/null 2> /dev/null)
 size() { du -h "$1" | cut -f1; }
 is_video() { ffprobe -v error -select_streams V -show_entries stream=index -of csv=p=0 "$file" < /dev/null | grep -q .; }
 case $task in
@@ -41,7 +58,7 @@ case $task in
         encode "$(free "$base ($SMALLER)" .mp4)" -i "$file" $video -crf "$crf" -vf "$scale" -b:a 112k || fail
         echo "$(size "$file") → $(size "$out")" ;;
     cut)
-        start=${3:-0} end=$4
+        start=${3:-0} end=$4 total=
         case $start$end in *[!0-9:.]*) fail "$TIMES" ;; esac
         if [ "$5" = true ] && is_video; then
             encode "$(free "$base ($CUT)" .mp4)" -ss "$start" ${end:+-to "$end"} -i "$file" $video -crf 18 -vf "$even" -b:a 192k

@@ -1,4 +1,5 @@
 # document FORMAT FILE: converts a text document, a spreadsheet or a presentation.
+[ "$1" != --version ] || { abiword --version 2> /dev/null; exit; }
 format=$1 file=$2
 [ -f "$file" ] || fail "document FORMAT FILE"
 name=${file##*/} base=${file%.*}

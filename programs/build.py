@@ -230,7 +230,7 @@ mkdir -p /root/.om-documents /etc/fonts/conf.d
 # The fonts of the phone, for the alphabets that the others do not have.
 echo '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>/system/fonts</dir></fontconfig>' > /etc/fonts/conf.d/90-phone.conf
 """ + program("document", "documents.sh"),
-     "version": "abiword --version", "files": ["/root/.om-documents", "/root/.local/bin/document"],
+     "version": "document --version", "files": ["/root/.om-documents", "/root/.local/bin/document"],
      "commands": {"document": "/root/.local/bin/document"}},
     x,
     [setting(x, "engine", t("Engine", "Motor", "引擎", "Движок", "Motor", "Mesin", "Bộ máy"), "select", "light",

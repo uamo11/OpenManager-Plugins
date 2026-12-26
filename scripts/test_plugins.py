@@ -219,7 +219,8 @@ def cloud():
     home()
     demo("tool_open")
     find("Add", 25, exact=False)
-    tap("Add an account", exact=False)
+    tap("Add account")
+    result(bool(find("OneDrive", 5)), "the services are listed")
     shot("cloud-4-services")
 
 
