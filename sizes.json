@@ -7,61 +7,61 @@
   },
   "org.openmanager.claude-code": {
     "arm64-v8a": {
-      "downloadBytes": 133239578,
+      "downloadBytes": 133417941,
       "installedBytes": 352870214
     },
     "x86_64": {
-      "downloadBytes": 134250704,
+      "downloadBytes": 134417135,
       "installedBytes": 325763807
     }
   },
   "org.openmanager.cloud": {
     "arm64-v8a": {
-      "downloadBytes": 40027019,
+      "downloadBytes": 39928874,
       "installedBytes": 112322400
     },
     "x86_64": {
-      "downloadBytes": 43248709,
+      "downloadBytes": 43133632,
       "installedBytes": 120057373
     }
   },
   "org.openmanager.documents": {
     "arm64-v8a": {
-      "downloadBytes": 53457753,
+      "downloadBytes": 53257128,
       "installedBytes": 151700351
     },
     "x86_64": {
-      "downloadBytes": 54243094,
+      "downloadBytes": 54333614,
       "installedBytes": 142062782
     }
   },
   "org.openmanager.ffmpeg": {
     "arm64-v8a": {
-      "downloadBytes": 52226205,
-      "installedBytes": 113657020
+      "downloadBytes": 51957671,
+      "installedBytes": 113657032
     },
     "x86_64": {
-      "downloadBytes": 55611515,
-      "installedBytes": 137610120
+      "downloadBytes": 55595481,
+      "installedBytes": 137610132
     }
   },
   "org.openmanager.il2cpp-dumper": {
     "arm64-v8a": {
-      "downloadBytes": 4000000,
-      "installedBytes": 12000000
+      "downloadBytes": 7154940,
+      "installedBytes": 10791001
     },
     "x86_64": {
-      "downloadBytes": 4300000,
-      "installedBytes": 12000000
+      "downloadBytes": 7523749,
+      "installedBytes": 12155902
     }
   },
   "org.openmanager.linux-alpine": {
     "arm64-v8a": {
-      "downloadBytes": 8811275,
+      "downloadBytes": 8763948,
       "installedBytes": 15925215
     },
     "x86_64": {
-      "downloadBytes": 8681060,
+      "downloadBytes": 8731141,
       "installedBytes": 11352669
     }
   },
@@ -78,11 +78,11 @@
   "org.openmanager.lua": {
     "arm64-v8a": {
       "downloadBytes": 233580,
-      "installedBytes": 700000
+      "installedBytes": 524272
     },
     "x86_64": {
       "downloadBytes": 240935,
-      "installedBytes": 700000
+      "installedBytes": 515696
     }
   },
   "org.openmanager.netvex": {
@@ -97,32 +97,32 @@
   },
   "org.openmanager.ocr": {
     "arm64-v8a": {
-      "downloadBytes": 45316670,
+      "downloadBytes": 45116346,
       "installedBytes": 104252376
     },
     "x86_64": {
-      "downloadBytes": 45538936,
+      "downloadBytes": 45712513,
       "installedBytes": 99350911
     }
   },
   "org.openmanager.opencode": {
     "arm64-v8a": {
-      "downloadBytes": 133682653,
+      "downloadBytes": 132964744,
       "installedBytes": 270587124
     },
     "x86_64": {
-      "downloadBytes": 135891715,
+      "downloadBytes": 135895180,
       "installedBytes": 278478967
     }
   },
   "org.openmanager.pip-uv": {
     "arm64-v8a": {
-      "downloadBytes": 46918212,
-      "installedBytes": 123703151
+      "downloadBytes": 46857517,
+      "installedBytes": 123703149
     },
     "x86_64": {
-      "downloadBytes": 48001172,
-      "installedBytes": 131955336
+      "downloadBytes": 48086760,
+      "installedBytes": 131955475
     }
   },
   "org.openmanager.voices": {
@@ -137,11 +137,11 @@
   },
   "org.openmanager.yt-dlp": {
     "arm64-v8a": {
-      "downloadBytes": 70750964,
+      "downloadBytes": 70586733,
       "installedBytes": 160315360
     },
     "x86_64": {
-      "downloadBytes": 74517010,
+      "downloadBytes": 74388663,
       "installedBytes": 181695396
     }
   }
