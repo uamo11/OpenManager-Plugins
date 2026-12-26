@@ -8,6 +8,10 @@
   "author": "uamo11",
   "category": "Accessibility",
   "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/voices/screenshots/voices-1-list.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/voices/screenshots/voices-2-installed.png"
+  ],
   "description": "Natural voices that read aloud without a connection. Download only the ones you want, in more than 30 languages, listen to them and use them in every app that speaks: in Android's settings choose OpenManager as the preferred text-to-speech engine. They are the voices of Piper with the engine sherpa-onnx, both open source. The text is never sent anywhere.",
   "permissions": [
     "network.https"

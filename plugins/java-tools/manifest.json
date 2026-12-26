@@ -10,6 +10,11 @@
   "minVersionCode": 259,
   "code": "java_tools",
   "description": "Converts JAR to DEX and DEX to JAR, and shows the Java code of .class files and apps. With Google's D8, dex2jar and CFR. OpenManager downloads it the first time it is needed, and then it works without a connection. Android 7 or later; JAR to DEX, Android 8.",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/java-tools/screenshots/java-1-menu.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/java-tools/screenshots/java-2-dex2jar.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/java-tools/screenshots/java-3-class.png"
+  ],
   "permissions": [],
   "actions": [],
   "translations": {

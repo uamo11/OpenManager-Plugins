@@ -8,6 +8,10 @@
   "author": "uamo11",
   "category": "Media",
   "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/ffmpeg/screenshots/ffmpeg-1-menu.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/ffmpeg/screenshots/ffmpeg-2-smaller.png"
+  ],
   "description": "Converts, compresses and cuts videos and sound on the phone, with FFmpeg. Long press the file: change it to MP4, MKV, WebM, GIF, MP3, M4A, OGG, FLAC or WAV (also to take the sound out of a video), make it smaller to share it, or keep only a part, without losing quality. The original is never touched. The ffmpeg and ffprobe commands stay in the terminal too.",
   "permissions": [
     "terminal.exec",

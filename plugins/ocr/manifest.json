@@ -8,6 +8,11 @@
   "author": "uamo11",
   "category": "Documents",
   "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/ocr/screenshots/ocr-1-menu.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/ocr/screenshots/ocr-2-text.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/ocr/screenshots/ocr-3-pdf.png"
+  ],
   "description": "Reads the text of photos, screenshots and scanned PDFs with Tesseract, on the phone: nothing is sent anywhere. Long press an image or a PDF to save its text in a .txt, or to make a PDF whose text can be searched and copied. It installs English and the language of the phone; more than 60 others can be added in its settings.",
   "permissions": [
     "terminal.exec",

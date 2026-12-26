@@ -8,6 +8,10 @@
   "author": "uamo11",
   "category": "Network",
   "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/cloud/screenshots/cloud-1-services.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/cloud/screenshots/cloud-2-files.png"
+  ],
   "description": "Your cloud drives as one more storage of OpenManager: browse, open, copy and move files without downloading everything. Dropbox, OneDrive, MEGA, pCloud, Box, Yandex Disk and the more than 70 services of rclone. Google Drive needs an own Google client ID, free but with several steps. You sign in on the website of each service; the access stays on this phone and is deleted with the plugin.",
   "permissions": [
     "terminal.exec",

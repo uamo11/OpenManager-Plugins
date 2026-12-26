@@ -192,6 +192,12 @@ def background():
     """A program is downloaded while the user does something else."""
     name = "Text from Images (OCR)"
     install("ocr", only_send=True)
+    # The network of GitHub is so fast that it ended before looking at it.
+    adb("root")
+    time.sleep(4)
+    adb("wait-for-device")
+    slow = "INPUT -p tcp --sport 443 -m limit --limit 150/second --limit-burst 40 -j ACCEPT; iptables {} INPUT {}-p tcp --sport 443 -j DROP"
+    print("      slow network:", shell("iptables -I " + slow.format("-I", "2 ")).strip() or "on")
     for again in (False, True):
         demo("tool_open")
         result(bool(tap("Install", 15)), "the download is offered first")
@@ -220,6 +226,7 @@ def background():
             result(name not in notifications(), "cancelled, its notification goes away", str(notifications()))
         shell("cmd statusbar collapse")
         home()
+    shell("iptables -D " + slow.format("-D", ""))
     end, seen = time.time() + 600, []
     while time.time() < end and not any("is ready" in text for text in seen):
         time.sleep(4)
@@ -447,11 +454,15 @@ def main():
         except Exception as error:
             result(False, slug, repr(error))
         home()
+        # Several screens of the app may answer: a late one must not be taken for the next plugin.
+        adb("logcat", "-c")
         demo("tool_remove")
-        line = wait_line("remove ", 180)
-        if not has_program(slug):
-            line = line.replace("error=null", "") + " error=null"
-        result("error=null" in line, f"{slug} is removed", line)
+        wait_line("remove ", 180)
+        count = -1
+        while count != (count := sum(text.startswith("remove ") for text in lines())):
+            time.sleep(5)
+        line = next((text for text in reversed(lines()) if text.startswith("remove ")), "")
+        result("error=null" in line and slug in line and f"org.openmanager.{slug}" not in line.partition("programs=")[2], f"{slug} is removed", line)
     log = adb("logcat", "-d")
     (OUT / "logcat.txt").write_text(log)
     # The app keeps its own report of a crash, and then Android's log has none.

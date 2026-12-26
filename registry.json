@@ -377,8 +377,8 @@
       "author": "uamo11",
       "description": "Your cloud drives as one more storage of OpenManager: browse, open, copy and move files without downloading everything. Dropbox, OneDrive, MEGA, pCloud, Box, Yandex Disk and the more than 70 services of rclone. Google Drive needs an own Google client ID, free but with several steps. You sign in on the website of each service; the access stays on this phone and is deleted with the plugin.",
       "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/cloud-1.0.0.omplugin",
-      "sha256": "198ee60baccb2de2f4f8dc76f8505857bd912efc995da92fb4876c01f0a57c02",
-      "sizeBytes": 13081,
+      "sha256": "5174cc79e7f8492e8b9c5f87548ce848ed244f326224ba41e8405085ae82df09",
+      "sizeBytes": 13341,
       "permissions": [
         "terminal.exec",
         "network.https"
@@ -389,6 +389,10 @@
       ],
       "category": "Network",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/cloud/icon.png?v=3f099d89",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/cloud/screenshots/cloud-1-services.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/cloud/screenshots/cloud-2-files.png"
+      ],
       "translations": {
         "es": {
           "description": "Tus nubes como un almacenamiento más de OpenManager: explora, abre, copia y mueve archivos sin descargarlo todo. Dropbox, OneDrive, MEGA, pCloud, Box, Yandex Disk y los más de 70 servicios de rclone. Google Drive necesita un ID de cliente de Google propio, gratis pero con varios pasos. Inicias sesión en la web de cada servicio; el acceso se queda en este teléfono y se borra con el plugin."
@@ -434,8 +438,8 @@
       "author": "uamo11",
       "description": "Converts documents on the phone, without sending them anywhere: old and new Word files (.doc, .docx), ODT and RTF to PDF, DOCX, ODT, web page or text; Excel sheets (.xls, .xlsx) and ODS to PDF, XLSX, ODS or CSV. Long press the file to choose. The light engine is AbiWord and Gnumeric; LibreOffice, optional and much bigger, keeps complex designs better and also does PowerPoint.",
       "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/documents-1.0.0.omplugin",
-      "sha256": "8b2ec294aa41950d3e9076ddc42c1b831c1d89246584f7b01ed0ff7bf1bc7a3c",
-      "sizeBytes": 67085,
+      "sha256": "b1550eb711a84c62787b18d6905fd71a4a0cc52f76ab1d112b8e435661842a88",
+      "sizeBytes": 67485,
       "permissions": [
         "terminal.exec",
         "file.read",
@@ -447,6 +451,11 @@
       ],
       "category": "Documents",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/documents/icon.png?v=42940706",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/documents/screenshots/documents-1-menu.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/documents/screenshots/documents-2-formats.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/documents/screenshots/documents-3-result.png"
+      ],
       "settings": [
         {
           "key": "engine",
@@ -506,8 +515,8 @@
       "author": "uamo11",
       "description": "Converts, compresses and cuts videos and sound on the phone, with FFmpeg. Long press the file: change it to MP4, MKV, WebM, GIF, MP3, M4A, OGG, FLAC or WAV (also to take the sound out of a video), make it smaller to share it, or keep only a part, without losing quality. The original is never touched. The ffmpeg and ffprobe commands stay in the terminal too.",
       "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/ffmpeg-1.0.0.omplugin",
-      "sha256": "773c4fd10a4598cb9e57619de02d05d994aa3d0caef8fe09b76de63da120c2b0",
-      "sizeBytes": 65783,
+      "sha256": "c3c40d841cd64f337b243660ba2d9b089dc93e64460c93ffa25f4b6ae4b5a41f",
+      "sizeBytes": 66045,
       "permissions": [
         "terminal.exec",
         "file.read",
@@ -519,6 +528,10 @@
       ],
       "category": "Media",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/ffmpeg/icon.png?v=eeafab5f",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/ffmpeg/screenshots/ffmpeg-1-menu.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/ffmpeg/screenshots/ffmpeg-2-smaller.png"
+      ],
       "translations": {
         "es": {
           "description": "Convierte, comprime y corta vídeos y sonido en el teléfono, con FFmpeg. Mantén pulsado el archivo: pásalo a MP4, MKV, WebM, GIF, MP3, M4A, OGG, FLAC o WAV (también para sacar el sonido de un vídeo), hazlo más pequeño para compartirlo o quédate solo con una parte, sin perder calidad. El original nunca se toca. Los comandos ffmpeg y ffprobe quedan también en la terminal."
@@ -564,8 +577,8 @@
       "author": "uamo11",
       "description": "The classes, fields and methods of a game made with Unity (Il2Cpp), with the address of each one. Long press its .apk, .xapk, .apks or .apkm and it finds what it needs, also in split apps; or a libil2cpp.so or global-metadata.dat, on its own or with the other one that you choose. It leaves a folder with dump.cs, which opens in the editor, and if you want also script.json, il2cpp.h and the DLLs for Ghidra, IDA or dnSpy. The games with an encrypted class list cannot be read.",
       "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/il2cpp-dumper-1.0.0.omplugin",
-      "sha256": "1a052cc6dc75438ec3a56642449e4a39eda86468a7fc501e927172b0eb1c4569",
-      "sizeBytes": 30086,
+      "sha256": "be7214b3898c60f78a732956249638157d04d01ca90c7e4d21f5c1478e9ee528",
+      "sizeBytes": 30487,
       "permissions": [
         "terminal.exec",
         "file.read",
@@ -577,6 +590,11 @@
       ],
       "category": "Reverse engineering",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/il2cpp-dumper/icon.png?v=12812809",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/il2cpp-dumper/screenshots/il2cpp-1-menu.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/il2cpp-dumper/screenshots/il2cpp-2-options.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/il2cpp-dumper/screenshots/il2cpp-3-dump.png"
+      ],
       "translations": {
         "es": {
           "description": "Las clases, campos y métodos de un juego hecho con Unity (Il2Cpp), con la dirección de cada uno. Mantén pulsado su .apk, .xapk, .apks o .apkm y encuentra lo que necesita, también en apps divididas; o un libil2cpp.so o global-metadata.dat, solo o con el otro que tú elijas. Deja una carpeta con dump.cs, que se abre en el editor, y si quieres también script.json, il2cpp.h y las DLL para Ghidra, IDA o dnSpy. Los juegos con la lista de clases cifrada no se pueden leer."
@@ -628,8 +646,8 @@
       "author": "uamo11",
       "description": "Converts JAR to DEX and DEX to JAR, and shows the Java code of .class files and apps. With Google's D8, dex2jar and CFR. OpenManager downloads it the first time it is needed, and then it works without a connection. Android 7 or later; JAR to DEX, Android 8.",
       "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/java-tools-1.0.0.omplugin",
-      "sha256": "e97f559b5d88f37386930f693365e3ec5365eed613ff598053acd2620c832396",
-      "sizeBytes": 3601182,
+      "sha256": "33a98b8544c9b491739343ab82f9f0ccb372634e904dc03438ad3106caddc26a",
+      "sizeBytes": 3601569,
       "permissions": [],
       "tags": [
         "plugin",
@@ -637,6 +655,11 @@
       ],
       "category": "Reverse engineering",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/java-tools/icon.png?v=decd0864",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/java-tools/screenshots/java-1-menu.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/java-tools/screenshots/java-2-dex2jar.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/java-tools/screenshots/java-3-class.png"
+      ],
       "translations": {
         "es": {
           "description": "Convierte JAR a DEX y DEX a JAR, y muestra el código Java de los archivos .class y de las apps. Con D8 de Google, dex2jar y CFR. OpenManager lo descarga la primera vez que hace falta y después funciona sin conexión. Android 7 o posterior; JAR a DEX, Android 8."
@@ -667,8 +690,8 @@
       "author": "uamo11",
       "description": "Shows what the security chip of the phone says of it: whether the bootloader is locked, the level of its keys (TEE, StrongBox or only software), the system, patches and state of Verified Boot, and the chain of certificates up to Google's root. It also says whether its keybox is in the list of revoked ones that it brings. Everything is done on the phone, without a connection, and the result can be copied or saved. Android 7 or later.",
       "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/key-attestation-1.0.0.omplugin",
-      "sha256": "fb179b6b2fd743195c1113946930ba8df0f009631766dfcd4ce880ca4df3045b",
-      "sizeBytes": 139133,
+      "sha256": "4d8f6c58c3719bc72dff3b6f8eb7288947a6876e0d09e1d91a5a8b38d439dfaf",
+      "sizeBytes": 139423,
       "permissions": [],
       "tags": [
         "plugin",
@@ -676,6 +699,10 @@
       ],
       "category": "Reverse engineering",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/key-attestation/icon.png?v=90948d37",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/key-attestation/screenshots/attestation-1-result.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/key-attestation/screenshots/attestation-2-chain.png"
+      ],
       "translations": {
         "es": {
           "description": "Muestra lo que dice de sí mismo el chip de seguridad del teléfono: si el bootloader está bloqueado, el nivel de sus claves (TEE, StrongBox o solo software), el sistema, los parches y el estado de Verified Boot, y la cadena de certificados hasta la raíz de Google. También dice si su keybox está en la lista de revocados que trae. Todo se hace en el teléfono, sin conexión, y el resultado se puede copiar o guardar. Android 7 o posterior."
@@ -862,8 +889,8 @@
       "author": "uamo11",
       "description": "Runs .lua scripts on the phone with the official Lua 5.4, which takes up less than 1 MB. Long press a script to run it, with arguments if it needs them, or open the console in any folder. It brings lfs for files and folders, cjson for JSON and lpeg for text, and its settings are in Settings → Plugins. In the terminal, lua and luac.",
       "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/lua-1.0.0.omplugin",
-      "sha256": "e8742c1a8709eac4facc4301121eaca5f94b55d1e9e05b1f142c48f94cbeb77c",
-      "sizeBytes": 20038,
+      "sha256": "b8d5b5a8e412074595efb109ec2e9ecc3c2e441720c64489846c4bb1f066239b",
+      "sizeBytes": 20402,
       "permissions": [
         "terminal.exec",
         "file.read",
@@ -875,6 +902,11 @@
       ],
       "category": "Scripting",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/lua/icon.png?v=7321d929",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/lua/screenshots/lua-1-menu.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/lua/screenshots/lua-2-output.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/lua/screenshots/lua-3-console.png"
+      ],
       "settings": [
         {
           "key": "arguments",
@@ -1008,8 +1040,8 @@
       "author": "uamo11",
       "description": "Reads the text of photos, screenshots and scanned PDFs with Tesseract, on the phone: nothing is sent anywhere. Long press an image or a PDF to save its text in a .txt, or to make a PDF whose text can be searched and copied. It installs English and the language of the phone; more than 60 others can be added in its settings.",
       "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/ocr-1.0.0.omplugin",
-      "sha256": "e03aaf2e4efb9a07a33ed023d96b7ca9c6a57ce8ea2b788d80dd937e62aae260",
-      "sizeBytes": 18408,
+      "sha256": "b67fc812af293fa84b30e5fb60375318b87cb3b584a242c8da9f513f253cf69b",
+      "sizeBytes": 18766,
       "permissions": [
         "terminal.exec",
         "file.read",
@@ -1021,6 +1053,11 @@
       ],
       "category": "Documents",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/ocr/icon.png?v=abca7fa2",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/ocr/screenshots/ocr-1-menu.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/ocr/screenshots/ocr-2-text.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/ocr/screenshots/ocr-3-pdf.png"
+      ],
       "settings": [
         {
           "key": "languages",
@@ -1252,8 +1289,8 @@
       "author": "uamo11",
       "description": "Natural voices that read aloud without a connection. Download only the ones you want, in more than 30 languages, listen to them and use them in every app that speaks: in Android's settings choose OpenManager as the preferred text-to-speech engine. They are the voices of Piper with the engine sherpa-onnx, both open source. The text is never sent anywhere.",
       "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/voices-1.0.0.omplugin",
-      "sha256": "bdd11ae15e4e6b9c18edc2c84d3149f0d6dc880725e03c6121a780e8aabc18d1",
-      "sizeBytes": 9098,
+      "sha256": "049afd6e64f87800b210368e7c777e9c4fe80b57221a09bf4169d6238efdc606",
+      "sizeBytes": 9362,
       "permissions": [
         "network.https"
       ],
@@ -1263,6 +1300,10 @@
       ],
       "category": "Accessibility",
       "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/voices/icon.png?v=36bbe172",
+      "screenshots": [
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/voices/screenshots/voices-1-list.png",
+        "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/voices/screenshots/voices-2-installed.png"
+      ],
       "translations": {
         "es": {
           "description": "Voces naturales que leen en voz alta sin conexión. Descarga solo las que quieras, en más de 30 idiomas, escúchalas y úsalas en todas las apps que hablan: en los ajustes de Android elige OpenManager como motor de texto a voz preferido. Son las voces de Piper con el motor sherpa-onnx, ambos de código abierto. El texto nunca se envía a ningún sitio."

@@ -10,6 +10,10 @@
   "minVersionCode": 259,
   "code": "key_attestation",
   "description": "Shows what the security chip of the phone says of it: whether the bootloader is locked, the level of its keys (TEE, StrongBox or only software), the system, patches and state of Verified Boot, and the chain of certificates up to Google's root. It also says whether its keybox is in the list of revoked ones that it brings. Everything is done on the phone, without a connection, and the result can be copied or saved. Android 7 or later.",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/key-attestation/screenshots/attestation-1-result.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/key-attestation/screenshots/attestation-2-chain.png"
+  ],
   "permissions": [],
   "actions": [],
   "translations": {

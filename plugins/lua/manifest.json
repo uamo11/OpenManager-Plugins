@@ -8,6 +8,11 @@
   "author": "uamo11",
   "category": "Scripting",
   "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/lua/screenshots/lua-1-menu.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/lua/screenshots/lua-2-output.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/lua/screenshots/lua-3-console.png"
+  ],
   "description": "Runs .lua scripts on the phone with the official Lua 5.4, which takes up less than 1 MB. Long press a script to run it, with arguments if it needs them, or open the console in any folder. It brings lfs for files and folders, cjson for JSON and lpeg for text, and its settings are in Settings → Plugins. In the terminal, lua and luac.",
   "permissions": [
     "terminal.exec",

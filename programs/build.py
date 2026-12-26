@@ -147,7 +147,7 @@ def action(texts, key, title, command, extensions=None, inputs=(), icon="termina
     return {**result, "runner": {"kind": "terminal_command", "commandTemplate": command, "cwd": "{dir}"}}
 
 
-def write(slug, name, version, category, credit, description, tool, texts=None, settings=(), actions=(), shots=()):
+def write(slug, name, version, category, credit, description, tool, texts=None, settings=(), actions=()):
     texts = texts or Texts()
     texts.of = {language: {"description": description[language], **found} if language != "en" else found for language, found in texts.of.items()}
     english = description["en"]
@@ -156,7 +156,7 @@ def write(slug, name, version, category, credit, description, tool, texts=None, 
     manifest = {
         "format": "omplugin", "schemaVersion": 1, "minVersionCode": 259, "id": f"org.openmanager.{slug}", "name": name, "version": version,
         "author": "uamo11", **({"credit": credit} if credit else {}), "category": category, "icon": "icon.png",
-        "screenshots": [SHOTS.format(slug=slug, name=shot) for shot in shots],
+        "screenshots": [SHOTS.format(slug=slug, name=shot.name) for shot in sorted((PLUGINS / slug / "screenshots").glob("*.png"))],
         "description": english,
         "permissions": ["network.https"] if is_locked else ["terminal.exec"] + (["file.read"] if actions else []) + ["network.https"],
         "tool": {"runtime": tool.pop("runtime"), **({"ui": tool.pop("ui")} if "ui" in tool else {}), "abis": ["arm64-v8a", "x86_64"], **tool},

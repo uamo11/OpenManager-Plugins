@@ -14,6 +14,11 @@
   },
   "category": "Reverse engineering",
   "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/il2cpp-dumper/screenshots/il2cpp-1-menu.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/il2cpp-dumper/screenshots/il2cpp-2-options.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/il2cpp-dumper/screenshots/il2cpp-3-dump.png"
+  ],
   "description": "The classes, fields and methods of a game made with Unity (Il2Cpp), with the address of each one. Long press its .apk, .xapk, .apks or .apkm and it finds what it needs, also in split apps; or a libil2cpp.so or global-metadata.dat, on its own or with the other one that you choose. It leaves a folder with dump.cs, which opens in the editor, and if you want also script.json, il2cpp.h and the DLLs for Ghidra, IDA or dnSpy. The games with an encrypted class list cannot be read.",
   "permissions": [
     "terminal.exec",

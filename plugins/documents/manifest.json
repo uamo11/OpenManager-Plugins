@@ -8,6 +8,11 @@
   "author": "uamo11",
   "category": "Documents",
   "icon": "icon.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/documents/screenshots/documents-1-menu.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/documents/screenshots/documents-2-formats.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/documents/screenshots/documents-3-result.png"
+  ],
   "description": "Converts documents on the phone, without sending them anywhere: old and new Word files (.doc, .docx), ODT and RTF to PDF, DOCX, ODT, web page or text; Excel sheets (.xls, .xlsx) and ODS to PDF, XLSX, ODS or CSV. Long press the file to choose. The light engine is AbiWord and Gnumeric; LibreOffice, optional and much bigger, keeps complex designs better and also does PowerPoint.",
   "permissions": [
     "terminal.exec",
