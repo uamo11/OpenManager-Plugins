@@ -862,8 +862,8 @@
       "author": "uamo11",
       "description": "Runs .lua scripts on the phone with the official Lua 5.4, which takes up less than 1 MB. Long press a script to run it, with arguments if it needs them, or open the console in any folder. It brings lfs for files and folders, cjson for JSON and lpeg for text, and its settings are in Settings → Plugins. In the terminal, lua and luac.",
       "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/lua-1.0.0.omplugin",
-      "sha256": "dcd54613e6d84039097931105bd1504af7357b7325c77e95374080181b1eca92",
-      "sizeBytes": 20036,
+      "sha256": "e8742c1a8709eac4facc4301121eaca5f94b55d1e9e05b1f142c48f94cbeb77c",
+      "sizeBytes": 20038,
       "permissions": [
         "terminal.exec",
         "file.read",

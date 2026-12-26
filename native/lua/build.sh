@@ -18,6 +18,10 @@ done <<E2
 97ad7d4041e11d7fa395819fd773c1892dea89e5292342378a8345692ce89c29 $linenoise https://github.com/antirez/linenoise/archive/refs/tags/2.0.tar.gz
 E2
 cd "$out/src"
+# Android 9, 10 and 11 forbid apps TCSAFLUSH, and with it the console did not work. It also loses what was
+# typed or pasted before the prompt; what was typed while a command ran ends with a new line, not with a return.
+sed -i 's/TCSAFLUSH/TCSADRAIN/; s/^    case ENTER: /    case 10: case ENTER: /' $linenoise/linenoise.c
+[ "$(grep -c 'TCSADRAIN\|case 10: case ENTER:' $linenoise/linenoise.c)" = 3 ] || { echo "linenoise has changed"; exit 1; }
 {
     echo '#include <stddef.h>'
     echo 'extern const char om_re[]; extern const size_t om_re_size;'

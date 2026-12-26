@@ -21,7 +21,7 @@
       "x86_64"
     ],
     "downloadMb": 1,
-    "release": "https://github.com/uamo11/OpenManager-Plugins/releases/download/lua-5.4.9/{abi}.json",
+    "release": "https://github.com/uamo11/OpenManager-Plugins/releases/download/lua-5.4.9.1/{abi}.json",
     "commands": {
       "lua": "lua",
       "luac": "luac"

@@ -410,7 +410,7 @@ write(
       "Executa scripts .lua no telefone com o Lua 5.4 oficial, que ocupa menos de 1 MB. Mantenha pressionado um script para executá-lo, com argumentos se precisar, ou abra o console em qualquer pasta. Traz lfs para arquivos e pastas, cjson para JSON e lpeg para texto, e suas configurações ficam em Configurações → Plugins. No terminal, lua e luac.",
       "Menjalankan skrip .lua di ponsel dengan Lua 5.4 resmi yang memakan kurang dari 1 MB. Tekan lama skrip untuk menjalankannya, dengan argumen bila perlu, atau buka konsol di folder mana pun. Dilengkapi lfs untuk file dan folder, cjson untuk JSON, dan lpeg untuk teks; setelannya ada di Setelan → Plugin. Di terminal, lua dan luac.",
       "Chạy tập lệnh .lua trên điện thoại bằng Lua 5.4 chính thức, chiếm chưa đến 1 MB. Nhấn giữ tập lệnh để chạy, kèm đối số nếu cần, hoặc mở bảng điều khiển trong bất kỳ thư mục nào. Có sẵn lfs cho tệp và thư mục, cjson cho JSON và lpeg cho văn bản; cài đặt nằm ở Cài đặt → Plugin. Trong cửa sổ dòng lệnh: lua và luac."),
-    {"runtime": "android", "downloadMb": 1, "release": "https://github.com/uamo11/OpenManager-Plugins/releases/download/lua-5.4.9/{abi}.json",
+    {"runtime": "android", "downloadMb": 1, "release": "https://github.com/uamo11/OpenManager-Plugins/releases/download/lua-5.4.9.1/{abi}.json",
      "commands": {"lua": "lua", "luac": "luac"}},
     x,
     [setting(x, "arguments", t("Arguments of the scripts", "Argumentos de los scripts", "脚本参数", "Аргументы скриптов", "Argumentos dos scripts", "Argumen skrip", "Đối số của tập lệnh"), "string",
