@@ -1,0 +1,59 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 84b3a7f..f2ea761 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -33,6 +33,7 @@ iced-x86 = "1.21"
+ include_dir = "0.7.4"
+ string-interner = "0.20.0"
+ fixedbitset = "0.5.7"
++mimalloc = { version = "=0.1.48", default-features = false }
+ [target.'cfg(unix)'.dependencies]
+ libc = "0.2"
+ 
+diff --git a/src/main.rs b/src/main.rs
+index cddc57a..683f255 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -6,6 +6,10 @@ use std::time::Instant;
+ use clap::Parser;
+ use console::{Emoji, style};
+ use dialoguer::{Input, Select};
++
++// The allocator of musl has one lock for every thread, and this program uses them all.
++#[global_allocator]
++static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+ use indicatif::{ProgressBar, ProgressStyle};
+ 
+ use il2cpp_dumper::config::{Config, MethodBodyMode};
+diff --git a/src/output/decompiler.rs b/src/output/decompiler.rs
+index 9683662..2354f4d 100644
+--- a/src/output/decompiler.rs
++++ b/src/output/decompiler.rs
+@@ -329,8 +329,9 @@ impl Il2CppDecompiler {
+         // signature dump.
+         let bodies_enabled =
+             config.dump_pseudo_c || config.dump_disassembly || config.il_recovery;
+-        let class_filter_active = bodies_enabled
+-            && (!include_assemblies.is_empty() || !include_types.is_empty());
++        // OpenManager's plugin fills these lists only when the user filters, also without bodies.
++        let _ = bodies_enabled;
++        let class_filter_active = !include_assemblies.is_empty() || !include_types.is_empty();
+         // `csharpFullDump`: the filter keeps selecting which TYPES get method
+         // bodies, but the dump itself stays complete — every type/method
+         // header is emitted and unselected bodies render `{ }`.
+diff --git a/src/output/pseudo_c.rs b/src/output/pseudo_c.rs
+index dbaea52..3799764 100644
+--- a/src/output/pseudo_c.rs
++++ b/src/output/pseudo_c.rs
+@@ -325,7 +325,10 @@ pub fn type_matches(full_type: &str, include_types: &[String]) -> bool {
+     }
+     include_types.iter().any(|entry| {
+         let entry = entry.trim().trim_end_matches('.');
+-        !entry.is_empty() && type_key_eq(full, entry)
++        !entry.is_empty()
++            && (type_key_eq(full, entry)
++                // OpenManager's plugin: part of the name is enough.
++                || full.to_ascii_lowercase().contains(&entry.to_ascii_lowercase()))
+     })
+ }
+ 
