@@ -61,7 +61,7 @@ def find(text, seconds=10, exact=True):
     while True:
         for node in nodes():
             for value in (node.get("text", ""), node.get("content-desc", "")):
-                if value.lower() == text.lower() if exact else text in value:
+                if value.strip().lower() == text.lower() if exact else text in value:
                     x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", node["bounds"]))
                     return (x1 + x2) // 2, (y1 + y2) // 2
         if time.time() > end:
