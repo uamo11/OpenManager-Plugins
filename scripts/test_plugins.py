@@ -199,7 +199,11 @@ def background():
     slow = "INPUT -p tcp --sport 443 -m limit --limit 150/second --limit-burst 40 -j ACCEPT; iptables {} INPUT {}-p tcp --sport 443 -j DROP"
     print("      slow network:", shell("iptables -I " + slow.format("-I", "2 ")).strip() or "on")
     for again in (False, True):
-        demo("tool_open")
+        if again:
+            # The store is still on top, with its button again.
+            result(bool(tap("Install", 15)), "cancelled, the store offers it again")
+        else:
+            demo("tool_open")
         result(bool(tap("Install", 15)), "the download is offered first")
         if not again:
             shot("background-1-progress")
