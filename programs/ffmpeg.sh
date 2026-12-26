@@ -1,6 +1,6 @@
-# media convert FILE FORMAT | compress FILE QUALITY SIZE | cut FILE START END EXACT
+# mediatool convert FILE FORMAT | compress FILE QUALITY SIZE | cut FILE START END EXACT
 task=$1 file=$2
-[ -f "$file" ] || fail "media convert|compress|cut FILE ..."
+[ -f "$file" ] || fail "mediatool convert|compress|cut FILE ..."
 base=${file%.*}
 type=$(printf %s "${file##*.}" | tr 'A-Z' 'a-z')
 video="-map 0:V:0 -map 0:a:0? -c:v libx264 -preset veryfast -pix_fmt yuv420p -movflags +faststart -c:a aac"
@@ -65,6 +65,6 @@ case $task in
         else
             encode "$(free "$base ($CUT)" ".$type")" -ss "$start" ${end:+-to "$end"} -i "$file" -map 0:v? -map 0:a? -c copy -avoid_negative_ts make_zero
         fi || fail "$TIMES" ;;
-    *) fail "media convert|compress|cut FILE ..." ;;
+    *) fail "mediatool convert|compress|cut FILE ..." ;;
 esac
 saved "$out"

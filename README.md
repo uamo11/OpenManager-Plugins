@@ -40,7 +40,7 @@ These need OpenManager 3.8.20. Press and hold a file or folder to use them; each
 | --- | --- | --- |
 | `dist/ocr-1.0.0.omplugin` | `ocr`, `tesseract` | The text of photos, screenshots and scanned PDFs, or a PDF whose text can be searched, with [Tesseract](https://github.com/tesseract-ocr/tesseract). |
 | `dist/documents-1.0.0.omplugin` | `document` | Word, Excel, ODT and RTF to PDF, Word, Excel, web page or text, with [AbiWord](https://www.abisource.com) and [Gnumeric](http://www.gnumeric.org); optionally with [LibreOffice](https://www.libreoffice.org), much bigger, which also reads presentations. |
-| `dist/ffmpeg-1.0.0.omplugin` | `media`, `ffmpeg`, `ffprobe` | Converts, compresses and cuts video and sound with [FFmpeg](https://ffmpeg.org). |
+| `dist/ffmpeg-1.0.0.omplugin` | `mediatool`, `ffmpeg`, `ffprobe` | Converts, compresses and cuts video and sound with [FFmpeg](https://ffmpeg.org). |
 | `dist/yt-dlp-1.0.0.omplugin` | `download`, `yt-dlp` | Downloads videos and music with [yt-dlp](https://github.com/yt-dlp/yt-dlp). Only download what is yours or what you have permission for. |
 | `dist/unity-1.0.0.omplugin` | `il2cpp` | The classes, fields and methods of games made with Unity, with [Il2CppDumper](https://github.com/Perfare/Il2CppDumper) and [Cpp2IL](https://github.com/SamboyCoding/Cpp2IL). |
 

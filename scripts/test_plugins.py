@@ -20,6 +20,7 @@ PKG = "com.y.om"
 MAIN = f"{PKG}/me.zhanghai.android.files.filelist.FileListActivity"
 SD = "/storage/emulated/0/om_plugins"
 OUT = pathlib.Path("out")
+ENGINE = "OpenManager voices"
 failed = False
 
 
@@ -243,7 +244,10 @@ def voices():
     shell("am start -a com.android.settings.TTS_SETTINGS")
     time.sleep(5)
     shot("voices-3-android")
-    result(bool(find("OpenManager", 5, exact=False)) or bool(tap("Preferred engine", 3, exact=False)), "Android offers it")
+    # Only what these voices are called: the name of the app is also in its report of a crash.
+    if not find(ENGINE, 5):
+        tap("Preferred engine", 3, exact=False)
+    result(bool(find(ENGINE, 10)), "Android offers it")
     shot("voices-4-engine")
 
 
@@ -270,8 +274,10 @@ def main():
         result("error=null" in line, f"{slug} is removed", line)
     log = adb("logcat", "-d")
     (OUT / "logcat.txt").write_text(log)
-    crash = re.search(r"FATAL EXCEPTION.*\n.*Process: com\.y\.om.*\n.*", log)
-    result(not crash, "the app did not crash", crash.group(0) if crash else "")
+    # The app keeps its own report of a crash, and then Android's log has none.
+    crash = "\n".join(re.findall(r"FATAL EXCEPTION.*\n.*Process: com\.y\.om.*\n.*", log))
+    crash += shell("cat /sdcard/OM2/logs/crash_*.log 2> /dev/null")
+    result(not crash.strip(), "the app did not crash", crash[:3000])
     sys.exit(failed)
 
 
