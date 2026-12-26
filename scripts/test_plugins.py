@@ -223,10 +223,13 @@ def background():
         if not again:
             shot("background-3-notification")
             # Android 14 shows it folded: dragging it down shows its buttons.
-            row = None if find("Cancel", 3) else find(name, 5)
-            if row:
-                shell(f"input swipe {row[0]} {row[1]} {row[0]} {row[1] + 500} 600")
-                time.sleep(2)
+            for _ in range(5):
+                if find("Cancel", 2):
+                    break
+                row = find(name, 5)
+                if row:
+                    shell(f"input swipe {row[0]} {row[1]} {row[0]} {row[1] + 500} 600")
+                    time.sleep(2)
             at = find("Cancel", 5)
             result(bool(at), "it can be cancelled from the notification")
             if at:
