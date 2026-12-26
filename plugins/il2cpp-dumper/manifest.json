@@ -1,0 +1,261 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "minVersionCode": 259,
+  "id": "org.openmanager.il2cpp-dumper",
+  "name": "Il2Cpp Dumper (Rodroid)",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "credit": {
+    "name": "il2cpp-dumper-rs",
+    "author": "rodroidmods",
+    "url": "https://github.com/rodroidmods/il2cpp-dumper-rs",
+    "license": "GPL-3.0"
+  },
+  "category": "Reverse engineering",
+  "icon": "icon.png",
+  "description": "The classes, fields and methods of a game made with Unity (Il2Cpp), with the address of each one. Long press its .apk, .xapk, .apks or .apkm and it finds what it needs, also in split apps; or a libil2cpp.so or global-metadata.dat, on its own or with the other one that you choose. It leaves a folder with dump.cs, which opens in the editor, and if you want also script.json, il2cpp.h and the DLLs for Ghidra, IDA or dnSpy. The games with an encrypted class list cannot be read.",
+  "permissions": [
+    "terminal.exec",
+    "file.read",
+    "network.https"
+  ],
+  "tool": {
+    "runtime": "linux",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "downloadMb": 8,
+    "packages": [
+      "unzip"
+    ],
+    "install": "home=/root/.om-il2cpp\nmkdir -p \"$home\"\ncase $(uname -m) in\n    aarch64) sum=e552f281ebadd19cd1b5b2df859c3c892699fd60c55182b0e767cbdd9e5b14b9 ;;\n    x86_64) sum=f41c9b68f0e071ca4fd82682791ad721322e15fa554493af15768ffd609c5634 ;;\nesac\ncurl -fsSL -o \"$home/new.gz\" \"https://github.com/uamo11/OpenManager-Plugins/releases/download/il2cpp-8.5.0/il2cpp-dumper-$(uname -m).gz\"\necho \"$sum  $home/new.gz\" | sha256sum -c - > /dev/null\ngunzip -c \"$home/new.gz\" > \"$home/il2cpp-dumper\"\nrm -f \"$home/new.gz\"\nchmod 755 \"$home/il2cpp-dumper\"\nmkdir -p /root/.local/bin\ncat > /root/.local/bin/il2cpp <<'OM_END'\n#!/bin/sh\ncase ${LANGUAGE%%_*} in\nes) SAVED='Guardado' FAILED='No se pudo hacer' LOOKING='Buscando el código del juego…' MONO='Este juego usa Mono, no Il2Cpp: sus clases son los .dll de assets/bin/Data/Managed' PARTS='Falta una parte del juego. Si estaba dividido en varios APK, elige el .apks o .xapk con todos' NO_UNITY='Esta app no está hecha con Unity' UNSUPPORTED='No se pudo leer este juego: tiene los archivos cifrados o cambiados, o su versión de Unity no es compatible todavía' PAIR='Hacen falta libil2cpp.so y global-metadata.dat: ponlos en la misma carpeta o elige el otro' CHOOSE='Elige el juego: su .apk, o su libil2cpp.so y global-metadata.dat' NO_MATCH='Ninguna clase del juego coincide con el filtro:' ;;\nzh) SAVED='已保存' FAILED='操作失败' LOOKING='正在查找游戏代码…' MONO='此游戏使用 Mono 而非 Il2Cpp：其类位于 assets/bin/Data/Managed 的 .dll 文件中' PARTS='缺少游戏的一部分。如果它被拆分为多个 APK，请选择包含全部的 .apks 或 .xapk' NO_UNITY='此应用不是用 Unity 制作的' UNSUPPORTED='无法读取此游戏：其文件已加密或被修改，或尚不支持其 Unity 版本' PAIR='需要 libil2cpp.so 和 global-metadata.dat：请放在同一文件夹中，或选择另一个文件' CHOOSE='请选择游戏：其 .apk，或其 libil2cpp.so 和 global-metadata.dat' NO_MATCH='游戏中没有与筛选条件匹配的类：' ;;\nru) SAVED='Сохранено' FAILED='Не удалось выполнить' LOOKING='Поиск кода игры…' MONO='Эта игра использует Mono, а не Il2Cpp: её классы — файлы .dll в assets/bin/Data/Managed' PARTS='Не хватает части игры. Если она разделена на несколько APK, выберите .apks или .xapk со всеми' NO_UNITY='Это приложение сделано не на Unity' UNSUPPORTED='Не удалось прочитать эту игру: её файлы зашифрованы или изменены, либо её версия Unity пока не поддерживается' PAIR='Нужны и libil2cpp.so, и global-metadata.dat: положите их в одну папку или выберите второй' CHOOSE='Выберите игру: её .apk или её libil2cpp.so и global-metadata.dat' NO_MATCH='Ни один класс игры не подходит под фильтр:' ;;\npt) SAVED='Salvo' FAILED='Não foi possível fazer' LOOKING='Procurando o código do jogo…' MONO='Este jogo usa Mono, não Il2Cpp: suas classes são os .dll de assets/bin/Data/Managed' PARTS='Falta uma parte do jogo. Se ele estava dividido em vários APKs, escolha o .apks ou .xapk com todos' NO_UNITY='Este app não foi feito com Unity' UNSUPPORTED='Não foi possível ler este jogo: os arquivos estão criptografados ou alterados, ou a versão do Unity ainda não é compatível' PAIR='São necessários libil2cpp.so e global-metadata.dat: coloque-os na mesma pasta ou escolha o outro' CHOOSE='Escolha o jogo: o .apk, ou o libil2cpp.so e o global-metadata.dat' NO_MATCH='Nenhuma classe do jogo corresponde ao filtro:' ;;\nin|id) SAVED='Disimpan' FAILED='Tidak dapat dilakukan' LOOKING='Mencari kode gim…' MONO='Gim ini memakai Mono, bukan Il2Cpp: kelasnya adalah file .dll di assets/bin/Data/Managed' PARTS='Sebagian gim tidak ada. Jika terbagi dalam beberapa APK, pilih .apks atau .xapk yang memuat semuanya' NO_UNITY='Aplikasi ini tidak dibuat dengan Unity' UNSUPPORTED='Gim ini tidak dapat dibaca: filenya terenkripsi atau diubah, atau versi Unity-nya belum didukung' PAIR='Diperlukan libil2cpp.so dan global-metadata.dat: letakkan di folder yang sama atau pilih yang lain' CHOOSE='Pilih gim: .apk-nya, atau libil2cpp.so dan global-metadata.dat-nya' NO_MATCH='Tidak ada kelas gim yang cocok dengan filter:' ;;\nvi) SAVED='Đã lưu' FAILED='Không thực hiện được' LOOKING='Đang tìm mã của trò chơi…' MONO='Trò chơi này dùng Mono, không phải Il2Cpp: các lớp là tệp .dll trong assets/bin/Data/Managed' PARTS='Thiếu một phần của trò chơi. Nếu được chia thành nhiều APK, hãy chọn tệp .apks hoặc .xapk chứa tất cả' NO_UNITY='Ứng dụng này không được làm bằng Unity' UNSUPPORTED='Không đọc được trò chơi này: tệp đã bị mã hóa hoặc thay đổi, hoặc phiên bản Unity chưa được hỗ trợ' PAIR='Cần cả libil2cpp.so và global-metadata.dat: đặt chúng trong cùng thư mục hoặc chọn tệp còn lại' CHOOSE='Hãy chọn trò chơi: tệp .apk, hoặc libil2cpp.so và global-metadata.dat' NO_MATCH='Không có lớp nào của trò chơi khớp với bộ lọc:' ;;\n*) SAVED='Saved' FAILED='It could not be done' LOOKING='Looking for the code of the game…' MONO='This game uses Mono, not Il2Cpp: its classes are the .dll files of assets/bin/Data/Managed' PARTS='Part of the game is missing. If it was split in several APKs, choose the .apks or .xapk with all of them' NO_UNITY='This app is not made with Unity' UNSUPPORTED='This game could not be read: its files are encrypted or changed, or its version of Unity is not supported yet' PAIR='Both libil2cpp.so and global-metadata.dat are needed: put them in the same folder or choose the other one' CHOOSE='Choose the game: its .apk, or its libil2cpp.so and global-metadata.dat' NO_MATCH='No class of the game matches the filter:' ;;\nesac\nfree() { # free DIR/NAME .EXT: a name that nothing has yet\n    free=$1$2; n=2\n    while [ -e \"$free\" ]; do free=\"$1 ($n)$2\"; n=$((n + 1)); done\n    printf %s \"$free\"\n}\nfail() { echo \"✗ ${1:-$FAILED}\" >&2; exit 1; }\nsaved() {\n    echo \"✓ $SAVED: $1\"\n    [ ! -x /usr/local/bin/xdg-open ] || xdg-open \"$1\"\n}\nwork=$(mktemp -d) || exit 1\ntrap 'rm -rf \"${work:?}\"' EXIT\ntrap 'exit 130' INT TERM HUP\n# il2cpp FILE [OTHER] [OUTPUT] [GAME] [FILTER]: the classes and methods of a game made with Unity.\n# FILE: its .apk (also .xapk, .apks, .apkm), or its libil2cpp.so with OTHER its global-metadata.dat.\nengine=/root/.om-il2cpp/il2cpp-dumper\n[ \"$1\" != --version ] || exec \"$engine\" --version\nfile=$1 other=$2 output=${3:-classes} variant=${4:-auto} filter=$5\n[ -f \"$file\" ] || fail \"$CHOOSE\"\nmetadata=assets/bin/Data/Managed/Metadata/global-metadata.dat\ngame=\"$work/game\"\nmkdir \"$game\" || fail\nabi= unity= mono=\ntake() { # take APK: what it has of the game, which may be split in several\n    unzip -Z1 \"$1\" > \"$work/list\" 2> /dev/null || return 0\n    if grep -q '^assets/bin/Data/' \"$work/list\"; then unity=true; fi\n    if grep -q '^assets/bin/Data/Managed/.*\\.dll$' \"$work/list\"; then mono=true; fi\n    ! grep -qxF \"$metadata\" \"$work/list\" || unzip -qo \"$1\" \"$metadata\" -d \"$game\" || fail\n    for kind in arm64-v8a armeabi-v7a x86_64 x86; do\n        [ \"$kind\" != \"$abi\" ] || break\n        if grep -qxF \"lib/$kind/libil2cpp.so\" \"$work/list\"; then\n            rm -rf \"${game:?}/lib\"\n            unzip -qo \"$1\" \"lib/$kind/libil2cpp.so\" -d \"$game\" || fail\n            abi=$kind\n            break\n        fi\n    done\n}\nfirst() { # first FILE...: the first one that is there\n    for found in \"$@\"; do [ ! -f \"$found\" ] || { printf %s \"$found\"; return; }; done\n}\nfolder=$(dirname \"$file\")\ncase $file in\n    *.so)\n        library=$file\n        # Beside it, or where an unpacked APK has it.\n        list=${other:-$(first \"$folder/global-metadata.dat\" \"$folder/../../$metadata\")}\n        [ -f \"$list\" ] || fail \"$PAIR\"\n        name=$(basename \"$(cd \"$folder\" && pwd)\") ;;\n    *.dat)\n        list=$file\n        root=\"$folder/../../../../..\"\n        library=${other:-$(first \"$folder/libil2cpp.so\" \"$root/lib/arm64-v8a/libil2cpp.so\" \"$root/lib/armeabi-v7a/libil2cpp.so\" \"$root/lib/x86_64/libil2cpp.so\" \"$root/lib/x86/libil2cpp.so\")}\n        [ -f \"$library\" ] || fail \"$PAIR\"\n        name=$(basename \"$(cd \"$folder\" && pwd)\") ;;\n    *)\n        echo \"$LOOKING\"\n        take \"$file\"\n        unzip -Z1 \"$file\" 2> /dev/null | grep '\\.apk$' > \"$work/parts\"\n        while IFS= read -r part; do\n            if unzip -qop \"$file\" \"$part\" > \"$work/part.apk\" < /dev/null; then take \"$work/part.apk\"; fi\n            rm -f \"$work/part.apk\"\n        done < \"$work/parts\"\n        library=\"$game/lib/$abi/libil2cpp.so\" list=\"$game/$metadata\"\n        if [ -z \"$abi\" ] || [ ! -f \"$list\" ]; then\n            [ -z \"$mono\" ] || fail \"$MONO\"\n            [ -z \"$unity\" ] || fail \"$PARTS\"\n            fail \"$NO_UNITY\"\n        fi\n        name=$(basename \"${file%.*}\") ;;\nesac\necho \"libil2cpp.so${abi:+ ($abi)}: $(du -hL \"$library\" | cut -f1)\"\n\nall=false split=false code=off full=false\ncase $output in all) all=true ;; split) split=true ;; code) code=csharp ;; esac\nset -- \"$library\" \"$list\" \"$work/out\" -c \"$work/config.json\"\n[ \"$variant\" != codm ] || set -- \"$@\" --codm\nfor word in $filter; do\n    case $word in\n        *.dll) set -- \"$@\" --pseudo-include-assembly \"$word\" ;;\n        *) set -- \"$@\" --pseudo-include-type \"$word\" ;;\n    esac\ndone\nif [ $code = csharp ] && [ -z \"$filter\" ]; then\n    # The code of the game; of Unity and the rest, only the names.\n    full=true\n    set -- \"$@\" --pseudo-include-assembly Assembly-CSharp\nfi\ncat > \"$work/config.json\" <<OM_CONFIG\n{\"generateStruct\": $all, \"generateDummyDll\": $all, \"generateGenericsDump\": $all, \"splitDumpPerType\": $split,\n \"methodBodyMode\": \"$code\", \"csharpFullDump\": $full, \"requireAnyKey\": false}\nOM_CONFIG\nmkdir \"$work/out\" || fail\n# Its progress is seen as it works. Nothing to answer: it would wait for ever.\nif ! \"$engine\" \"$@\" < /dev/null || [ ! -s \"$work/out/Dump0/dump.cs\" ]; then fail \"$UNSUPPORTED\"; fi\nif [ -n \"$filter\" ] && ! grep -qE '(class|struct|enum|interface) ' \"$work/out/Dump0/dump.cs\"; then fail \"$NO_MATCH $filter\"; fi\nout=$(free \"$folder/$name (Il2Cpp)\" \"\")\nmv \"$work/out/Dump0\" \"$out\" || fail\necho \"✓ $SAVED: $out\"\n[ -x /usr/local/bin/xdg-open ] || exit 0\n# The editor opens it up to 20 MB.\nif [ \"$(stat -c %s \"$out/dump.cs\")\" -le 20000000 ]; then xdg-open \"$out/dump.cs\"; else xdg-open \"$out\"; fi\nOM_END\nchmod 755 /root/.local/bin/il2cpp",
+    "version": "il2cpp --version",
+    "files": [
+      "/root/.om-il2cpp",
+      "/root/.local/bin/il2cpp"
+    ],
+    "commands": {
+      "il2cpp": "/root/.local/bin/il2cpp",
+      "il2cpp-dumper": "/root/.om-il2cpp/il2cpp-dumper"
+    }
+  },
+  "actions": [
+    {
+      "id": "classes",
+      "type": "file_action",
+      "title": "Get the Il2Cpp classes",
+      "icon": "terminal",
+      "extensions": [
+        "apk",
+        "xapk",
+        "apks",
+        "apkm"
+      ],
+      "menuOnly": true,
+      "inputs": [
+        {
+          "key": "output",
+          "title": "What to get",
+          "type": "select",
+          "defaultValue": "classes",
+          "options": [
+            "classes",
+            "all",
+            "split",
+            "code"
+          ]
+        },
+        {
+          "key": "game",
+          "title": "Kind of game",
+          "type": "select",
+          "defaultValue": "auto",
+          "options": [
+            "auto",
+            "codm"
+          ]
+        },
+        {
+          "key": "filter",
+          "title": "Only these classes",
+          "type": "string",
+          "defaultValue": "",
+          "description": "PlayerController or Assembly-CSharp.dll, separated by spaces. Empty: all"
+        }
+      ],
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "il2cpp {path} '' {input.output} {input.game} {input.filter}",
+        "cwd": "{dir}"
+      }
+    },
+    {
+      "id": "pair",
+      "type": "file_action",
+      "title": "Get the Il2Cpp classes",
+      "icon": "terminal",
+      "extensions": [
+        "so",
+        "dat"
+      ],
+      "menuOnly": true,
+      "inputs": [
+        {
+          "key": "other",
+          "title": "The other file: global-metadata.dat or libil2cpp.so",
+          "type": "file",
+          "defaultValue": "",
+          "description": "Empty: the one in the same folder"
+        },
+        {
+          "key": "output",
+          "title": "What to get",
+          "type": "select",
+          "defaultValue": "classes",
+          "options": [
+            "classes",
+            "all",
+            "split",
+            "code"
+          ]
+        },
+        {
+          "key": "game",
+          "title": "Kind of game",
+          "type": "select",
+          "defaultValue": "auto",
+          "options": [
+            "auto",
+            "codm"
+          ]
+        },
+        {
+          "key": "filter",
+          "title": "Only these classes",
+          "type": "string",
+          "defaultValue": "",
+          "description": "PlayerController or Assembly-CSharp.dll, separated by spaces. Empty: all"
+        }
+      ],
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "il2cpp {path} {input.other} {input.output} {input.game} {input.filter}",
+        "cwd": "{dir}"
+      }
+    }
+  ],
+  "translations": {
+    "en": {
+      "option.output.classes": "The classes (dump.cs)",
+      "option.output.all": "Everything: script.json, il2cpp.h, DLL…",
+      "option.output.split": "One file per class",
+      "option.output.code": "With the code of the methods (experimental)",
+      "option.game.auto": "Automatic",
+      "option.game.codm": "Call of Duty: Mobile (CODM)"
+    },
+    "es": {
+      "description": "Las clases, campos y métodos de un juego hecho con Unity (Il2Cpp), con la dirección de cada uno. Mantén pulsado su .apk, .xapk, .apks o .apkm y encuentra lo que necesita, también en apps divididas; o un libil2cpp.so o global-metadata.dat, solo o con el otro que tú elijas. Deja una carpeta con dump.cs, que se abre en el editor, y si quieres también script.json, il2cpp.h y las DLL para Ghidra, IDA o dnSpy. Los juegos con la lista de clases cifrada no se pueden leer.",
+      "setting.output": "Qué sacar",
+      "option.output.classes": "Las clases (dump.cs)",
+      "option.output.all": "Todo: script.json, il2cpp.h, DLL…",
+      "option.output.split": "Un archivo por clase",
+      "option.output.code": "Con el código de los métodos (experimental)",
+      "setting.game": "Tipo de juego",
+      "option.game.auto": "Automático",
+      "option.game.codm": "Call of Duty: Mobile (CODM)",
+      "setting.filter": "Solo estas clases",
+      "setting.filter.description": "PlayerController o Assembly-CSharp.dll, separadas por espacios. Vacío: todas",
+      "action.classes": "Sacar las clases Il2Cpp",
+      "setting.other": "El otro archivo: global-metadata.dat o libil2cpp.so",
+      "setting.other.description": "Vacío: el de la misma carpeta",
+      "action.pair": "Sacar las clases Il2Cpp"
+    },
+    "zh-CN": {
+      "description": "显示用 Unity (Il2Cpp) 制作的游戏的类、字段和方法，以及各自的地址。长按 .apk、.xapk、.apks 或 .apkm，即可自动找到所需文件（也支持拆分应用）；也可长按 libil2cpp.so 或 global-metadata.dat，另一个文件会自动查找或由您选择。生成的文件夹包含可在编辑器中打开的 dump.cs，还可选择生成 script.json、il2cpp.h 以及用于 Ghidra、IDA 或 dnSpy 的 DLL。类列表已加密的游戏无法读取。",
+      "setting.output": "提取内容",
+      "option.output.classes": "类 (dump.cs)",
+      "option.output.all": "全部：script.json、il2cpp.h、DLL…",
+      "option.output.split": "每个类一个文件",
+      "option.output.code": "包含方法代码（实验性）",
+      "setting.game": "游戏类型",
+      "option.game.auto": "自动",
+      "option.game.codm": "Call of Duty: Mobile (CODM)",
+      "setting.filter": "仅限这些类",
+      "setting.filter.description": "PlayerController 或 Assembly-CSharp.dll，用空格分隔。留空：全部",
+      "action.classes": "提取 Il2Cpp 类",
+      "setting.other": "另一个文件：global-metadata.dat 或 libil2cpp.so",
+      "setting.other.description": "留空：同一文件夹中的文件",
+      "action.pair": "提取 Il2Cpp 类"
+    },
+    "ru": {
+      "description": "Классы, поля и методы игры, сделанной на Unity (Il2Cpp), с адресом каждого. Удерживайте .apk, .xapk, .apks или .apkm, и плагин сам найдёт всё нужное, в том числе в разделённых приложениях; или libil2cpp.so либо global-metadata.dat — отдельно или со вторым файлом, который вы выберете. Остаётся папка с dump.cs, который открывается в редакторе, а при желании также script.json, il2cpp.h и DLL для Ghidra, IDA или dnSpy. Игры с зашифрованным списком классов прочитать нельзя.",
+      "setting.output": "Что извлечь",
+      "option.output.classes": "Классы (dump.cs)",
+      "option.output.all": "Всё: script.json, il2cpp.h, DLL…",
+      "option.output.split": "По файлу на класс",
+      "option.output.code": "С кодом методов (экспериментально)",
+      "setting.game": "Тип игры",
+      "option.game.auto": "Автоматически",
+      "option.game.codm": "Call of Duty: Mobile (CODM)",
+      "setting.filter": "Только эти классы",
+      "setting.filter.description": "PlayerController или Assembly-CSharp.dll, через пробел. Пусто: все",
+      "action.classes": "Извлечь классы Il2Cpp",
+      "setting.other": "Второй файл: global-metadata.dat или libil2cpp.so",
+      "setting.other.description": "Пусто: из той же папки",
+      "action.pair": "Извлечь классы Il2Cpp"
+    },
+    "pt-BR": {
+      "description": "As classes, campos e métodos de um jogo feito com Unity (Il2Cpp), com o endereço de cada um. Mantenha pressionado o .apk, .xapk, .apks ou .apkm e ele encontra o que precisa, também em apps divididos; ou um libil2cpp.so ou global-metadata.dat, sozinho ou com o outro que você escolher. Deixa uma pasta com dump.cs, que abre no editor, e se quiser também script.json, il2cpp.h e as DLLs para Ghidra, IDA ou dnSpy. Jogos com a lista de classes criptografada não podem ser lidos.",
+      "setting.output": "O que extrair",
+      "option.output.classes": "As classes (dump.cs)",
+      "option.output.all": "Tudo: script.json, il2cpp.h, DLL…",
+      "option.output.split": "Um arquivo por classe",
+      "option.output.code": "Com o código dos métodos (experimental)",
+      "setting.game": "Tipo de jogo",
+      "option.game.auto": "Automático",
+      "option.game.codm": "Call of Duty: Mobile (CODM)",
+      "setting.filter": "Só estas classes",
+      "setting.filter.description": "PlayerController ou Assembly-CSharp.dll, separadas por espaços. Vazio: todas",
+      "action.classes": "Extrair as classes Il2Cpp",
+      "setting.other": "O outro arquivo: global-metadata.dat ou libil2cpp.so",
+      "setting.other.description": "Vazio: o da mesma pasta",
+      "action.pair": "Extrair as classes Il2Cpp"
+    },
+    "id": {
+      "description": "Kelas, field, dan metode gim buatan Unity (Il2Cpp), lengkap dengan alamatnya. Tekan lama .apk, .xapk, .apks, atau .apkm dan plugin menemukan yang dibutuhkan, juga di aplikasi terpisah; atau libil2cpp.so atau global-metadata.dat, sendiri atau dengan pasangannya yang Anda pilih. Hasilnya folder berisi dump.cs yang terbuka di editor, dan bila mau juga script.json, il2cpp.h, serta DLL untuk Ghidra, IDA, atau dnSpy. Gim dengan daftar kelas terenkripsi tidak dapat dibaca.",
+      "setting.output": "Yang diambil",
+      "option.output.classes": "Kelas (dump.cs)",
+      "option.output.all": "Semua: script.json, il2cpp.h, DLL…",
+      "option.output.split": "Satu file per kelas",
+      "option.output.code": "Dengan kode metode (eksperimental)",
+      "setting.game": "Jenis gim",
+      "option.game.auto": "Otomatis",
+      "option.game.codm": "Call of Duty: Mobile (CODM)",
+      "setting.filter": "Hanya kelas ini",
+      "setting.filter.description": "PlayerController atau Assembly-CSharp.dll, dipisah spasi. Kosong: semua",
+      "action.classes": "Ambil kelas Il2Cpp",
+      "setting.other": "File lainnya: global-metadata.dat atau libil2cpp.so",
+      "setting.other.description": "Kosong: yang ada di folder yang sama",
+      "action.pair": "Ambil kelas Il2Cpp"
+    },
+    "vi": {
+      "description": "Các lớp, trường và phương thức của trò chơi làm bằng Unity (Il2Cpp), kèm địa chỉ của từng mục. Nhấn giữ tệp .apk, .xapk, .apks hoặc .apkm, plugin tự tìm phần cần thiết, cả trong ứng dụng bị chia nhỏ; hoặc libil2cpp.so hay global-metadata.dat, một mình hoặc cùng tệp còn lại do bạn chọn. Kết quả là thư mục có dump.cs mở trong trình soạn thảo, và nếu muốn thêm script.json, il2cpp.h cùng các DLL cho Ghidra, IDA hoặc dnSpy. Không thể đọc trò chơi có danh sách lớp bị mã hóa.",
+      "setting.output": "Nội dung cần lấy",
+      "option.output.classes": "Các lớp (dump.cs)",
+      "option.output.all": "Tất cả: script.json, il2cpp.h, DLL…",
+      "option.output.split": "Mỗi lớp một tệp",
+      "option.output.code": "Kèm mã của phương thức (thử nghiệm)",
+      "setting.game": "Loại trò chơi",
+      "option.game.auto": "Tự động",
+      "option.game.codm": "Call of Duty: Mobile (CODM)",
+      "setting.filter": "Chỉ các lớp này",
+      "setting.filter.description": "PlayerController hoặc Assembly-CSharp.dll, cách nhau bằng dấu cách. Để trống: tất cả",
+      "action.classes": "Lấy các lớp Il2Cpp",
+      "setting.other": "Tệp còn lại: global-metadata.dat hoặc libil2cpp.so",
+      "setting.other.description": "Để trống: tệp trong cùng thư mục",
+      "action.pair": "Lấy các lớp Il2Cpp"
+    }
+  }
+}

@@ -49,7 +49,7 @@ RUNNER_PERMISSION = {"terminal_command": "terminal.exec", "http_translate": "net
 PLACEHOLDERS = {"path", "dir", "name", "stem", "ext"}
 SETTING_TYPES = {"string", "bool", "select", "int", "folder"}
 # What an action asks before running.
-INPUT_TYPES = {"string", "bool", "select", "int", "link"}
+INPUT_TYPES = {"string", "bool", "select", "int", "link", "file"}
 # Its own screens in the app: what the tool must be, and what it can be allowed.
 LOCKED = {"proxy_check", "voices"}
 SCREENS = {"proxy_check": "android", "voices": "android", "cloud": "linux"}
@@ -57,7 +57,7 @@ COMMAND_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
 # What each program downloads and takes up, by phone: scripts/measure_sizes.py.
 SIZES = json.loads((ROOT / "sizes.json").read_text(encoding="utf-8"))
 # Code the app itself runs: each version of OpenManager has the SHA-256 of the one it accepts.
-CODES = {"java_tools"}
+CODES = {"java_tools", "key_attestation"}
 CODE_FILE = "code.jar"
 TOOL_KEYS = {"runtime", "commands", "abis", "downloadMb"}
 OPTIONAL_TOOL_KEYS = {"packages", "install", "files", "release", "version", "env", "packageManager", "ui", "images", "folder"}

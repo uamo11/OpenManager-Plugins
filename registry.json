@@ -558,6 +558,70 @@
     },
     {
       "format": "omplugin",
+      "id": "org.openmanager.il2cpp-dumper",
+      "name": "Il2Cpp Dumper (Rodroid)",
+      "version": "1.0.0",
+      "author": "uamo11",
+      "description": "The classes, fields and methods of a game made with Unity (Il2Cpp), with the address of each one. Long press its .apk, .xapk, .apks or .apkm and it finds what it needs, also in split apps; or a libil2cpp.so or global-metadata.dat, on its own or with the other one that you choose. It leaves a folder with dump.cs, which opens in the editor, and if you want also script.json, il2cpp.h and the DLLs for Ghidra, IDA or dnSpy. The games with an encrypted class list cannot be read.",
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/il2cpp-dumper-1.0.0.omplugin",
+      "sha256": "d966f366e5e3bbf331e0e871f6852401e8b973a48b21e4ced97b8040b4ae8d42",
+      "sizeBytes": 30160,
+      "permissions": [
+        "terminal.exec",
+        "file.read",
+        "network.https"
+      ],
+      "tags": [
+        "plugin",
+        "il2cpp-dumper"
+      ],
+      "category": "Reverse engineering",
+      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/il2cpp-dumper/icon.png?v=12812809",
+      "translations": {
+        "es": {
+          "description": "Las clases, campos y métodos de un juego hecho con Unity (Il2Cpp), con la dirección de cada uno. Mantén pulsado su .apk, .xapk, .apks o .apkm y encuentra lo que necesita, también en apps divididas; o un libil2cpp.so o global-metadata.dat, solo o con el otro que tú elijas. Deja una carpeta con dump.cs, que se abre en el editor, y si quieres también script.json, il2cpp.h y las DLL para Ghidra, IDA o dnSpy. Los juegos con la lista de clases cifrada no se pueden leer."
+        },
+        "zh-CN": {
+          "description": "显示用 Unity (Il2Cpp) 制作的游戏的类、字段和方法，以及各自的地址。长按 .apk、.xapk、.apks 或 .apkm，即可自动找到所需文件（也支持拆分应用）；也可长按 libil2cpp.so 或 global-metadata.dat，另一个文件会自动查找或由您选择。生成的文件夹包含可在编辑器中打开的 dump.cs，还可选择生成 script.json、il2cpp.h 以及用于 Ghidra、IDA 或 dnSpy 的 DLL。类列表已加密的游戏无法读取。"
+        },
+        "ru": {
+          "description": "Классы, поля и методы игры, сделанной на Unity (Il2Cpp), с адресом каждого. Удерживайте .apk, .xapk, .apks или .apkm, и плагин сам найдёт всё нужное, в том числе в разделённых приложениях; или libil2cpp.so либо global-metadata.dat — отдельно или со вторым файлом, который вы выберете. Остаётся папка с dump.cs, который открывается в редакторе, а при желании также script.json, il2cpp.h и DLL для Ghidra, IDA или dnSpy. Игры с зашифрованным списком классов прочитать нельзя."
+        },
+        "pt-BR": {
+          "description": "As classes, campos e métodos de um jogo feito com Unity (Il2Cpp), com o endereço de cada um. Mantenha pressionado o .apk, .xapk, .apks ou .apkm e ele encontra o que precisa, também em apps divididos; ou um libil2cpp.so ou global-metadata.dat, sozinho ou com o outro que você escolher. Deixa uma pasta com dump.cs, que abre no editor, e se quiser também script.json, il2cpp.h e as DLLs para Ghidra, IDA ou dnSpy. Jogos com a lista de classes criptografada não podem ser lidos."
+        },
+        "id": {
+          "description": "Kelas, field, dan metode gim buatan Unity (Il2Cpp), lengkap dengan alamatnya. Tekan lama .apk, .xapk, .apks, atau .apkm dan plugin menemukan yang dibutuhkan, juga di aplikasi terpisah; atau libil2cpp.so atau global-metadata.dat, sendiri atau dengan pasangannya yang Anda pilih. Hasilnya folder berisi dump.cs yang terbuka di editor, dan bila mau juga script.json, il2cpp.h, serta DLL untuk Ghidra, IDA, atau dnSpy. Gim dengan daftar kelas terenkripsi tidak dapat dibaca."
+        },
+        "vi": {
+          "description": "Các lớp, trường và phương thức của trò chơi làm bằng Unity (Il2Cpp), kèm địa chỉ của từng mục. Nhấn giữ tệp .apk, .xapk, .apks hoặc .apkm, plugin tự tìm phần cần thiết, cả trong ứng dụng bị chia nhỏ; hoặc libil2cpp.so hay global-metadata.dat, một mình hoặc cùng tệp còn lại do bạn chọn. Kết quả là thư mục có dump.cs mở trong trình soạn thảo, và nếu muốn thêm script.json, il2cpp.h cùng các DLL cho Ghidra, IDA hoặc dnSpy. Không thể đọc trò chơi có danh sách lớp bị mã hóa."
+        }
+      },
+      "credit": {
+        "name": "il2cpp-dumper-rs",
+        "author": "rodroidmods",
+        "url": "https://github.com/rodroidmods/il2cpp-dumper-rs",
+        "license": "GPL-3.0"
+      },
+      "minVersionCode": 259,
+      "abis": [
+        "arm64-v8a",
+        "x86_64"
+      ],
+      "runtime": "linux",
+      "programSizes": {
+        "arm64-v8a": {
+          "downloadBytes": 4000000,
+          "installedBytes": 12000000
+        },
+        "x86_64": {
+          "downloadBytes": 4300000,
+          "installedBytes": 12000000
+        }
+      }
+    },
+    {
+      "format": "omplugin",
       "id": "org.openmanager.java-tools",
       "name": "Java tools",
       "version": "1.0.0",
@@ -591,6 +655,45 @@
         },
         "vi": {
           "description": "Chuyển JAR sang DEX và DEX sang JAR, đồng thời hiển thị mã Java của tệp .class và ứng dụng. Gồm D8 của Google, dex2jar và CFR. OpenManager tải xuống khi cần lần đầu, sau đó dùng được khi không có mạng. Android 7 trở lên; JAR sang DEX cần Android 8."
+        }
+      },
+      "minVersionCode": 259
+    },
+    {
+      "format": "omplugin",
+      "id": "org.openmanager.key-attestation",
+      "name": "Key Attestation Checker",
+      "version": "1.0.0",
+      "author": "uamo11",
+      "description": "Shows what the security chip of the phone says of it: whether the bootloader is locked, the level of its keys (TEE, StrongBox or only software), the system, patches and state of Verified Boot, and the chain of certificates up to Google's root. It also says whether its keybox is in the list of revoked ones that it brings. Everything is done on the phone, without a connection, and the result can be copied or saved. Android 7 or later.",
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/key-attestation-1.0.0.omplugin",
+      "sha256": "add71cd84a2cea9c6c0e98fcfac6e622681cfb03f1e9833e2852df0b6225fdf4",
+      "sizeBytes": 139129,
+      "permissions": [],
+      "tags": [
+        "plugin",
+        "key-attestation"
+      ],
+      "category": "Reverse engineering",
+      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/key-attestation/icon.png?v=90948d37",
+      "translations": {
+        "es": {
+          "description": "Muestra lo que dice de sí mismo el chip de seguridad del teléfono: si el bootloader está bloqueado, el nivel de sus claves (TEE, StrongBox o solo software), el sistema, los parches y el estado de Verified Boot, y la cadena de certificados hasta la raíz de Google. También dice si su keybox está en la lista de revocados que trae. Todo se hace en el teléfono, sin conexión, y el resultado se puede copiar o guardar. Android 7 o posterior."
+        },
+        "zh-CN": {
+          "description": "显示手机安全芯片对自身的证明：Bootloader 是否锁定、密钥级别（TEE、StrongBox 或仅软件）、系统、补丁和 Verified Boot 状态，以及直至 Google 根证书的证书链。还会检查其 keybox 是否在内置的吊销列表中。一切都在手机上离线完成，结果可复制或保存。需要 Android 7 或更高版本。"
+        },
+        "ru": {
+          "description": "Показывает, что сообщает о себе чип безопасности телефона: заблокирован ли загрузчик, уровень ключей (TEE, StrongBox или только программный), систему, исправления и состояние Verified Boot, а также цепочку сертификатов до корня Google. Проверяет и наличие keybox в прилагаемом списке отозванных. Всё выполняется на телефоне без подключения, результат можно скопировать или сохранить. Android 7 или новее."
+        },
+        "pt-BR": {
+          "description": "Mostra o que o chip de segurança do telefone diz dele: se o bootloader está bloqueado, o nível das chaves (TEE, StrongBox ou só software), o sistema, os patches e o estado do Verified Boot, e a cadeia de certificados até a raiz do Google. Também diz se o keybox está na lista de revogados que traz. Tudo é feito no telefone, sem conexão, e o resultado pode ser copiado ou salvo. Android 7 ou posterior."
+        },
+        "id": {
+          "description": "Menampilkan apa yang dinyatakan chip keamanan ponsel: apakah bootloader terkunci, tingkat kuncinya (TEE, StrongBox, atau hanya perangkat lunak), sistem, patch, dan status Verified Boot, serta rantai sertifikat sampai root Google. Juga memeriksa apakah keybox-nya ada di daftar pencabutan bawaan. Semuanya dilakukan di ponsel tanpa koneksi, dan hasilnya dapat disalin atau disimpan. Android 7 atau yang lebih baru."
+        },
+        "vi": {
+          "description": "Cho biết chip bảo mật xác nhận gì về điện thoại: bootloader có khóa không, mức của khóa (TEE, StrongBox hay chỉ phần mềm), hệ thống, bản vá và trạng thái Verified Boot, cùng chuỗi chứng chỉ đến gốc của Google. Cũng kiểm tra keybox có nằm trong danh sách thu hồi đi kèm không. Mọi thứ được thực hiện trên điện thoại, không cần mạng, và có thể sao chép hoặc lưu kết quả. Android 7 trở lên."
         }
       },
       "minVersionCode": 259
@@ -748,6 +851,86 @@
         "x86_64": {
           "downloadBytes": 34931253,
           "installedBytes": 90200836
+        }
+      }
+    },
+    {
+      "format": "omplugin",
+      "id": "org.openmanager.lua",
+      "name": "Lua 5.4",
+      "version": "1.0.0",
+      "author": "uamo11",
+      "description": "Runs .lua scripts on the phone with the official Lua 5.4, which takes up less than 1 MB. Long press a script to run it, with arguments if it needs them, or open the console in any folder. It brings lfs for files and folders, cjson for JSON and lpeg for text, and its settings are in Settings → Plugins. In the terminal, lua and luac.",
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/lua-1.0.0.omplugin",
+      "sha256": "dcd54613e6d84039097931105bd1504af7357b7325c77e95374080181b1eca92",
+      "sizeBytes": 20036,
+      "permissions": [
+        "terminal.exec",
+        "file.read",
+        "network.https"
+      ],
+      "tags": [
+        "plugin",
+        "lua"
+      ],
+      "category": "Scripting",
+      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/lua/icon.png?v=7321d929",
+      "settings": [
+        {
+          "key": "arguments",
+          "title": "Arguments of the scripts",
+          "type": "string",
+          "defaultValue": "",
+          "description": "The ones that every script gets when it is run without asking for others."
+        },
+        {
+          "key": "console",
+          "title": "Stay in the console at the end",
+          "type": "bool",
+          "defaultValue": "false",
+          "description": "With what the script left in memory, to go on by hand."
+        },
+        {
+          "key": "warnings",
+          "title": "Show Lua's warnings (-W)",
+          "type": "bool",
+          "defaultValue": "false"
+        }
+      ],
+      "translations": {
+        "es": {
+          "description": "Ejecuta scripts .lua en el teléfono con el Lua 5.4 oficial, que ocupa menos de 1 MB. Mantén pulsado un script para ejecutarlo, con argumentos si los necesita, o abre la consola en cualquier carpeta. Trae lfs para archivos y carpetas, cjson para JSON y lpeg para texto, y su configuración está en Ajustes → Plugins. En la terminal, lua y luac."
+        },
+        "zh-CN": {
+          "description": "使用官方 Lua 5.4 在手机上运行 .lua 脚本，占用不到 1 MB。长按脚本即可运行，可附带参数，也可在任意文件夹打开控制台。自带用于文件和文件夹的 lfs、用于 JSON 的 cjson 和用于文本的 lpeg，设置位于 设置 → 插件。终端中可使用 lua 和 luac。"
+        },
+        "ru": {
+          "description": "Запускает скрипты .lua на телефоне с официальным Lua 5.4, который занимает меньше 1 МБ. Удерживайте скрипт, чтобы запустить его, при необходимости с аргументами, или откройте консоль в любой папке. В комплекте lfs для файлов и папок, cjson для JSON и lpeg для текста; параметры — в Настройки → Плагины. В терминале — lua и luac."
+        },
+        "pt-BR": {
+          "description": "Executa scripts .lua no telefone com o Lua 5.4 oficial, que ocupa menos de 1 MB. Mantenha pressionado um script para executá-lo, com argumentos se precisar, ou abra o console em qualquer pasta. Traz lfs para arquivos e pastas, cjson para JSON e lpeg para texto, e suas configurações ficam em Configurações → Plugins. No terminal, lua e luac."
+        },
+        "id": {
+          "description": "Menjalankan skrip .lua di ponsel dengan Lua 5.4 resmi yang memakan kurang dari 1 MB. Tekan lama skrip untuk menjalankannya, dengan argumen bila perlu, atau buka konsol di folder mana pun. Dilengkapi lfs untuk file dan folder, cjson untuk JSON, dan lpeg untuk teks; setelannya ada di Setelan → Plugin. Di terminal, lua dan luac."
+        },
+        "vi": {
+          "description": "Chạy tập lệnh .lua trên điện thoại bằng Lua 5.4 chính thức, chiếm chưa đến 1 MB. Nhấn giữ tập lệnh để chạy, kèm đối số nếu cần, hoặc mở bảng điều khiển trong bất kỳ thư mục nào. Có sẵn lfs cho tệp và thư mục, cjson cho JSON và lpeg cho văn bản; cài đặt nằm ở Cài đặt → Plugin. Trong cửa sổ dòng lệnh: lua và luac."
+        }
+      },
+      "minVersionCode": 259,
+      "abis": [
+        "arm64-v8a",
+        "x86_64"
+      ],
+      "runtime": "android",
+      "programSizes": {
+        "arm64-v8a": {
+          "downloadBytes": 233580,
+          "installedBytes": 700000
+        },
+        "x86_64": {
+          "downloadBytes": 240935,
+          "installedBytes": 700000
         }
       }
     },
@@ -1058,64 +1241,6 @@
         "x86_64": {
           "downloadBytes": 48001172,
           "installedBytes": 131955336
-        }
-      }
-    },
-    {
-      "format": "omplugin",
-      "id": "org.openmanager.unity",
-      "name": "Unity · Il2Cpp Classes",
-      "version": "1.0.0",
-      "author": "uamo11",
-      "description": "Shows the classes, fields and methods of an app made with Unity (Il2Cpp), with the address of each one in libil2cpp.so. Long press an .apk, .xapk, .apks or .apkm: it finds what it needs, also in split apps, and leaves a folder with the C# declarations. It uses Il2CppDumper and, for the newest versions of Unity, Cpp2IL. The apps with an encrypted class list cannot be read.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/unity-1.0.0.omplugin",
-      "sha256": "bad3469fde1cda3bda3b0ca7ff126a82cd0b3938840d994182be997c6d2b01e6",
-      "sizeBytes": 19598,
-      "permissions": [
-        "terminal.exec",
-        "file.read",
-        "network.https"
-      ],
-      "tags": [
-        "plugin",
-        "unity"
-      ],
-      "category": "Reverse engineering",
-      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/unity/icon.png?v=12812809",
-      "translations": {
-        "es": {
-          "description": "Muestra las clases, campos y métodos de una app hecha con Unity (Il2Cpp), con la dirección de cada uno en libil2cpp.so. Mantén pulsado un .apk, .xapk, .apks o .apkm: encuentra lo que necesita, también en apps divididas, y deja una carpeta con las declaraciones en C#. Usa Il2CppDumper y, para las versiones más nuevas de Unity, Cpp2IL. Las apps con la lista de clases cifrada no se pueden leer."
-        },
-        "zh-CN": {
-          "description": "显示用 Unity (Il2Cpp) 制作的应用的类、字段和方法，以及它们在 libil2cpp.so 中的地址。长按 .apk、.xapk、.apks 或 .apkm：自动找到所需文件（也支持拆分应用），并生成包含 C# 声明的文件夹。使用 Il2CppDumper，较新的 Unity 版本使用 Cpp2IL。类列表已加密的应用无法读取。"
-        },
-        "ru": {
-          "description": "Показывает классы, поля и методы приложения, сделанного на Unity (Il2Cpp), с адресом каждого в libil2cpp.so. Удерживайте .apk, .xapk, .apks или .apkm: плагин сам найдёт всё нужное, в том числе в разделённых приложениях, и оставит папку с объявлениями на C#. Использует Il2CppDumper, а для новейших версий Unity — Cpp2IL. Приложения с зашифрованным списком классов прочитать нельзя."
-        },
-        "pt-BR": {
-          "description": "Mostra as classes, campos e métodos de um app feito com Unity (Il2Cpp), com o endereço de cada um em libil2cpp.so. Mantenha pressionado um .apk, .xapk, .apks ou .apkm: ele encontra o que precisa, também em apps divididos, e deixa uma pasta com as declarações em C#. Usa o Il2CppDumper e, para as versões mais novas do Unity, o Cpp2IL. Apps com a lista de classes criptografada não podem ser lidos."
-        },
-        "id": {
-          "description": "Menampilkan kelas, field, dan metode aplikasi buatan Unity (Il2Cpp), lengkap dengan alamatnya di libil2cpp.so. Tekan lama .apk, .xapk, .apks, atau .apkm: plugin menemukan yang dibutuhkan, juga di aplikasi terpisah, dan membuat folder berisi deklarasi C#. Memakai Il2CppDumper dan, untuk versi Unity terbaru, Cpp2IL. Aplikasi dengan daftar kelas terenkripsi tidak dapat dibaca."
-        },
-        "vi": {
-          "description": "Hiển thị các lớp, trường và phương thức của ứng dụng làm bằng Unity (Il2Cpp), kèm địa chỉ của từng mục trong libil2cpp.so. Nhấn giữ tệp .apk, .xapk, .apks hoặc .apkm: plugin tự tìm phần cần thiết, cả trong ứng dụng bị chia nhỏ, và tạo thư mục chứa khai báo C#. Dùng Il2CppDumper và, với các phiên bản Unity mới nhất, Cpp2IL. Không thể đọc ứng dụng có danh sách lớp bị mã hóa."
-        }
-      },
-      "minVersionCode": 259,
-      "abis": [
-        "arm64-v8a",
-        "x86_64"
-      ],
-      "runtime": "linux",
-      "programSizes": {
-        "arm64-v8a": {
-          "downloadBytes": 50561179,
-          "installedBytes": 127874251
-        },
-        "x86_64": {
-          "downloadBytes": 52296027,
-          "installedBytes": 120106752
         }
       }
     },

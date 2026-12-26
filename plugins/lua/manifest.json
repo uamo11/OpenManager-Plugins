@@ -1,0 +1,194 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "minVersionCode": 259,
+  "id": "org.openmanager.lua",
+  "name": "Lua 5.4",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "Scripting",
+  "icon": "icon.png",
+  "description": "Runs .lua scripts on the phone with the official Lua 5.4, which takes up less than 1 MB. Long press a script to run it, with arguments if it needs them, or open the console in any folder. It brings lfs for files and folders, cjson for JSON and lpeg for text, and its settings are in Settings → Plugins. In the terminal, lua and luac.",
+  "permissions": [
+    "terminal.exec",
+    "file.read",
+    "network.https"
+  ],
+  "tool": {
+    "runtime": "android",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "downloadMb": 1,
+    "release": "https://github.com/uamo11/OpenManager-Plugins/releases/download/lua-5.4.9/{abi}.json",
+    "commands": {
+      "lua": "lua",
+      "luac": "luac"
+    }
+  },
+  "settings": [
+    {
+      "key": "arguments",
+      "title": "Arguments of the scripts",
+      "type": "string",
+      "defaultValue": "",
+      "description": "The ones that every script gets when it is run without asking for others."
+    },
+    {
+      "key": "console",
+      "title": "Stay in the console at the end",
+      "type": "bool",
+      "defaultValue": "false",
+      "description": "With what the script left in memory, to go on by hand."
+    },
+    {
+      "key": "warnings",
+      "title": "Show Lua's warnings (-W)",
+      "type": "bool",
+      "defaultValue": "false"
+    }
+  ],
+  "actions": [
+    {
+      "id": "run",
+      "type": "file_action",
+      "title": "Run",
+      "icon": "terminal",
+      "extensions": [
+        "lua",
+        "luac"
+      ],
+      "menuOnly": true,
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "args={setting.arguments}; eval \"set -- $args\"; set -- {path} \"$@\"; if [ {setting.warnings} = true ]; then set -- -W \"$@\"; fi; if [ {setting.console} = true ]; then set -- -i \"$@\"; fi; lua \"$@\"",
+        "cwd": "{dir}"
+      }
+    },
+    {
+      "id": "arguments",
+      "type": "file_action",
+      "title": "Run with arguments…",
+      "icon": "terminal",
+      "extensions": [
+        "lua",
+        "luac"
+      ],
+      "menuOnly": true,
+      "inputs": [
+        {
+          "key": "arguments",
+          "title": "Arguments of the scripts",
+          "type": "string",
+          "defaultValue": ""
+        }
+      ],
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "args={input.arguments}; eval \"set -- $args\"; set -- {path} \"$@\"; if [ {setting.warnings} = true ]; then set -- -W \"$@\"; fi; if [ {setting.console} = true ]; then set -- -i \"$@\"; fi; lua \"$@\"",
+        "cwd": "{dir}"
+      }
+    },
+    {
+      "id": "check",
+      "type": "file_action",
+      "title": "Check without running it",
+      "icon": "terminal",
+      "extensions": [
+        "lua"
+      ],
+      "menuOnly": true,
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "luac -p {path} && echo ✓ {name}",
+        "cwd": "{dir}"
+      }
+    },
+    {
+      "id": "console",
+      "type": "folder_action",
+      "title": "Lua console here",
+      "icon": "terminal",
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "lua",
+        "cwd": "{dir}"
+      }
+    }
+  ],
+  "translations": {
+    "es": {
+      "description": "Ejecuta scripts .lua en el teléfono con el Lua 5.4 oficial, que ocupa menos de 1 MB. Mantén pulsado un script para ejecutarlo, con argumentos si los necesita, o abre la consola en cualquier carpeta. Trae lfs para archivos y carpetas, cjson para JSON y lpeg para texto, y su configuración está en Ajustes → Plugins. En la terminal, lua y luac.",
+      "setting.arguments": "Argumentos de los scripts",
+      "setting.arguments.description": "Los que recibe cada script al ejecutarlo sin pedir otros.",
+      "setting.console": "Quedarse en la consola al terminar",
+      "setting.console.description": "Con lo que el script dejó en memoria, para seguir a mano.",
+      "setting.warnings": "Mostrar los avisos de Lua (-W)",
+      "action.run": "Ejecutar",
+      "action.arguments": "Ejecutar con argumentos…",
+      "action.check": "Comprobar sin ejecutarlo",
+      "action.console": "Consola de Lua aquí"
+    },
+    "zh-CN": {
+      "description": "使用官方 Lua 5.4 在手机上运行 .lua 脚本，占用不到 1 MB。长按脚本即可运行，可附带参数，也可在任意文件夹打开控制台。自带用于文件和文件夹的 lfs、用于 JSON 的 cjson 和用于文本的 lpeg，设置位于 设置 → 插件。终端中可使用 lua 和 luac。",
+      "setting.arguments": "脚本参数",
+      "setting.arguments.description": "直接运行脚本时传入的参数。",
+      "setting.console": "结束后停留在控制台",
+      "setting.console.description": "保留脚本在内存中的内容，便于继续手动操作。",
+      "setting.warnings": "显示 Lua 警告 (-W)",
+      "action.run": "运行",
+      "action.arguments": "带参数运行…",
+      "action.check": "仅检查，不运行",
+      "action.console": "在此打开 Lua 控制台"
+    },
+    "ru": {
+      "description": "Запускает скрипты .lua на телефоне с официальным Lua 5.4, который занимает меньше 1 МБ. Удерживайте скрипт, чтобы запустить его, при необходимости с аргументами, или откройте консоль в любой папке. В комплекте lfs для файлов и папок, cjson для JSON и lpeg для текста; параметры — в Настройки → Плагины. В терминале — lua и luac.",
+      "setting.arguments": "Аргументы скриптов",
+      "setting.arguments.description": "Их получает каждый скрипт при запуске без запроса других.",
+      "setting.console": "Оставаться в консоли после завершения",
+      "setting.console.description": "С тем, что скрипт оставил в памяти, чтобы продолжить вручную.",
+      "setting.warnings": "Показывать предупреждения Lua (-W)",
+      "action.run": "Запустить",
+      "action.arguments": "Запустить с аргументами…",
+      "action.check": "Проверить без запуска",
+      "action.console": "Консоль Lua здесь"
+    },
+    "pt-BR": {
+      "description": "Executa scripts .lua no telefone com o Lua 5.4 oficial, que ocupa menos de 1 MB. Mantenha pressionado um script para executá-lo, com argumentos se precisar, ou abra o console em qualquer pasta. Traz lfs para arquivos e pastas, cjson para JSON e lpeg para texto, e suas configurações ficam em Configurações → Plugins. No terminal, lua e luac.",
+      "setting.arguments": "Argumentos dos scripts",
+      "setting.arguments.description": "Os que cada script recebe ao ser executado sem pedir outros.",
+      "setting.console": "Ficar no console ao terminar",
+      "setting.console.description": "Com o que o script deixou na memória, para continuar à mão.",
+      "setting.warnings": "Mostrar os avisos do Lua (-W)",
+      "action.run": "Executar",
+      "action.arguments": "Executar com argumentos…",
+      "action.check": "Verificar sem executar",
+      "action.console": "Console Lua aqui"
+    },
+    "id": {
+      "description": "Menjalankan skrip .lua di ponsel dengan Lua 5.4 resmi yang memakan kurang dari 1 MB. Tekan lama skrip untuk menjalankannya, dengan argumen bila perlu, atau buka konsol di folder mana pun. Dilengkapi lfs untuk file dan folder, cjson untuk JSON, dan lpeg untuk teks; setelannya ada di Setelan → Plugin. Di terminal, lua dan luac.",
+      "setting.arguments": "Argumen skrip",
+      "setting.arguments.description": "Yang diterima setiap skrip saat dijalankan tanpa meminta yang lain.",
+      "setting.console": "Tetap di konsol setelah selesai",
+      "setting.console.description": "Dengan yang ditinggalkan skrip di memori, untuk dilanjutkan manual.",
+      "setting.warnings": "Tampilkan peringatan Lua (-W)",
+      "action.run": "Jalankan",
+      "action.arguments": "Jalankan dengan argumen…",
+      "action.check": "Periksa tanpa menjalankan",
+      "action.console": "Konsol Lua di sini"
+    },
+    "vi": {
+      "description": "Chạy tập lệnh .lua trên điện thoại bằng Lua 5.4 chính thức, chiếm chưa đến 1 MB. Nhấn giữ tập lệnh để chạy, kèm đối số nếu cần, hoặc mở bảng điều khiển trong bất kỳ thư mục nào. Có sẵn lfs cho tệp và thư mục, cjson cho JSON và lpeg cho văn bản; cài đặt nằm ở Cài đặt → Plugin. Trong cửa sổ dòng lệnh: lua và luac.",
+      "setting.arguments": "Đối số của tập lệnh",
+      "setting.arguments.description": "Đối số mà mỗi tập lệnh nhận khi chạy mà không hỏi thêm.",
+      "setting.console": "Ở lại bảng điều khiển khi kết thúc",
+      "setting.console.description": "Với những gì tập lệnh để lại trong bộ nhớ, để tiếp tục thủ công.",
+      "setting.warnings": "Hiện cảnh báo của Lua (-W)",
+      "action.run": "Chạy",
+      "action.arguments": "Chạy với đối số…",
+      "action.check": "Kiểm tra mà không chạy",
+      "action.console": "Bảng điều khiển Lua tại đây"
+    }
+  }
+}

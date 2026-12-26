@@ -42,9 +42,10 @@ These need OpenManager 3.8.20. Press and hold a file or folder to use them; each
 | `dist/documents-1.0.0.omplugin` | `document` | Word, Excel, ODT and RTF to PDF, Word, Excel, web page or text, with [AbiWord](https://www.abisource.com) and [Gnumeric](http://www.gnumeric.org); optionally with [LibreOffice](https://www.libreoffice.org), much bigger, which also reads presentations. |
 | `dist/ffmpeg-1.0.0.omplugin` | `mediatool`, `ffmpeg`, `ffprobe` | Converts, compresses and cuts video and sound with [FFmpeg](https://ffmpeg.org). |
 | `dist/yt-dlp-1.0.0.omplugin` | `download`, `yt-dlp` | Downloads videos and music with [yt-dlp](https://github.com/yt-dlp/yt-dlp). Only download what is yours or what you have permission for. |
-| `dist/unity-1.0.0.omplugin` | `il2cpp` | The classes, fields and methods of games made with Unity, with [Il2CppDumper](https://github.com/Perfare/Il2CppDumper) and [Cpp2IL](https://github.com/SamboyCoding/Cpp2IL). |
+| `dist/il2cpp-dumper-1.0.0.omplugin` | `il2cpp`, `il2cpp-dumper` | The classes, fields and methods of games made with Unity, from the app or from `libil2cpp.so` and `global-metadata.dat`, with [il2cpp-dumper-rs](https://github.com/rodroidmods/il2cpp-dumper-rs) by Rodroid. |
+| `dist/lua-1.0.0.omplugin` | `lua`, `luac` | [Lua 5.4](https://www.lua.org) built for Android, with [lfs](https://github.com/lunarmodules/luafilesystem), [cjson](https://github.com/openresty/lua-cjson), [lpeg](https://www.inf.puc-rio.br/~roberto/lpeg/) and [linenoise](https://github.com/antirez/linenoise). |
 
-The programs of these five are in [`programs/`](programs), and `python3 programs/build.py` puts them in their manifests.
+The programs of the first five are in [`programs/`](programs), and `python3 programs/build.py` puts them in their manifests.
 
 ### Parts of OpenManager (3.8.20 or later)
 
@@ -53,6 +54,7 @@ Left out of the APK because few people need them. OpenManager offers the downloa
 | Package | Description |
 | --- | --- |
 | `dist/java-tools-1.0.0.omplugin` | JAR to DEX, DEX to JAR and the Java code of `.class` files and apps, with [D8](https://r8.googlesource.com/r8) (BSD-3-Clause), [dex2jar](https://github.com/ThexXTURBOXx/dex2jar) (Apache-2.0), [ASM](https://asm.ow2.io) (BSD-3-Clause) and [CFR](https://github.com/leibnitz27/cfr) (MIT). Android 7 or later. |
+| `dist/key-attestation-1.0.0.omplugin` | A screen with what the phone's security chip certifies: bootloader, security level, Verified Boot, certificates up to Google's root and revoked keyboxes. Its source is in [OpenManager](https://github.com/uamo11/OpenManager/tree/main/tools/key-attestation). The idea is that of [Key Attestation](https://github.com/vvb2060/KeyAttestation) (Apache-2.0). Android 7 or later. |
 
 ### Plugins with their own screen (OpenManager 3.8.0 or later)
 
@@ -112,6 +114,8 @@ python3 scripts/build_registry.py
 python3 scripts/build_registry.py --check
 ```
 
+The programs built here from their source are in [`native/`](native) (workflow *Native programs*).
+
 See [SCHEMA.md](SCHEMA.md) for the complete v1 format specification.
 
 ## Credits
@@ -121,3 +125,5 @@ See [SCHEMA.md](SCHEMA.md) for the complete v1 format specification.
 - Text Translator icon: [Flaticon](https://www.flaticon.com/) (icon 8462185).
 - NetVex is made by [drag-team](https://github.com/drag-team/netvex-go) (Apache-2.0). The plugin packs its engine and is not made or endorsed by them.
 - The uv, OpenCode, Antigravity and Claude icons belong to Astral, Anomaly, Google and Anthropic. These plugins are not made or endorsed by them.
+- Lua and its logo belong to Lua.org, PUC-Rio. Lua and its libraries have the MIT licence (linenoise, BSD-2-Clause).
+- il2cpp-dumper-rs is made by [Rodroid](https://github.com/rodroidmods) under the GPL-3.0. The [release](https://github.com/uamo11/OpenManager-Plugins/releases/tag/il2cpp-8.5.0) has the source that it is built from, with what is changed in it. Unity and its logo are trademarks of Unity Technologies, which does not make or endorse this plugin.

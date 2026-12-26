@@ -43,8 +43,6 @@ MESSAGES = {
                  "Procurando uma versão nova do yt-dlp…", "Mencari versi baru yt-dlp…", "Đang tìm phiên bản mới của yt-dlp…"),
     "LOOKING": ("Looking for the code of the game…", "Buscando el código del juego…", "正在查找游戏代码…", "Поиск кода игры…",
                 "Procurando o código do jogo…", "Mencari kode gim…", "Đang tìm mã của trò chơi…"),
-    "DOWNLOADING": ("Only the first time, downloading", "Solo la primera vez, descargando", "仅首次需要，正在下载", "Только в первый раз, загрузка",
-                    "Só na primeira vez, baixando", "Hanya pertama kali, mengunduh", "Chỉ lần đầu, đang tải"),
     "MONO": ("This game uses Mono, not Il2Cpp: its classes are the .dll files of assets/bin/Data/Managed",
              "Este juego usa Mono, no Il2Cpp: sus clases son los .dll de assets/bin/Data/Managed",
              "此游戏使用 Mono 而非 Il2Cpp：其类位于 assets/bin/Data/Managed 的 .dll 文件中",
@@ -61,12 +59,26 @@ MESSAGES = {
               "Thiếu một phần của trò chơi. Nếu được chia thành nhiều APK, hãy chọn tệp .apks hoặc .xapk chứa tất cả"),
     "NO_UNITY": ("This app is not made with Unity", "Esta app no está hecha con Unity", "此应用不是用 Unity 制作的", "Это приложение сделано не на Unity",
                  "Este app não foi feito com Unity", "Aplikasi ini tidak dibuat dengan Unity", "Ứng dụng này không được làm bằng Unity"),
-    "PROTECTED": ("The game has its class list encrypted: it cannot be read", "El juego tiene cifrada su lista de clases: no se puede leer",
-                  "游戏的类列表已加密，无法读取", "Список классов игры зашифрован: прочитать его нельзя", "O jogo tem a lista de classes criptografada: não pode ser lida",
-                  "Daftar kelas gim ini terenkripsi: tidak dapat dibaca", "Danh sách lớp của trò chơi đã được mã hóa: không đọc được"),
-    "UNSUPPORTED": ("None of the two programs can read this game yet", "Ninguno de los dos programas sabe leer este juego todavía", "两个程序目前都无法读取此游戏",
-                    "Ни одна из двух программ пока не умеет читать эту игру", "Nenhum dos dois programas consegue ler este jogo ainda",
-                    "Kedua program belum dapat membaca gim ini", "Cả hai chương trình chưa đọc được trò chơi này"),
+    "UNSUPPORTED": ("This game could not be read: its files are encrypted or changed, or its version of Unity is not supported yet",
+                    "No se pudo leer este juego: tiene los archivos cifrados o cambiados, o su versión de Unity no es compatible todavía",
+                    "无法读取此游戏：其文件已加密或被修改，或尚不支持其 Unity 版本",
+                    "Не удалось прочитать эту игру: её файлы зашифрованы или изменены, либо её версия Unity пока не поддерживается",
+                    "Não foi possível ler este jogo: os arquivos estão criptografados ou alterados, ou a versão do Unity ainda não é compatível",
+                    "Gim ini tidak dapat dibaca: filenya terenkripsi atau diubah, atau versi Unity-nya belum didukung",
+                    "Không đọc được trò chơi này: tệp đã bị mã hóa hoặc thay đổi, hoặc phiên bản Unity chưa được hỗ trợ"),
+    "PAIR": ("Both libil2cpp.so and global-metadata.dat are needed: put them in the same folder or choose the other one",
+             "Hacen falta libil2cpp.so y global-metadata.dat: ponlos en la misma carpeta o elige el otro",
+             "需要 libil2cpp.so 和 global-metadata.dat：请放在同一文件夹中，或选择另一个文件",
+             "Нужны и libil2cpp.so, и global-metadata.dat: положите их в одну папку или выберите второй",
+             "São necessários libil2cpp.so e global-metadata.dat: coloque-os na mesma pasta ou escolha o outro",
+             "Diperlukan libil2cpp.so dan global-metadata.dat: letakkan di folder yang sama atau pilih yang lain",
+             "Cần cả libil2cpp.so và global-metadata.dat: đặt chúng trong cùng thư mục hoặc chọn tệp còn lại"),
+    "CHOOSE": ("Choose the game: its .apk, or its libil2cpp.so and global-metadata.dat", "Elige el juego: su .apk, o su libil2cpp.so y global-metadata.dat",
+               "请选择游戏：其 .apk，或其 libil2cpp.so 和 global-metadata.dat", "Выберите игру: её .apk или её libil2cpp.so и global-metadata.dat",
+               "Escolha o jogo: o .apk, ou o libil2cpp.so e o global-metadata.dat", "Pilih gim: .apk-nya, atau libil2cpp.so dan global-metadata.dat-nya",
+               "Hãy chọn trò chơi: tệp .apk, hoặc libil2cpp.so và global-metadata.dat"),
+    "NO_MATCH": ("No class of the game matches the filter:", "Ninguna clase del juego coincide con el filtro:", "游戏中没有与筛选条件匹配的类：", "Ни один класс игры не подходит под фильтр:",
+                 "Nenhuma classe do jogo corresponde ao filtro:", "Tidak ada kelas gim yang cocok dengan filter:", "Không có lớp nào của trò chơi khớp với bộ lọc:"),
 }
 
 OWN_LANGUAGE = """case $LANGUAGE in
@@ -139,10 +151,11 @@ def write(slug, name, version, category, credit, description, tool, texts=None, 
     texts = texts or Texts()
     texts.of = {language: {"description": description[language], **found} if language != "en" else found for language, found in texts.of.items()}
     english = description["en"]
-    is_locked = tool["runtime"] == "android"
+    # The ones that are not a program for the terminal.
+    is_locked = tool.get("ui") in ("proxy_check", "voices")
     manifest = {
         "format": "omplugin", "schemaVersion": 1, "minVersionCode": 259, "id": f"org.openmanager.{slug}", "name": name, "version": version,
-        "author": "uamo11", "category": category, "icon": "icon.png",
+        "author": "uamo11", **({"credit": credit} if credit else {}), "category": category, "icon": "icon.png",
         "screenshots": [SHOTS.format(slug=slug, name=shot) for shot in shots],
         "description": english,
         "permissions": ["network.https"] if is_locked else ["terminal.exec"] + (["file.read"] if actions else []) + ["network.https"],
@@ -158,6 +171,12 @@ def write(slug, name, version, category, credit, description, tool, texts=None, 
     folder.mkdir(exist_ok=True)
     (folder / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{slug} {version}: install {len(tool.get('install', ''))} characters")
+
+
+def lua(where):
+    """Runs a script with the arguments of the settings or of the question, written as in a terminal."""
+    return ("args={" + where + ".arguments}; eval \"set -- $args\"; set -- {path} \"$@\"; if [ {setting.warnings} = true ]; then set -- -W \"$@\"; fi; "
+            "if [ {setting.console} = true ]; then set -- -i \"$@\"; fi; lua \"$@\"")
 
 
 # --- OCR -----------------------------------------------------------------------------------------
@@ -328,32 +347,90 @@ touch /root/.om-yt-dlp/checked
              setting(x, "list", t("The whole list", "La lista entera", "整个播放列表", "Весь список", "A lista inteira", "Seluruh daftar putar", "Cả danh sách phát"), "bool", "false"),
              setting(x, "subtitles", t("With subtitles", "Con subtítulos", "包含字幕", "С субтитрами", "Com legendas", "Dengan subtitel", "Kèm phụ đề"), "bool", "false")])])
 
-# --- Unity ---------------------------------------------------------------------------------------
+# --- Il2Cpp --------------------------------------------------------------------------------------
+x = Texts()
+IL2CPP = [
+    setting(x, "output", t("What to get", "Qué sacar", "提取内容", "Что извлечь", "O que extrair", "Yang diambil", "Nội dung cần lấy"), "select", "classes",
+            {"classes": t("The classes (dump.cs)", "Las clases (dump.cs)", "类 (dump.cs)", "Классы (dump.cs)", "As classes (dump.cs)", "Kelas (dump.cs)", "Các lớp (dump.cs)"),
+             "all": t("Everything: script.json, il2cpp.h, DLL…", "Todo: script.json, il2cpp.h, DLL…", "全部：script.json、il2cpp.h、DLL…", "Всё: script.json, il2cpp.h, DLL…", "Tudo: script.json, il2cpp.h, DLL…",
+                      "Semua: script.json, il2cpp.h, DLL…", "Tất cả: script.json, il2cpp.h, DLL…"),
+             "split": t("One file per class", "Un archivo por clase", "每个类一个文件", "По файлу на класс", "Um arquivo por classe", "Satu file per kelas", "Mỗi lớp một tệp"),
+             "code": t("With the code of the methods (experimental)", "Con el código de los métodos (experimental)", "包含方法代码（实验性）", "С кодом методов (экспериментально)",
+                       "Com o código dos métodos (experimental)", "Dengan kode metode (eksperimental)", "Kèm mã của phương thức (thử nghiệm)")}),
+    setting(x, "game", t("Kind of game", "Tipo de juego", "游戏类型", "Тип игры", "Tipo de jogo", "Jenis gim", "Loại trò chơi"), "select", "auto",
+            {"auto": t("Automatic", "Automático", "自动", "Автоматически", "Automático", "Otomatis", "Tự động"), "codm": same("Call of Duty: Mobile (CODM)")}),
+    setting(x, "filter", t("Only these classes", "Solo estas clases", "仅限这些类", "Только эти классы", "Só estas classes", "Hanya kelas ini", "Chỉ các lớp này"), "string", "",
+            description=t("PlayerController or Assembly-CSharp.dll, separated by spaces. Empty: all", "PlayerController o Assembly-CSharp.dll, separadas por espacios. Vacío: todas",
+                          "PlayerController 或 Assembly-CSharp.dll，用空格分隔。留空：全部", "PlayerController или Assembly-CSharp.dll, через пробел. Пусто: все",
+                          "PlayerController ou Assembly-CSharp.dll, separadas por espaços. Vazio: todas", "PlayerController atau Assembly-CSharp.dll, dipisah spasi. Kosong: semua",
+                          "PlayerController hoặc Assembly-CSharp.dll, cách nhau bằng dấu cách. Để trống: tất cả"))]
+GET = t("Get the Il2Cpp classes", "Sacar las clases Il2Cpp", "提取 Il2Cpp 类", "Извлечь классы Il2Cpp", "Extrair as classes Il2Cpp", "Ambil kelas Il2Cpp", "Lấy các lớp Il2Cpp")
+write(
+    "il2cpp-dumper", "Il2Cpp Dumper (Rodroid)", "1.0.0", "Reverse engineering",
+    {"name": "il2cpp-dumper-rs", "author": "rodroidmods", "url": "https://github.com/rodroidmods/il2cpp-dumper-rs", "license": "GPL-3.0"},
+    t("The classes, fields and methods of a game made with Unity (Il2Cpp), with the address of each one. Long press its .apk, .xapk, .apks or .apkm and it finds what it needs, also in split apps; or a libil2cpp.so or global-metadata.dat, on its own or with the other one that you choose. It leaves a folder with dump.cs, which opens in the editor, and if you want also script.json, il2cpp.h and the DLLs for Ghidra, IDA or dnSpy. The games with an encrypted class list cannot be read.",
+      "Las clases, campos y métodos de un juego hecho con Unity (Il2Cpp), con la dirección de cada uno. Mantén pulsado su .apk, .xapk, .apks o .apkm y encuentra lo que necesita, también en apps divididas; o un libil2cpp.so o global-metadata.dat, solo o con el otro que tú elijas. Deja una carpeta con dump.cs, que se abre en el editor, y si quieres también script.json, il2cpp.h y las DLL para Ghidra, IDA o dnSpy. Los juegos con la lista de clases cifrada no se pueden leer.",
+      "显示用 Unity (Il2Cpp) 制作的游戏的类、字段和方法，以及各自的地址。长按 .apk、.xapk、.apks 或 .apkm，即可自动找到所需文件（也支持拆分应用）；也可长按 libil2cpp.so 或 global-metadata.dat，另一个文件会自动查找或由您选择。生成的文件夹包含可在编辑器中打开的 dump.cs，还可选择生成 script.json、il2cpp.h 以及用于 Ghidra、IDA 或 dnSpy 的 DLL。类列表已加密的游戏无法读取。",
+      "Классы, поля и методы игры, сделанной на Unity (Il2Cpp), с адресом каждого. Удерживайте .apk, .xapk, .apks или .apkm, и плагин сам найдёт всё нужное, в том числе в разделённых приложениях; или libil2cpp.so либо global-metadata.dat — отдельно или со вторым файлом, который вы выберете. Остаётся папка с dump.cs, который открывается в редакторе, а при желании также script.json, il2cpp.h и DLL для Ghidra, IDA или dnSpy. Игры с зашифрованным списком классов прочитать нельзя.",
+      "As classes, campos e métodos de um jogo feito com Unity (Il2Cpp), com o endereço de cada um. Mantenha pressionado o .apk, .xapk, .apks ou .apkm e ele encontra o que precisa, também em apps divididos; ou um libil2cpp.so ou global-metadata.dat, sozinho ou com o outro que você escolher. Deixa uma pasta com dump.cs, que abre no editor, e se quiser também script.json, il2cpp.h e as DLLs para Ghidra, IDA ou dnSpy. Jogos com a lista de classes criptografada não podem ser lidos.",
+      "Kelas, field, dan metode gim buatan Unity (Il2Cpp), lengkap dengan alamatnya. Tekan lama .apk, .xapk, .apks, atau .apkm dan plugin menemukan yang dibutuhkan, juga di aplikasi terpisah; atau libil2cpp.so atau global-metadata.dat, sendiri atau dengan pasangannya yang Anda pilih. Hasilnya folder berisi dump.cs yang terbuka di editor, dan bila mau juga script.json, il2cpp.h, serta DLL untuk Ghidra, IDA, atau dnSpy. Gim dengan daftar kelas terenkripsi tidak dapat dibaca.",
+      "Các lớp, trường và phương thức của trò chơi làm bằng Unity (Il2Cpp), kèm địa chỉ của từng mục. Nhấn giữ tệp .apk, .xapk, .apks hoặc .apkm, plugin tự tìm phần cần thiết, cả trong ứng dụng bị chia nhỏ; hoặc libil2cpp.so hay global-metadata.dat, một mình hoặc cùng tệp còn lại do bạn chọn. Kết quả là thư mục có dump.cs mở trong trình soạn thảo, và nếu muốn thêm script.json, il2cpp.h cùng các DLL cho Ghidra, IDA hoặc dnSpy. Không thể đọc trò chơi có danh sách lớp bị mã hóa."),
+    {"runtime": "linux", "downloadMb": 8, "packages": ["unzip"],
+     "install": """home=/root/.om-il2cpp
+mkdir -p "$home"
+case $(uname -m) in
+    aarch64) sum=e552f281ebadd19cd1b5b2df859c3c892699fd60c55182b0e767cbdd9e5b14b9 ;;
+    x86_64) sum=f41c9b68f0e071ca4fd82682791ad721322e15fa554493af15768ffd609c5634 ;;
+esac
+curl -fsSL -o "$home/new.gz" "https://github.com/uamo11/OpenManager-Plugins/releases/download/il2cpp-8.5.0/il2cpp-dumper-$(uname -m).gz"
+echo "$sum  $home/new.gz" | sha256sum -c - > /dev/null
+gunzip -c "$home/new.gz" > "$home/il2cpp-dumper"
+rm -f "$home/new.gz"
+chmod 755 "$home/il2cpp-dumper"
+""" + program("il2cpp", "il2cpp.sh"),
+     "version": "il2cpp --version", "files": ["/root/.om-il2cpp", "/root/.local/bin/il2cpp"],
+     "commands": {"il2cpp": "/root/.local/bin/il2cpp", "il2cpp-dumper": "/root/.om-il2cpp/il2cpp-dumper"}},
+    x, (),
+    [action(x, "classes", GET, "il2cpp {path} '' {input.output} {input.game} {input.filter}", "apk xapk apks apkm", IL2CPP),
+     action(x, "pair", GET, "il2cpp {path} {input.other} {input.output} {input.game} {input.filter}", "so dat",
+            [setting(x, "other", t("The other file: global-metadata.dat or libil2cpp.so", "El otro archivo: global-metadata.dat o libil2cpp.so", "另一个文件：global-metadata.dat 或 libil2cpp.so",
+                                     "Второй файл: global-metadata.dat или libil2cpp.so", "O outro arquivo: global-metadata.dat ou libil2cpp.so",
+                                     "File lainnya: global-metadata.dat atau libil2cpp.so", "Tệp còn lại: global-metadata.dat hoặc libil2cpp.so"), "file", "",
+                       description=t("Empty: the one in the same folder", "Vacío: el de la misma carpeta", "留空：同一文件夹中的文件", "Пусто: из той же папки",
+                                     "Vazio: o da mesma pasta", "Kosong: yang ada di folder yang sama", "Để trống: tệp trong cùng thư mục")), *IL2CPP])])
+
+# --- Lua -----------------------------------------------------------------------------------------
 x = Texts()
 write(
-    "unity", "Unity · Il2Cpp Classes", "1.0.0", "Reverse engineering", None,
-    t("Shows the classes, fields and methods of an app made with Unity (Il2Cpp), with the address of each one in libil2cpp.so. Long press an .apk, .xapk, .apks or .apkm: it finds what it needs, also in split apps, and leaves a folder with the C# declarations. It uses Il2CppDumper and, for the newest versions of Unity, Cpp2IL. The apps with an encrypted class list cannot be read.",
-      "Muestra las clases, campos y métodos de una app hecha con Unity (Il2Cpp), con la dirección de cada uno en libil2cpp.so. Mantén pulsado un .apk, .xapk, .apks o .apkm: encuentra lo que necesita, también en apps divididas, y deja una carpeta con las declaraciones en C#. Usa Il2CppDumper y, para las versiones más nuevas de Unity, Cpp2IL. Las apps con la lista de clases cifrada no se pueden leer.",
-      "显示用 Unity (Il2Cpp) 制作的应用的类、字段和方法，以及它们在 libil2cpp.so 中的地址。长按 .apk、.xapk、.apks 或 .apkm：自动找到所需文件（也支持拆分应用），并生成包含 C# 声明的文件夹。使用 Il2CppDumper，较新的 Unity 版本使用 Cpp2IL。类列表已加密的应用无法读取。",
-      "Показывает классы, поля и методы приложения, сделанного на Unity (Il2Cpp), с адресом каждого в libil2cpp.so. Удерживайте .apk, .xapk, .apks или .apkm: плагин сам найдёт всё нужное, в том числе в разделённых приложениях, и оставит папку с объявлениями на C#. Использует Il2CppDumper, а для новейших версий Unity — Cpp2IL. Приложения с зашифрованным списком классов прочитать нельзя.",
-      "Mostra as classes, campos e métodos de um app feito com Unity (Il2Cpp), com o endereço de cada um em libil2cpp.so. Mantenha pressionado um .apk, .xapk, .apks ou .apkm: ele encontra o que precisa, também em apps divididos, e deixa uma pasta com as declarações em C#. Usa o Il2CppDumper e, para as versões mais novas do Unity, o Cpp2IL. Apps com a lista de classes criptografada não podem ser lidos.",
-      "Menampilkan kelas, field, dan metode aplikasi buatan Unity (Il2Cpp), lengkap dengan alamatnya di libil2cpp.so. Tekan lama .apk, .xapk, .apks, atau .apkm: plugin menemukan yang dibutuhkan, juga di aplikasi terpisah, dan membuat folder berisi deklarasi C#. Memakai Il2CppDumper dan, untuk versi Unity terbaru, Cpp2IL. Aplikasi dengan daftar kelas terenkripsi tidak dapat dibaca.",
-      "Hiển thị các lớp, trường và phương thức của ứng dụng làm bằng Unity (Il2Cpp), kèm địa chỉ của từng mục trong libil2cpp.so. Nhấn giữ tệp .apk, .xapk, .apks hoặc .apkm: plugin tự tìm phần cần thiết, cả trong ứng dụng bị chia nhỏ, và tạo thư mục chứa khai báo C#. Dùng Il2CppDumper và, với các phiên bản Unity mới nhất, Cpp2IL. Không thể đọc ứng dụng có danh sách lớp bị mã hóa."),
-    {"runtime": "linux", "downloadMb": 53, "packages": ["dotnet10-runtime", "gcompat", "libstdc++", "libgcc", "unzip", "zip"],
-     "install": """home=/root/.om-unity
-mkdir -p "$home/dumper"
-curl -fsSL -o "$home/dumper.zip" https://github.com/Perfare/Il2CppDumper/releases/download/v6.7.46/Il2CppDumper-net7-v6.7.46.zip
-echo "c7f365347ce6bd816cdf774830e44ac46aea59c391c94f388605667394d6aba2  $home/dumper.zip" | sha256sum -c - > /dev/null
-unzip -qo "$home/dumper.zip" -d "$home/dumper"
-rm -f "$home/dumper.zip"
-# It waits for a key at the end.
-sed -i 's/"RequireAnyKey": true/"RequireAnyKey": false/' "$home/dumper/config.json"
-""" + program("il2cpp", "unity.sh"),
-     "version": "il2cpp --version", "files": ["/root/.om-unity", "/root/.local/bin/il2cpp"],
-     "commands": {"il2cpp": "/root/.local/bin/il2cpp"}},
-    x, (),
-    [action(x, "classes", t("Get the Unity classes", "Sacar las clases de Unity", "提取 Unity 类", "Извлечь классы Unity", "Extrair as classes do Unity", "Ambil kelas Unity", "Lấy các lớp Unity"),
-            "il2cpp {path}", "apk xapk apks apkm")])
+    "lua", "Lua 5.4", "1.0.0", "Scripting", None,
+    t("Runs .lua scripts on the phone with the official Lua 5.4, which takes up less than 1 MB. Long press a script to run it, with arguments if it needs them, or open the console in any folder. It brings lfs for files and folders, cjson for JSON and lpeg for text, and its settings are in Settings → Plugins. In the terminal, lua and luac.",
+      "Ejecuta scripts .lua en el teléfono con el Lua 5.4 oficial, que ocupa menos de 1 MB. Mantén pulsado un script para ejecutarlo, con argumentos si los necesita, o abre la consola en cualquier carpeta. Trae lfs para archivos y carpetas, cjson para JSON y lpeg para texto, y su configuración está en Ajustes → Plugins. En la terminal, lua y luac.",
+      "使用官方 Lua 5.4 在手机上运行 .lua 脚本，占用不到 1 MB。长按脚本即可运行，可附带参数，也可在任意文件夹打开控制台。自带用于文件和文件夹的 lfs、用于 JSON 的 cjson 和用于文本的 lpeg，设置位于 设置 → 插件。终端中可使用 lua 和 luac。",
+      "Запускает скрипты .lua на телефоне с официальным Lua 5.4, который занимает меньше 1 МБ. Удерживайте скрипт, чтобы запустить его, при необходимости с аргументами, или откройте консоль в любой папке. В комплекте lfs для файлов и папок, cjson для JSON и lpeg для текста; параметры — в Настройки → Плагины. В терминале — lua и luac.",
+      "Executa scripts .lua no telefone com o Lua 5.4 oficial, que ocupa menos de 1 MB. Mantenha pressionado um script para executá-lo, com argumentos se precisar, ou abra o console em qualquer pasta. Traz lfs para arquivos e pastas, cjson para JSON e lpeg para texto, e suas configurações ficam em Configurações → Plugins. No terminal, lua e luac.",
+      "Menjalankan skrip .lua di ponsel dengan Lua 5.4 resmi yang memakan kurang dari 1 MB. Tekan lama skrip untuk menjalankannya, dengan argumen bila perlu, atau buka konsol di folder mana pun. Dilengkapi lfs untuk file dan folder, cjson untuk JSON, dan lpeg untuk teks; setelannya ada di Setelan → Plugin. Di terminal, lua dan luac.",
+      "Chạy tập lệnh .lua trên điện thoại bằng Lua 5.4 chính thức, chiếm chưa đến 1 MB. Nhấn giữ tập lệnh để chạy, kèm đối số nếu cần, hoặc mở bảng điều khiển trong bất kỳ thư mục nào. Có sẵn lfs cho tệp và thư mục, cjson cho JSON và lpeg cho văn bản; cài đặt nằm ở Cài đặt → Plugin. Trong cửa sổ dòng lệnh: lua và luac."),
+    {"runtime": "android", "downloadMb": 1, "release": "https://github.com/uamo11/OpenManager-Plugins/releases/download/lua-5.4.9/{abi}.json",
+     "commands": {"lua": "lua", "luac": "luac"}},
+    x,
+    [setting(x, "arguments", t("Arguments of the scripts", "Argumentos de los scripts", "脚本参数", "Аргументы скриптов", "Argumentos dos scripts", "Argumen skrip", "Đối số của tập lệnh"), "string",
+             description=t("The ones that every script gets when it is run without asking for others.", "Los que recibe cada script al ejecutarlo sin pedir otros.", "直接运行脚本时传入的参数。",
+                           "Их получает каждый скрипт при запуске без запроса других.", "Os que cada script recebe ao ser executado sem pedir outros.",
+                           "Yang diterima setiap skrip saat dijalankan tanpa meminta yang lain.", "Đối số mà mỗi tập lệnh nhận khi chạy mà không hỏi thêm.")),
+     setting(x, "console", t("Stay in the console at the end", "Quedarse en la consola al terminar", "结束后停留在控制台", "Оставаться в консоли после завершения", "Ficar no console ao terminar",
+                             "Tetap di konsol setelah selesai", "Ở lại bảng điều khiển khi kết thúc"), "bool", "false",
+             description=t("With what the script left in memory, to go on by hand.", "Con lo que el script dejó en memoria, para seguir a mano.", "保留脚本在内存中的内容，便于继续手动操作。",
+                           "С тем, что скрипт оставил в памяти, чтобы продолжить вручную.", "Com o que o script deixou na memória, para continuar à mão.",
+                           "Dengan yang ditinggalkan skrip di memori, untuk dilanjutkan manual.", "Với những gì tập lệnh để lại trong bộ nhớ, để tiếp tục thủ công.")),
+     setting(x, "warnings", t("Show Lua's warnings (-W)", "Mostrar los avisos de Lua (-W)", "显示 Lua 警告 (-W)", "Показывать предупреждения Lua (-W)", "Mostrar os avisos do Lua (-W)",
+                              "Tampilkan peringatan Lua (-W)", "Hiện cảnh báo của Lua (-W)"), "bool", "false")],
+    [action(x, "run", t("Run", "Ejecutar", "运行", "Запустить", "Executar", "Jalankan", "Chạy"), lua("setting"), "lua luac"),
+     action(x, "arguments", t("Run with arguments…", "Ejecutar con argumentos…", "带参数运行…", "Запустить с аргументами…", "Executar com argumentos…", "Jalankan dengan argumen…", "Chạy với đối số…"),
+            lua("input"), "lua luac",
+            [setting(x, "arguments", t("Arguments of the scripts", "Argumentos de los scripts", "脚本参数", "Аргументы скриптов", "Argumentos dos scripts", "Argumen skrip", "Đối số của tập lệnh"), "string")]),
+     action(x, "check", t("Check without running it", "Comprobar sin ejecutarlo", "仅检查，不运行", "Проверить без запуска", "Verificar sem executar", "Periksa tanpa menjalankan", "Kiểm tra mà không chạy"),
+            "luac -p {path} && echo ✓ {name}", "lua"),
+     action(x, "console", t("Lua console here", "Consola de Lua aquí", "在此打开 Lua 控制台", "Консоль Lua здесь", "Console Lua aqui", "Konsol Lua di sini", "Bảng điều khiển Lua tại đây"), "lua")])
 
 # --- Cloud ---------------------------------------------------------------------------------------
 write(

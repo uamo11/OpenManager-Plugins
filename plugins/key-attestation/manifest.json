@@ -1,0 +1,35 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "id": "org.openmanager.key-attestation",
+  "name": "Key Attestation Checker",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "Reverse engineering",
+  "icon": "icon.png",
+  "minVersionCode": 259,
+  "code": "key_attestation",
+  "description": "Shows what the security chip of the phone says of it: whether the bootloader is locked, the level of its keys (TEE, StrongBox or only software), the system, patches and state of Verified Boot, and the chain of certificates up to Google's root. It also says whether its keybox is in the list of revoked ones that it brings. Everything is done on the phone, without a connection, and the result can be copied or saved. Android 7 or later.",
+  "permissions": [],
+  "actions": [],
+  "translations": {
+    "es": {
+      "description": "Muestra lo que dice de sí mismo el chip de seguridad del teléfono: si el bootloader está bloqueado, el nivel de sus claves (TEE, StrongBox o solo software), el sistema, los parches y el estado de Verified Boot, y la cadena de certificados hasta la raíz de Google. También dice si su keybox está en la lista de revocados que trae. Todo se hace en el teléfono, sin conexión, y el resultado se puede copiar o guardar. Android 7 o posterior."
+    },
+    "zh-CN": {
+      "description": "显示手机安全芯片对自身的证明：Bootloader 是否锁定、密钥级别（TEE、StrongBox 或仅软件）、系统、补丁和 Verified Boot 状态，以及直至 Google 根证书的证书链。还会检查其 keybox 是否在内置的吊销列表中。一切都在手机上离线完成，结果可复制或保存。需要 Android 7 或更高版本。"
+    },
+    "ru": {
+      "description": "Показывает, что сообщает о себе чип безопасности телефона: заблокирован ли загрузчик, уровень ключей (TEE, StrongBox или только программный), систему, исправления и состояние Verified Boot, а также цепочку сертификатов до корня Google. Проверяет и наличие keybox в прилагаемом списке отозванных. Всё выполняется на телефоне без подключения, результат можно скопировать или сохранить. Android 7 или новее."
+    },
+    "pt-BR": {
+      "description": "Mostra o que o chip de segurança do telefone diz dele: se o bootloader está bloqueado, o nível das chaves (TEE, StrongBox ou só software), o sistema, os patches e o estado do Verified Boot, e a cadeia de certificados até a raiz do Google. Também diz se o keybox está na lista de revogados que traz. Tudo é feito no telefone, sem conexão, e o resultado pode ser copiado ou salvo. Android 7 ou posterior."
+    },
+    "id": {
+      "description": "Menampilkan apa yang dinyatakan chip keamanan ponsel: apakah bootloader terkunci, tingkat kuncinya (TEE, StrongBox, atau hanya perangkat lunak), sistem, patch, dan status Verified Boot, serta rantai sertifikat sampai root Google. Juga memeriksa apakah keybox-nya ada di daftar pencabutan bawaan. Semuanya dilakukan di ponsel tanpa koneksi, dan hasilnya dapat disalin atau disimpan. Android 7 atau yang lebih baru."
+    },
+    "vi": {
+      "description": "Cho biết chip bảo mật xác nhận gì về điện thoại: bootloader có khóa không, mức của khóa (TEE, StrongBox hay chỉ phần mềm), hệ thống, bản vá và trạng thái Verified Boot, cùng chuỗi chứng chỉ đến gốc của Google. Cũng kiểm tra keybox có nằm trong danh sách thu hồi đi kèm không. Mọi thứ được thực hiện trên điện thoại, không cần mạng, và có thể sao chép hoặc lưu kết quả. Android 7 trở lên."
+    }
+  }
+}

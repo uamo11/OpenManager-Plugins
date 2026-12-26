@@ -45,7 +45,7 @@ A ZIP archive (max 8 MB unpacked, 4 MB before OpenManager 3.8.20; max 64 entries
   - `copy_transformed`: `transform` (`uppercase`, `lowercase`, `trim`, `base64_encode`, `base64_decode`, `url_encode`, `url_decode`, `sha256`).
   - `open_url`: `urlTemplate` (`https://` only, placeholders percent-encoded).
 - **`menuOnly`** (`file_action`, since 3.8.20): the action is in the menu of the file, and a tap keeps opening the file as before.
-- **`inputs`** (`terminal_command`, since 3.8.20): what the action asks before it runs. They are written as settings (`key`, `title`, `type`, `defaultValue`, `options`), of the types `string`, `bool`, `select`, `int` and `link` (an `http(s)` address, offered from the clipboard and never kept). The command gets them as `{input.key}`, quoted like the others. The last answers are offered again.
+- **`inputs`** (`terminal_command`, since 3.8.20): what the action asks before it runs. They are written as settings (`key`, `title`, `type`, `defaultValue`, `options`), of the types `string`, `bool`, `select`, `int`, `link` (an `http(s)` address, offered from the clipboard) and `file` (chosen with OpenManager's picker). The last two are never kept. The command gets them as `{input.key}`, quoted like the others. The last answers are offered again.
 
 - **Settings** (`settings`): types `string`, `bool`, `select`, `int`, and since 3.7.0 `folder` (chosen with OpenManager's picker). With a `tool`, `optionsCommand` prints one value per line to choose from, and `reinstall: true` installs the program again when the value changes.
 - **`minVersionCode`**: the first `versionCode` of OpenManager that can install it. 3.7.0 (243) and later do not offer it before.
