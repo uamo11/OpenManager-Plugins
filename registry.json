@@ -8,12 +8,12 @@
       "format": "omplugin",
       "id": "org.openmanager.run-python",
       "name": "Python Runner",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "author": "uamo11",
       "description": "Run .py scripts directly from OpenManager files. Uses the real Python of the Pip (uv) plugin when it is installed, with all its packages; without it, the built-in PocketPy (om-py, ~470 KB), or your own Python from the system or Termux.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/run-python-1.4.0.omplugin",
-      "sha256": "27b2c96b705f1b00b3759881dcfeb53ba7c32ac33749b9e08513ddaaf6e98ef1",
-      "sizeBytes": 18484,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/run-python-1.5.0.omplugin",
+      "sha256": "4a0fc1efd959cd2419cd32e885b2a4eec6a3cb211e3cbf540cfa7f5c35863e3e",
+      "sizeBytes": 20040,
       "permissions": [
         "terminal.exec",
         "file.read"
@@ -67,6 +67,21 @@
       "translations": {
         "es": {
           "description": "Ejecuta scripts .py directamente desde los archivos de OpenManager. Usa el Python de verdad del plugin Pip (uv) si está instalado, con todos sus paquetes; si no, el PocketPy integrado (om-py, ~470 KB) o tu propio Python del sistema o de Termux."
+        },
+        "zh-CN": {
+          "description": "直接在 OpenManager 的文件列表中运行 .py 脚本。如果已安装 Pip (uv) 插件，则使用其真正的 Python 及全部软件包；否则使用内置的 PocketPy（om-py，约 470 KB），或系统、Termux 中您自己的 Python。"
+        },
+        "ru": {
+          "description": "Запускает скрипты .py прямо из файлов OpenManager. Использует настоящий Python плагина Pip (uv) со всеми пакетами, если он установлен; иначе — встроенный PocketPy (om-py, ~470 КБ) или ваш Python из системы либо Termux."
+        },
+        "pt-BR": {
+          "description": "Executa scripts .py direto dos arquivos do OpenManager. Usa o Python de verdade do plugin Pip (uv) quando está instalado, com todos os pacotes; sem ele, o PocketPy integrado (om-py, ~470 KB) ou o seu próprio Python do sistema ou do Termux."
+        },
+        "id": {
+          "description": "Menjalankan skrip .py langsung dari berkas OpenManager. Memakai Python asli dari plugin Pip (uv) jika terpasang, lengkap dengan semua paketnya; jika tidak, PocketPy bawaan (om-py, ~470 KB) atau Python Anda sendiri dari sistem atau Termux."
+        },
+        "vi": {
+          "description": "Chạy tập lệnh .py ngay từ danh sách tệp của OpenManager. Dùng Python thật của plugin Pip (uv) khi đã cài, cùng mọi gói của nó; nếu không, dùng PocketPy tích hợp (om-py, ~470 KB) hoặc Python của bạn trong hệ thống hay Termux."
         }
       }
     },
@@ -74,12 +89,12 @@
       "format": "omplugin",
       "id": "org.openmanager.text-translator",
       "name": "Text Translator",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "author": "uamo11",
       "description": "Translate the selected text right inside OpenManager's text editor, in 11 languages. Free and without a key, or with your own service from the settings (OpenManager 3.6.23 or later): DeepL, Google Cloud, Microsoft, LibreTranslate, or any OpenAI-compatible API such as Ollama.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/text-translator-1.3.0.omplugin",
-      "sha256": "3d657aa1546ee0f6a0a0386b682f2cec6897aa1fce0883d2eb5031cda874e28e",
-      "sizeBytes": 18831,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/text-translator-1.4.0.omplugin",
+      "sha256": "e9faf1a3d8deee73c1e11d87e70e1e4b422768de7b3ed094b651feaa779d5a16",
+      "sizeBytes": 20786,
       "permissions": [
         "network.https",
         "editor.selection"
@@ -100,7 +115,7 @@
           "key": "default_lang",
           "title": "Default target language",
           "type": "select",
-          "defaultValue": "es",
+          "defaultValue": "en",
           "options": [
             "es",
             "en",
@@ -116,7 +131,27 @@
           ],
           "description": "Language chosen when opening the translation dialog."
         }
-      ]
+      ],
+      "translations": {
+        "es": {
+          "description": "Traduce el texto seleccionado sin salir del editor de OpenManager, en 11 idiomas. Gratis y sin clave, o con tu propio servicio desde los ajustes: DeepL, Google Cloud, Microsoft, LibreTranslate o cualquier API compatible con OpenAI, como Ollama."
+        },
+        "zh-CN": {
+          "description": "在 OpenManager 文本编辑器中直接翻译所选文本，支持 11 种语言。免费且无需密钥，也可在设置中使用您自己的服务：DeepL、Google Cloud、Microsoft、LibreTranslate，或任何兼容 OpenAI 的 API（如 Ollama）。"
+        },
+        "ru": {
+          "description": "Переводит выделенный текст прямо в редакторе OpenManager, 11 языков. Бесплатно и без ключа или через ваш сервис из настроек: DeepL, Google Cloud, Microsoft, LibreTranslate либо любой API, совместимый с OpenAI, например Ollama."
+        },
+        "pt-BR": {
+          "description": "Traduz o texto selecionado sem sair do editor do OpenManager, em 11 idiomas. Grátis e sem chave, ou com o seu próprio serviço nas configurações: DeepL, Google Cloud, Microsoft, LibreTranslate ou qualquer API compatível com a OpenAI, como o Ollama."
+        },
+        "id": {
+          "description": "Menerjemahkan teks yang dipilih langsung di editor OpenManager, dalam 11 bahasa. Gratis tanpa kunci, atau dengan layanan Anda sendiri dari pengaturan: DeepL, Google Cloud, Microsoft, LibreTranslate, atau API apa pun yang kompatibel dengan OpenAI seperti Ollama."
+        },
+        "vi": {
+          "description": "Dịch văn bản đã chọn ngay trong trình soạn thảo của OpenManager, với 11 ngôn ngữ. Miễn phí, không cần khóa, hoặc dùng dịch vụ của riêng bạn trong phần cài đặt: DeepL, Google Cloud, Microsoft, LibreTranslate hay bất kỳ API nào tương thích OpenAI như Ollama."
+        }
+      }
     },
     {
       "format": "omtheme",

@@ -1,0 +1,58 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "minVersionCode": 259,
+  "id": "org.openmanager.cloud",
+  "name": "Cloud Drives (rclone)",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "Network",
+  "icon": "icon.png",
+  "description": "Your cloud drives as one more storage of OpenManager: browse, open, copy and move files without downloading everything. Dropbox, OneDrive, MEGA, pCloud, Box, Yandex Disk and the more than 70 services of rclone. Google Drive needs an own Google client ID, free but with several steps. You sign in on the website of each service; the access stays on this phone and is deleted with the plugin.",
+  "permissions": [
+    "terminal.exec",
+    "network.https"
+  ],
+  "tool": {
+    "runtime": "linux",
+    "ui": "cloud",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "downloadMb": 37,
+    "packages": [
+      "rclone"
+    ],
+    "install": "mkdir -p /root/.config/rclone",
+    "version": "rclone version | head -n 1",
+    "files": [
+      "/root/.config/rclone",
+      "/root/.cache/rclone"
+    ],
+    "commands": {
+      "rclone": "/usr/bin/rclone"
+    }
+  },
+  "actions": [],
+  "translations": {
+    "es": {
+      "description": "Tus nubes como un almacenamiento más de OpenManager: explora, abre, copia y mueve archivos sin descargarlo todo. Dropbox, OneDrive, MEGA, pCloud, Box, Yandex Disk y los más de 70 servicios de rclone. Google Drive necesita un ID de cliente de Google propio, gratis pero con varios pasos. Inicias sesión en la web de cada servicio; el acceso se queda en este teléfono y se borra con el plugin."
+    },
+    "zh-CN": {
+      "description": "将云盘作为 OpenManager 的存储使用：无需全部下载即可浏览、打开、复制和移动文件。支持 Dropbox、OneDrive、MEGA、pCloud、Box、Yandex Disk 以及 rclone 的 70 多种服务。Google Drive 需要您自己的 Google 客户端 ID，免费但步骤较多。在各服务的网站上登录；访问权限仅保存在本机，并随插件一起删除。"
+    },
+    "ru": {
+      "description": "Ваши облака как ещё одно хранилище OpenManager: просматривайте, открывайте, копируйте и перемещайте файлы, не загружая всё. Dropbox, OneDrive, MEGA, pCloud, Box, Яндекс Диск и более 70 сервисов rclone. Для Google Drive нужен собственный идентификатор клиента Google — бесплатно, но в несколько шагов. Вход выполняется на сайте сервиса; доступ хранится на этом телефоне и удаляется вместе с плагином."
+    },
+    "pt-BR": {
+      "description": "Suas nuvens como mais um armazenamento do OpenManager: navegue, abra, copie e mova arquivos sem baixar tudo. Dropbox, OneDrive, MEGA, pCloud, Box, Yandex Disk e os mais de 70 serviços do rclone. O Google Drive precisa de um ID de cliente do Google próprio, grátis mas com vários passos. Você entra no site de cada serviço; o acesso fica neste telefone e é apagado com o plugin."
+    },
+    "id": {
+      "description": "Cloud Anda sebagai penyimpanan tambahan OpenManager: jelajahi, buka, salin, dan pindahkan file tanpa mengunduh semuanya. Dropbox, OneDrive, MEGA, pCloud, Box, Yandex Disk, dan lebih dari 70 layanan rclone. Google Drive memerlukan ID klien Google sendiri, gratis tetapi dengan beberapa langkah. Anda masuk di situs tiap layanan; akses tersimpan di ponsel ini dan dihapus bersama plugin."
+    },
+    "vi": {
+      "description": "Các đám mây của bạn như một bộ nhớ nữa trong OpenManager: duyệt, mở, sao chép và di chuyển tệp mà không cần tải hết. Dropbox, OneDrive, MEGA, pCloud, Box, Yandex Disk và hơn 70 dịch vụ của rclone. Google Drive cần ID khách Google riêng, miễn phí nhưng qua vài bước. Bạn đăng nhập trên trang của từng dịch vụ; quyền truy cập chỉ lưu trên điện thoại này và bị xóa cùng plugin."
+    }
+  }
+}

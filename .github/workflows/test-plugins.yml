@@ -1,0 +1,67 @@
+name: Test the plugins
+
+# Installs plugins in OpenManager, on Android, and uses them: by hand, or by pushing a branch test/plugins.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['test/plugins*']
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android API ${{ matrix.api }}, ${{ matrix.plugins }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 34, plugins: 'ocr documents ffmpeg' }
+          - { api: 34, plugins: 'cloud voices' }
+          - { api: 34, plugins: 'yt-dlp unity' }
+          # The first Android that OpenManager's Linux supports, and the first that forbids downloaded programs.
+          - { api: 24, plugins: 'ocr cloud voices documents' }
+          - { api: 29, plugins: 'ffmpeg voices yt-dlp' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download OpenManager
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # scripts/om-run.txt: the id of a run of OpenManager CI, to test a version before its release.
+          if [ -s scripts/om-run.txt ]; then
+              gh run download "$(cat scripts/om-run.txt)" -R uamo11/OpenManager -n OpenManager-debug.apk -D apk && mv apk/*.apk om.apk
+          else
+              gh release download -R uamo11/OpenManager -p '*-debug.apk' -O om.apk
+          fi
+      - name: Make the files to use
+        run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -yq libreoffice-writer libreoffice-calc imagemagick ffmpeg fonts-dejavu-core > /dev/null
+          scripts/make_samples.sh samples
+          case "${{ matrix.plugins }}" in *unity*)
+              # A game with its source code published (Apache-2.0).
+              curl -fsSL -o samples/game.apk https://github.com/icosa-foundation/open-brush/releases/download/2.1.7/OpenBrush_Quest_2.1.7.apk ;;
+          esac
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: default
+          arch: x86_64
+          disable-animations: true
+          profile: pixel_5
+          ram-size: 3072M
+          disk-size: 8000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio
+          script: python3 scripts/test_plugins.py om.apk samples ${{ matrix.plugins }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plugins-${{ strategy.job-index }}
+          path: out

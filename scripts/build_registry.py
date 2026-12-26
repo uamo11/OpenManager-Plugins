@@ -48,6 +48,11 @@ ACTION_TYPES = {"file_action", "editor_selection", "folder_action"}
 RUNNER_PERMISSION = {"terminal_command": "terminal.exec", "http_translate": "network.https"}
 PLACEHOLDERS = {"path", "dir", "name", "stem", "ext"}
 SETTING_TYPES = {"string", "bool", "select", "int", "folder"}
+# What an action asks before running.
+INPUT_TYPES = {"string", "bool", "select", "int", "link"}
+# Its own screens in the app: what the tool must be, and what it can be allowed.
+LOCKED = {"proxy_check", "voices"}
+SCREENS = {"proxy_check": "android", "voices": "android", "cloud": "linux"}
 COMMAND_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
 # What each program downloads and takes up, by phone: scripts/measure_sizes.py.
 SIZES = json.loads((ROOT / "sizes.json").read_text(encoding="utf-8"))
@@ -99,7 +104,7 @@ def check_keys(obj, expected, where, optional=frozenset()):
     require(not unknown, f"{where}: unknown {sorted(unknown)}")
 
 
-def check_settings(settings, where="settings"):
+def check_settings(settings, where="settings", types=SETTING_TYPES):
     require(isinstance(settings, list) and len(settings) <= 24, f"{where} must be a list (<= 24)")
     seen = set()
     for index, setting in enumerate(settings):
@@ -109,7 +114,8 @@ def check_settings(settings, where="settings"):
         require(setting["key"] not in seen, f"{s_where}: duplicate key {setting['key']!r}")
         seen.add(setting["key"])
         require(is_text(setting["title"]), f"{s_where}: title must be non-empty")
-        require(setting["type"] in SETTING_TYPES, f"{s_where}: invalid type {setting['type']!r}")
+        require(len(setting["title"]) <= 80 and len(setting.get("description", "")) <= 300, f"{s_where}: too long")
+        require(setting["type"] in types, f"{s_where}: invalid type {setting['type']!r}")
         if setting["type"] == "select":
             opts = setting.get("options")
             require(isinstance(opts, list) and opts and all(is_text(o) for o in opts),
@@ -133,7 +139,9 @@ def check_tool(tool, permissions):
     check_keys(tool, TOOL_KEYS, "tool", OPTIONAL_TOOL_KEYS)
     require(tool["runtime"] in ("linux", "system", "android"), "tool: runtime must be linux, system or android")
     if "ui" in tool:
-        require(tool["ui"] == "proxy_check" and tool["runtime"] == "android", "tool: unknown ui")
+        require(SCREENS.get(tool["ui"]) == tool["runtime"], "tool: unknown ui")
+        require(tool["ui"] != "cloud" or "rclone" in tool["commands"], "tool: the screen of the cloud runs rclone")
+    if tool.get("ui") in LOCKED:
         require(permissions == ["network.https"], "tool: with its own screen it can only have network.https")
     else:
         require({"terminal.exec", "network.https"} <= set(permissions), "tool: needs terminal.exec and network.https")
@@ -149,6 +157,8 @@ def check_tool(tool, permissions):
         require("images" not in tool and "folder" not in tool, "tool: only a system has images and a folder")
     if tool["runtime"] != "android":
         require(is_text(tool.get("install")), "tool: install must be a script")
+        # Older versions of the app accept half of this.
+        require(len(tool["install"]) <= 16000, "tool: install is too long")
         require(all(p.startswith("/") for p in tool["commands"].values()), "tool: programs must be absolute paths")
     else:
         require(str(tool.get("release", "")).startswith("https://"), "tool: release must be an https:// URL")
@@ -156,10 +166,26 @@ def check_tool(tool, permissions):
         require(path.startswith("/root/") and len(path) > 6 and ".." not in path.split("/"), f"tool: cannot delete {path!r}")
 
 
-def check_translations(translations):
+def translatable(manifest):
+    """The texts of a plugin that can be in other languages: see SCHEMA.md."""
+    keys, settings = {"description"}, list(manifest.get("settings", []))
+    for action in manifest.get("actions", []):
+        keys.add(f"action.{action['id']}")
+        settings += action.get("inputs", [])
+    for setting in settings:
+        keys |= {f"setting.{setting['key']}", f"setting.{setting['key']}.description"}
+        keys |= {f"option.{setting['key']}.{option}" for option in setting.get("options", [])}
+    return keys
+
+
+def check_translations(translations, manifest):
+    allowed = translatable(manifest)
     for language, texts in translations.items():
         require(matches(LANG_RE, language), f"translations: invalid language {language!r}")
-        check_keys(texts, set(), f"translations.{language}", {"description"})
+        check_keys(texts, set(), f"translations.{language}", allowed)
+        for key, text in texts.items():
+            limit = 2000 if key == "description" else 300 if key.endswith(".description") else 80
+            require(is_text(text) and len(text) <= limit, f"translations.{language}.{key}: empty or too long")
 
 
 def unique_object(pairs):
@@ -193,7 +219,7 @@ def check_common(manifest, fmt):
         require(is_text(manifest[key]), f"{key} must be a non-empty string")
 
 
-def check_runner(runner, permissions, where, setting_keys=frozenset()):
+def check_runner(runner, permissions, where, setting_keys=frozenset(), input_keys=frozenset()):
     require(isinstance(runner, dict), f"{where}: runner must be an object")
     kind = runner.get("kind")
     require(isinstance(kind, str) and kind in RUNNER_PERMISSION,
@@ -202,7 +228,7 @@ def check_runner(runner, permissions, where, setting_keys=frozenset()):
             f"{where}: {kind} requires permission {RUNNER_PERMISSION[kind]}")
     if kind == "terminal_command":
         check_keys(runner, {"kind", "commandTemplate", "cwd"}, f"{where}.runner")
-        allowed_placeholders = PLACEHOLDERS | {f"setting.{k}" for k in setting_keys}
+        allowed_placeholders = PLACEHOLDERS | {f"setting.{k}" for k in setting_keys} | {f"input.{k}" for k in input_keys}
         for key in ("commandTemplate", "cwd"):
             require(is_text(runner[key]), f"{where}: {key} must be a non-empty string")
             unknown = set(PLACEHOLDER_RE.findall(runner[key])) - allowed_placeholders
@@ -248,7 +274,8 @@ def check_plugin(folder, manifest):
     require(not unknown, f"permissions not allowed: {sorted(unknown)}")
 
     actions = manifest["actions"]
-    has_screen = isinstance(manifest.get("tool"), dict) and "ui" in manifest["tool"]
+    screen = manifest["tool"].get("ui") if isinstance(manifest.get("tool"), dict) else None
+    has_screen = screen is not None
     has_code = "code" in manifest
     require(isinstance(actions, list) and bool(actions) != (has_screen or has_code),
             "actions must be a non-empty list, or empty with a screen or with code")
@@ -269,7 +296,9 @@ def check_plugin(folder, manifest):
         keys = {"id", "type", "title", "icon", "runner"}
         if kind == "file_action":
             keys.add("extensions")
-        check_keys(action, keys, where)
+        check_keys(action, keys, where, {"inputs", "menuOnly"})
+        # The versions before 3.8.20 would run the command without asking.
+        require(minimum >= 259 or not action.keys() & {"inputs", "menuOnly"}, f"{where}: inputs and menuOnly need minVersionCode 259")
         require(matches(NAME_RE, action["id"]), f"{where}: invalid id")
         require(action["id"] not in seen, f"{where}: duplicate id {action['id']!r}")
         seen.add(action["id"])
@@ -286,14 +315,16 @@ def check_plugin(folder, manifest):
         else:
             require("editor.selection" in permissions,
                     f"{where}: editor_selection requires editor.selection")
-        check_runner(action["runner"], permissions, where, setting_keys)
+        input_keys = check_settings(action.get("inputs", []), f"{where}.inputs", INPUT_TYPES)
+        require(not input_keys or action["runner"].get("kind") == "terminal_command", f"{where}: only a terminal_command has inputs")
+        check_runner(action["runner"], permissions, where, setting_keys, input_keys)
 
     if "tool" in manifest:
         check_tool(manifest["tool"], permissions)
         if manifest["tool"]["runtime"] == "system":
             require(any(s["key"] == "all_storage" and s["type"] == "bool" and s.get("defaultValue") == "false"
                         for s in manifest.get("settings", [])), "a system needs the setting all_storage, off by default")
-    check_translations(manifest.get("translations", {}))
+    check_translations(manifest.get("translations", {}), manifest)
     icon_rel = manifest.get("icon", "icon.png")
     check_icon(folder, icon_rel, STORE_ICON_SIZES)
     return {icon_rel, CODE_FILE} if has_code else {icon_rel}
@@ -416,7 +447,9 @@ def build_all():
             if manifest.get("settings"):
                 entry["settings"] = manifest["settings"]
             if manifest.get("translations"):
-                entry["translations"] = manifest["translations"]
+                # The catalog only shows the description.
+                entry["translations"] = {language: {"description": texts["description"]}
+                                         for language, texts in manifest["translations"].items() if "description" in texts}
             if manifest.get("credit"):
                 entry["credit"] = manifest["credit"]
             if manifest.get("minVersionCode"):

@@ -18,8 +18,8 @@ OpenManager pre-registers this repository by default. To add any community GitHu
 ### Plugins (`.omplugin`)
 | Package | ID | Description | Permissions |
 | --- | --- | --- | --- |
-| `dist/run-python-1.4.0.omplugin` | `org.openmanager.run-python` | Adds **Run Python** when opening/managing `.py` files and runs them in the built-in terminal, with the Python of Pip (uv) when it is installed. | `terminal.exec`, `file.read` |
-| `dist/text-translator-1.3.0.omplugin` | `org.openmanager.text-translator` | Adds **Translate (Plugin)** to the text editor selection menu. Free by default, or with your own service (DeepL, Google Cloud, Microsoft, LibreTranslate, OpenAI-compatible) from its settings. | `network.https`, `editor.selection` |
+| `dist/run-python-1.5.0.omplugin` | `org.openmanager.run-python` | Adds **Run Python** when opening/managing `.py` files and runs them in the built-in terminal, with the Python of Pip (uv) when it is installed. | `terminal.exec`, `file.read` |
+| `dist/text-translator-1.4.0.omplugin` | `org.openmanager.text-translator` | Adds **Translate (Plugin)** to the text editor selection menu. Free by default, or with your own service (DeepL, Google Cloud, Microsoft, LibreTranslate, OpenAI-compatible) from its settings. | `network.https`, `editor.selection` |
 
 ### Plugins with a program (OpenManager 3.7.0 or later, 64-bit phones)
 
@@ -34,6 +34,18 @@ They download the official program and add it to the terminal, without root or T
 | `dist/antigravity-1.0.1.omplugin` | `agy` | Google's [Antigravity CLI](https://antigravity.google), its build for Android. |
 | `dist/claude-code-1.0.1.omplugin` | `claude` | Anthropic's [Claude Code](https://claude.com/claude-code). |
 
+These need OpenManager 3.8.20. Press and hold a file or folder to use them; each asks what it needs in a dialog.
+
+| Package | Commands | Description |
+| --- | --- | --- |
+| `dist/ocr-1.0.0.omplugin` | `ocr`, `tesseract` | The text of photos, screenshots and scanned PDFs, or a PDF whose text can be searched, with [Tesseract](https://github.com/tesseract-ocr/tesseract). |
+| `dist/documents-1.0.0.omplugin` | `document` | Word, Excel, ODT and RTF to PDF, Word, Excel, web page or text, with [AbiWord](https://www.abisource.com) and [Gnumeric](http://www.gnumeric.org); optionally with [LibreOffice](https://www.libreoffice.org), much bigger, which also reads presentations. |
+| `dist/ffmpeg-1.0.0.omplugin` | `media`, `ffmpeg`, `ffprobe` | Converts, compresses and cuts video and sound with [FFmpeg](https://ffmpeg.org). |
+| `dist/yt-dlp-1.0.0.omplugin` | `download`, `yt-dlp` | Downloads videos and music with [yt-dlp](https://github.com/yt-dlp/yt-dlp). Only download what is yours or what you have permission for. |
+| `dist/unity-1.0.0.omplugin` | `il2cpp` | The classes, fields and methods of games made with Unity, with [Il2CppDumper](https://github.com/Perfare/Il2CppDumper) and [Cpp2IL](https://github.com/SamboyCoding/Cpp2IL). |
+
+The programs of these five are in [`programs/`](programs), and `python3 programs/build.py` puts them in their manifests.
+
 ### Parts of OpenManager (3.8.20 or later)
 
 Left out of the APK because few people need them. OpenManager offers the download the first time it needs one.
@@ -47,6 +59,8 @@ Left out of the APK because few people need them. OpenManager offers the downloa
 | Package | Description |
 | --- | --- |
 | `dist/netvex-1.0.3.omplugin` | Checks which proxies work and how fast. The engine of [NetVex](https://github.com/drag-team/netvex-go), built from source in [OpenManager-NetVex](https://github.com/uamo11/OpenManager-NetVex) and locked to outgoing connections. |
+| `dist/cloud-1.0.0.omplugin` | Dropbox, OneDrive, Google Drive, MEGA, pCloud, Box, Yandex Disk and the other services of [rclone](https://rclone.org) as folders of the app. OpenManager 3.8.20 or later. |
+| `dist/voices-1.0.0.omplugin` | More than 160 voices of [Piper](https://github.com/OHF-Voice/piper1-gpl) without a connection, for the reader and for Android's speech, with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), built from source here (workflow *Voices engine*). OpenManager 3.8.20 or later. |
 
 <img src="plugins/netvex/screenshots/netvex-1-results.png" width="200"> <img src="plugins/netvex/screenshots/netvex-2-start.png" width="200">
 

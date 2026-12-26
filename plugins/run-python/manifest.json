@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "org.openmanager.run-python",
   "name": "Python Runner",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "author": "uamo11",
   "category": "Scripting",
   "icon": "icon.png",
@@ -71,6 +71,21 @@
   "translations": {
     "es": {
       "description": "Ejecuta scripts .py directamente desde los archivos de OpenManager. Usa el Python de verdad del plugin Pip (uv) si está instalado, con todos sus paquetes; si no, el PocketPy integrado (om-py, ~470 KB) o tu propio Python del sistema o de Termux."
+    },
+    "zh-CN": {
+      "description": "直接在 OpenManager 的文件列表中运行 .py 脚本。如果已安装 Pip (uv) 插件，则使用其真正的 Python 及全部软件包；否则使用内置的 PocketPy（om-py，约 470 KB），或系统、Termux 中您自己的 Python。"
+    },
+    "ru": {
+      "description": "Запускает скрипты .py прямо из файлов OpenManager. Использует настоящий Python плагина Pip (uv) со всеми пакетами, если он установлен; иначе — встроенный PocketPy (om-py, ~470 КБ) или ваш Python из системы либо Termux."
+    },
+    "pt-BR": {
+      "description": "Executa scripts .py direto dos arquivos do OpenManager. Usa o Python de verdade do plugin Pip (uv) quando está instalado, com todos os pacotes; sem ele, o PocketPy integrado (om-py, ~470 KB) ou o seu próprio Python do sistema ou do Termux."
+    },
+    "id": {
+      "description": "Menjalankan skrip .py langsung dari berkas OpenManager. Memakai Python asli dari plugin Pip (uv) jika terpasang, lengkap dengan semua paketnya; jika tidak, PocketPy bawaan (om-py, ~470 KB) atau Python Anda sendiri dari sistem atau Termux."
+    },
+    "vi": {
+      "description": "Chạy tập lệnh .py ngay từ danh sách tệp của OpenManager. Dùng Python thật của plugin Pip (uv) khi đã cài, cùng mọi gói của nó; nếu không, dùng PocketPy tích hợp (om-py, ~470 KB) hoặc Python của bạn trong hệ thống hay Termux."
     }
   }
 }

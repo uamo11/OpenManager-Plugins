@@ -1,0 +1,49 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "minVersionCode": 259,
+  "id": "org.openmanager.voices",
+  "name": "Offline Voices",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "Accessibility",
+  "icon": "icon.png",
+  "description": "Natural voices that read aloud without a connection. Download only the ones you want, in more than 30 languages, listen to them and use them in every app that speaks: in Android's settings choose OpenManager as the preferred text-to-speech engine. They are the voices of Piper with the engine sherpa-onnx, both open source. The text is never sent anywhere.",
+  "permissions": [
+    "network.https"
+  ],
+  "tool": {
+    "runtime": "android",
+    "ui": "voices",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "downloadMb": 19,
+    "release": "https://github.com/uamo11/OpenManager-Plugins/releases/download/voices-1.13.8/{abi}.json",
+    "commands": {
+      "om-voices": "libsherpa-onnx-jni.so"
+    }
+  },
+  "actions": [],
+  "translations": {
+    "es": {
+      "description": "Voces naturales que leen en voz alta sin conexión. Descarga solo las que quieras, en más de 30 idiomas, escúchalas y úsalas en todas las apps que hablan: en los ajustes de Android elige OpenManager como motor de texto a voz preferido. Son las voces de Piper con el motor sherpa-onnx, ambos de código abierto. El texto nunca se envía a ningún sitio."
+    },
+    "zh-CN": {
+      "description": "无需联网即可朗读的自然语音。支持 30 多种语言，只需下载想要的语音，试听并在所有会朗读的应用中使用：在 Android 设置中将 OpenManager 选为首选文字转语音引擎。语音来自 Piper，引擎为 sherpa-onnx，均为开源。文本绝不会被发送。"
+    },
+    "ru": {
+      "description": "Естественные голоса, которые читают вслух без подключения. Загружайте только нужные, более чем на 30 языках, слушайте и используйте во всех говорящих приложениях: в настройках Android выберите OpenManager как предпочитаемый синтезатор речи. Это голоса Piper с движком sherpa-onnx, оба с открытым кодом. Текст никуда не отправляется."
+    },
+    "pt-BR": {
+      "description": "Vozes naturais que leem em voz alta sem conexão. Baixe só as que quiser, em mais de 30 idiomas, ouça-as e use-as em todos os apps que falam: nas configurações do Android, escolha o OpenManager como mecanismo de texto para fala preferido. São as vozes do Piper com o motor sherpa-onnx, ambos de código aberto. O texto nunca é enviado a lugar nenhum."
+    },
+    "id": {
+      "description": "Suara alami yang membaca nyaring tanpa koneksi. Unduh hanya yang Anda inginkan, dalam lebih dari 30 bahasa, dengarkan, dan pakai di semua aplikasi yang berbicara: di setelan Android pilih OpenManager sebagai mesin text-to-speech pilihan. Suaranya dari Piper dengan mesin sherpa-onnx, keduanya sumber terbuka. Teks tidak pernah dikirim ke mana pun."
+    },
+    "vi": {
+      "description": "Giọng đọc tự nhiên không cần mạng. Chỉ tải những giọng bạn muốn, hơn 30 ngôn ngữ, nghe thử và dùng trong mọi ứng dụng biết nói: trong cài đặt Android, chọn OpenManager làm công cụ chuyển văn bản thành giọng nói ưu tiên. Đây là giọng của Piper với bộ máy sherpa-onnx, đều là mã nguồn mở. Văn bản không bao giờ được gửi đi."
+    }
+  }
+}

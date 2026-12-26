@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "org.openmanager.text-translator",
   "name": "Text Translator",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": "uamo11",
   "category": "Editor",
   "icon": "icon.png",
@@ -22,7 +22,7 @@
       "key": "default_lang",
       "title": "Default target language",
       "type": "select",
-      "defaultValue": "es",
+      "defaultValue": "en",
       "options": [
         "es",
         "en",
@@ -48,9 +48,29 @@
       "runner": {
         "kind": "http_translate",
         "endpoint": "https://translate.googleapis.com/translate_a/single",
-        "defaultTargetLang": "es",
+        "defaultTargetLang": "en",
         "timeoutMs": 6000
       }
     }
-  ]
+  ],
+  "translations": {
+    "es": {
+      "description": "Traduce el texto seleccionado sin salir del editor de OpenManager, en 11 idiomas. Gratis y sin clave, o con tu propio servicio desde los ajustes: DeepL, Google Cloud, Microsoft, LibreTranslate o cualquier API compatible con OpenAI, como Ollama."
+    },
+    "zh-CN": {
+      "description": "在 OpenManager 文本编辑器中直接翻译所选文本，支持 11 种语言。免费且无需密钥，也可在设置中使用您自己的服务：DeepL、Google Cloud、Microsoft、LibreTranslate，或任何兼容 OpenAI 的 API（如 Ollama）。"
+    },
+    "ru": {
+      "description": "Переводит выделенный текст прямо в редакторе OpenManager, 11 языков. Бесплатно и без ключа или через ваш сервис из настроек: DeepL, Google Cloud, Microsoft, LibreTranslate либо любой API, совместимый с OpenAI, например Ollama."
+    },
+    "pt-BR": {
+      "description": "Traduz o texto selecionado sem sair do editor do OpenManager, em 11 idiomas. Grátis e sem chave, ou com o seu próprio serviço nas configurações: DeepL, Google Cloud, Microsoft, LibreTranslate ou qualquer API compatível com a OpenAI, como o Ollama."
+    },
+    "id": {
+      "description": "Menerjemahkan teks yang dipilih langsung di editor OpenManager, dalam 11 bahasa. Gratis tanpa kunci, atau dengan layanan Anda sendiri dari pengaturan: DeepL, Google Cloud, Microsoft, LibreTranslate, atau API apa pun yang kompatibel dengan OpenAI seperti Ollama."
+    },
+    "vi": {
+      "description": "Dịch văn bản đã chọn ngay trong trình soạn thảo của OpenManager, với 11 ngôn ngữ. Miễn phí, không cần khóa, hoặc dùng dịch vụ của riêng bạn trong phần cài đặt: DeepL, Google Cloud, Microsoft, LibreTranslate hay bất kỳ API nào tương thích OpenAI như Ollama."
+    }
+  }
 }

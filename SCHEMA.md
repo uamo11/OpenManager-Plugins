@@ -44,11 +44,13 @@ A ZIP archive (max 8 MB unpacked, 4 MB before OpenManager 3.8.20; max 64 entries
     Since OpenManager 3.6.23 the settings of every plugin with this runner also let the user choose an own translation service. The app stores its key encrypted; the plugin never sees it.
   - `copy_transformed`: `transform` (`uppercase`, `lowercase`, `trim`, `base64_encode`, `base64_decode`, `url_encode`, `url_decode`, `sha256`).
   - `open_url`: `urlTemplate` (`https://` only, placeholders percent-encoded).
+- **`menuOnly`** (`file_action`, since 3.8.20): the action is in the menu of the file, and a tap keeps opening the file as before.
+- **`inputs`** (`terminal_command`, since 3.8.20): what the action asks before it runs. They are written as settings (`key`, `title`, `type`, `defaultValue`, `options`), of the types `string`, `bool`, `select`, `int` and `link` (an `http(s)` address, offered from the clipboard and never kept). The command gets them as `{input.key}`, quoted like the others. The last answers are offered again.
 
 - **Settings** (`settings`): types `string`, `bool`, `select`, `int`, and since 3.7.0 `folder` (chosen with OpenManager's picker). With a `tool`, `optionsCommand` prints one value per line to choose from, and `reinstall: true` installs the program again when the value changes.
 - **`minVersionCode`**: the first `versionCode` of OpenManager that can install it. 3.7.0 (243) and later do not offer it before.
 - **`credit`** (shown since 3.8.1): whose work the plugin is made with, when that is not its `author`: `{"name": "NetVex", "author": "drag-team", "url": "https://github.com/drag-team/netvex-go", "license": "Apache-2.0"}`. `license` is optional. The store shows it with a link, and with the GitHub icon if it is there.
-- **`translations`** (since 3.7.0): `{"es": {"description": "..."}}`.
+- **`translations`** (since 3.7.0): `{"es": {"description": "..."}}`. Since 3.8.20 also `action.ID`, `setting.KEY` (of settings and inputs), `setting.KEY.description` and `option.KEY.VALUE`. An option has no text in the manifest, only its value, so its English text goes here too, in `en`. A manifest that uses `inputs` or `menuOnly` needs `minVersionCode` 259 or later.
 
 ### Plugins that bring a program (`tool`, since OpenManager 3.7.0)
 
@@ -63,13 +65,17 @@ The program becomes a command of the terminal, without root or Termux. Needs the
 | `packages` | `linux`: Alpine packages it needs. |
 | `images` | `system`: for each of `abis`, the `url` of its file system (a `.tar.gz` from its official site) and its `sha256`. |
 | `folder` | `system`: the name of its folder in `OM2`, the only part of the storage it sees. The user is asked once whether it may use the rest; the plugin must have the `bool` setting `all_storage`, off by default, to change it later. |
-| `install` | `linux` and `system`: shell script that installs it, and updates it when run again. Settings arrive as `$SETTING_KEY`. |
+| `install` | `linux` and `system`: shell script that installs it, and updates it when run again. Settings arrive as `$SETTING_KEY`, and since 3.8.20 the language of the phone as `$LANGUAGE` (`es_ES`). Up to 16,000 characters (4,000 before 3.8.20). Packages that depend on a setting are added with `apk add -t "$EXTRA_GROUP" ...`, so they are removed with the plugin. |
 | `files` | `linux`: what is deleted when it is removed; only below `/root/`. |
 | `release` | `android`: address of a JSON with `version`, `url` (a `.tar.gz`) and `sha512`. `{abi}` is replaced by the phone's (since 3.8.0). |
 | `version` | Command that prints the version. |
 | `env` | Variables of the program. |
 | `packageManager` | `uv`: adds a screen to manage Python packages. |
-| `ui` | Since 3.8.0. `proxy_check`: a screen of OpenManager instead of the terminal. The program is not a command, the plugin has no `actions` and its only permission is `network.https`: it runs behind a kernel filter that only leaves it outgoing TCP connections. |
+| `ui` | Since 3.8.0. `proxy_check`: a screen of OpenManager instead of the terminal. The program is not a command, the plugin has no `actions` and its only permission is `network.https`: it runs behind a kernel filter that only leaves it outgoing TCP connections. Since 3.8.20 also `cloud` (accounts of rclone, shown as folders of the app) and `voices` (voices for the reader and for Android's speech). |
+
+Since 3.8.20 the fonts of the phone are in `/system/fonts` of the Linux of every plugin.
+
+The plugins whose program is a script are written in [`programs/`](programs): `python3 programs/build.py` puts each script and its texts in the `manifest.json`.
 
 Settings with the keys `all_storage`, `start_dir`, `model`, `continue_last`, `auto_approve` and `extra_args` are shown in the language of the phone. `start_dir` is where the program opens.
 

@@ -1,0 +1,183 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "minVersionCode": 259,
+  "id": "org.openmanager.yt-dlp",
+  "name": "yt-dlp · Video Downloads",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "Media",
+  "icon": "icon.png",
+  "description": "Downloads videos and music from more than a thousand websites with yt-dlp. Copy the link, long press the folder where you want it and choose the quality, or only the sound in MP3 or M4A; also whole lists and subtitles. It keeps itself up to date, because websites change often. Download only what is yours or what you have permission for. The yt-dlp command stays in the terminal too.",
+  "permissions": [
+    "terminal.exec",
+    "file.read",
+    "network.https"
+  ],
+  "tool": {
+    "runtime": "linux",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "downloadMb": 67,
+    "packages": [
+      "python3",
+      "ffmpeg",
+      "quickjs"
+    ],
+    "install": "base=https://github.com/yt-dlp/yt-dlp/releases/latest/download\nfolder=$(mktemp -d)\ncurl -fsSL -o \"$folder/yt-dlp\" \"$base/yt-dlp\"\ncurl -fsSL -o \"$folder/sums\" \"$base/SHA2-256SUMS\"\nsum=$(sed -n 's/^\\([0-9a-f]*\\)  *yt-dlp$/\\1/p' \"$folder/sums\")\necho \"$sum  $folder/yt-dlp\" | sha256sum -c - > /dev/null\nmkdir -p /root/.local/bin /root/.om-yt-dlp\nchmod 755 \"$folder/yt-dlp\"\nmv \"$folder/yt-dlp\" /root/.local/bin/yt-dlp\nrm -f \"$folder/sums\"\nrmdir \"$folder\"\ntouch /root/.om-yt-dlp/checked\nmkdir -p /root/.local/bin\ncat > /root/.local/bin/download <<'OM_END'\n#!/bin/sh\ncase ${LANGUAGE%%_*} in\nes) SAVED='Guardado' FAILED='No se pudo hacer' UPDATING='Buscando una versión nueva de yt-dlp…' ;;\nzh) SAVED='已保存' FAILED='操作失败' UPDATING='正在检查 yt-dlp 新版本…' ;;\nru) SAVED='Сохранено' FAILED='Не удалось выполнить' UPDATING='Поиск новой версии yt-dlp…' ;;\npt) SAVED='Salvo' FAILED='Não foi possível fazer' UPDATING='Procurando uma versão nova do yt-dlp…' ;;\nin|id) SAVED='Disimpan' FAILED='Tidak dapat dilakukan' UPDATING='Mencari versi baru yt-dlp…' ;;\nvi) SAVED='Đã lưu' FAILED='Không thực hiện được' UPDATING='Đang tìm phiên bản mới của yt-dlp…' ;;\n*) SAVED='Saved' FAILED='It could not be done' UPDATING='Looking for a new version of yt-dlp…' ;;\nesac\nfree() { # free DIR/NAME .EXT: a name that nothing has yet\n    free=$1$2; n=2\n    while [ -e \"$free\" ]; do free=\"$1 ($n)$2\"; n=$((n + 1)); done\n    printf %s \"$free\"\n}\nfail() { echo \"✗ ${1:-$FAILED}\" >&2; exit 1; }\nsaved() {\n    echo \"✓ $SAVED: $1\"\n    [ ! -x /usr/local/bin/xdg-open ] || xdg-open \"$1\"\n}\nwork=$(mktemp -d) || exit 1\ntrap 'rm -rf \"${work:?}\"' EXIT\ntrap 'exit 130' INT TERM HUP\n# download LINK QUALITY LIST SUBTITLES: saves it in this folder.\nlink=$1 quality=$2 list=$3 subtitles=$4\n[ -n \"$link\" ] || fail \"download LINK [best|1080|720|480|mp3|m4a]\"\n# The sites change often, and an old version stops working.\nif [ -z \"$(find /root/.om-yt-dlp/checked -mtime -2 2> /dev/null)\" ]; then\n    echo \"$UPDATING\"\n    yt-dlp -U > /dev/null 2>&1\n    touch /root/.om-yt-dlp/checked\nfi\ncase $quality in\n    mp3) set -- -x --audio-format mp3 --audio-quality 2 ;;\n    m4a) set -- -f \"ba[ext=m4a]/ba/b\" -x --audio-format m4a ;;\n    [1-9]*) set -- -S \"res:$quality,vcodec:h264,acodec:aac\" --merge-output-format mp4/mkv ;;\n    *) set -- -f \"bv*+ba/b\" --merge-output-format mp4/mkv ;;\nesac\nif [ \"$list\" = true ]; then set -- \"$@\" --yes-playlist; else set -- \"$@\" --no-playlist; fi\nif [ \"$subtitles\" = true ]; then\n    language=${LANGUAGE%%_*}\n    [ \"$language\" != in ] || language=id\n    set -- \"$@\" --embed-subs --write-subs --sub-langs \"${language:-en}.*,en.*\"\nfi\nyt-dlp \"$@\" --js-runtimes quickjs --no-mtime --windows-filenames --progress -P \"temp:$work\" \\\n    -o \"%(title).120B [%(id)s].%(ext)s\" --print-to-file after_move:filepath \"$work/files\" -- \"$link\"\ncode=$?\n[ -s \"$work/files\" ] || fail\nif [ \"$(wc -l < \"$work/files\")\" = 1 ]; then\n    done=$(cat \"$work/files\")\n    case $done in /*) ;; *) done=$PWD/$done ;; esac\n    saved \"$done\"\nelse\n    saved \"$PWD\"\nfi\nexit $code\nOM_END\nchmod 755 /root/.local/bin/download",
+    "version": "yt-dlp --version",
+    "files": [
+      "/root/.om-yt-dlp",
+      "/root/.cache/yt-dlp",
+      "/root/.local/bin/yt-dlp",
+      "/root/.local/bin/download"
+    ],
+    "commands": {
+      "yt-dlp": "/root/.local/bin/yt-dlp",
+      "download": "/root/.local/bin/download"
+    }
+  },
+  "actions": [
+    {
+      "id": "download",
+      "type": "folder_action",
+      "title": "Download a video here",
+      "icon": "terminal",
+      "inputs": [
+        {
+          "key": "link",
+          "title": "Link",
+          "type": "link",
+          "defaultValue": ""
+        },
+        {
+          "key": "quality",
+          "title": "Quality",
+          "type": "select",
+          "defaultValue": "1080",
+          "options": [
+            "best",
+            "1080",
+            "720",
+            "480",
+            "mp3",
+            "m4a"
+          ]
+        },
+        {
+          "key": "list",
+          "title": "The whole list",
+          "type": "bool",
+          "defaultValue": "false"
+        },
+        {
+          "key": "subtitles",
+          "title": "With subtitles",
+          "type": "bool",
+          "defaultValue": "false"
+        }
+      ],
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "download {input.link} {input.quality} {input.list} {input.subtitles}",
+        "cwd": "{dir}"
+      }
+    }
+  ],
+  "translations": {
+    "en": {
+      "option.quality.best": "The best",
+      "option.quality.1080": "1080p",
+      "option.quality.720": "720p",
+      "option.quality.480": "480p",
+      "option.quality.mp3": "Only the sound (MP3)",
+      "option.quality.m4a": "Only the sound (M4A)"
+    },
+    "es": {
+      "description": "Descarga vídeos y música de más de mil webs con yt-dlp. Copia el enlace, mantén pulsada la carpeta donde lo quieres y elige la calidad, o solo el sonido en MP3 o M4A; también listas enteras y subtítulos. Se actualiza solo, porque las webs cambian a menudo. Descarga solo lo que sea tuyo o para lo que tengas permiso. El comando yt-dlp queda también en la terminal.",
+      "setting.link": "Enlace",
+      "setting.quality": "Calidad",
+      "option.quality.best": "La mejor",
+      "option.quality.1080": "1080p",
+      "option.quality.720": "720p",
+      "option.quality.480": "480p",
+      "option.quality.mp3": "Solo el sonido (MP3)",
+      "option.quality.m4a": "Solo el sonido (M4A)",
+      "setting.list": "La lista entera",
+      "setting.subtitles": "Con subtítulos",
+      "action.download": "Descargar un vídeo aquí"
+    },
+    "zh-CN": {
+      "description": "使用 yt-dlp 从一千多个网站下载视频和音乐。复制链接，长按要保存的文件夹并选择画质，或仅下载 MP3、M4A 音频；也支持整个播放列表和字幕。由于网站经常变化，它会自动更新。请仅下载属于您或已获许可的内容。终端中也可使用 yt-dlp 命令。",
+      "setting.link": "链接",
+      "setting.quality": "质量",
+      "option.quality.best": "最佳",
+      "option.quality.1080": "1080p",
+      "option.quality.720": "720p",
+      "option.quality.480": "480p",
+      "option.quality.mp3": "仅音频 (MP3)",
+      "option.quality.m4a": "仅音频 (M4A)",
+      "setting.list": "整个播放列表",
+      "setting.subtitles": "包含字幕",
+      "action.download": "下载视频到此处"
+    },
+    "ru": {
+      "description": "Загружает видео и музыку с более чем тысячи сайтов с помощью yt-dlp. Скопируйте ссылку, удерживайте нужную папку и выберите качество или только звук в MP3 или M4A; также целые списки и субтитры. Обновляется сам, потому что сайты часто меняются. Загружайте только своё или то, на что у вас есть разрешение. Команда yt-dlp доступна и в терминале.",
+      "setting.link": "Ссылка",
+      "setting.quality": "Качество",
+      "option.quality.best": "Лучшее",
+      "option.quality.1080": "1080p",
+      "option.quality.720": "720p",
+      "option.quality.480": "480p",
+      "option.quality.mp3": "Только звук (MP3)",
+      "option.quality.m4a": "Только звук (M4A)",
+      "setting.list": "Весь список",
+      "setting.subtitles": "С субтитрами",
+      "action.download": "Загрузить видео сюда"
+    },
+    "pt-BR": {
+      "description": "Baixa vídeos e músicas de mais de mil sites com o yt-dlp. Copie o link, mantenha pressionada a pasta onde o quer e escolha a qualidade, ou só o som em MP3 ou M4A; também listas inteiras e legendas. Atualiza-se sozinho, porque os sites mudam com frequência. Baixe apenas o que é seu ou o que tem permissão para baixar. O comando yt-dlp também fica no terminal.",
+      "setting.link": "Link",
+      "setting.quality": "Qualidade",
+      "option.quality.best": "A melhor",
+      "option.quality.1080": "1080p",
+      "option.quality.720": "720p",
+      "option.quality.480": "480p",
+      "option.quality.mp3": "Só o som (MP3)",
+      "option.quality.m4a": "Só o som (M4A)",
+      "setting.list": "A lista inteira",
+      "setting.subtitles": "Com legendas",
+      "action.download": "Baixar um vídeo aqui"
+    },
+    "id": {
+      "description": "Mengunduh video dan musik dari lebih dari seribu situs dengan yt-dlp. Salin tautannya, tekan lama folder tujuan, lalu pilih kualitas, atau hanya audio dalam MP3 atau M4A; juga seluruh daftar putar dan subtitel. Memperbarui diri sendiri karena situs sering berubah. Unduh hanya milik Anda atau yang Anda punya izinnya. Perintah yt-dlp juga tersedia di terminal.",
+      "setting.link": "Tautan",
+      "setting.quality": "Kualitas",
+      "option.quality.best": "Terbaik",
+      "option.quality.1080": "1080p",
+      "option.quality.720": "720p",
+      "option.quality.480": "480p",
+      "option.quality.mp3": "Hanya audio (MP3)",
+      "option.quality.m4a": "Hanya audio (M4A)",
+      "setting.list": "Seluruh daftar putar",
+      "setting.subtitles": "Dengan subtitel",
+      "action.download": "Unduh video ke sini"
+    },
+    "vi": {
+      "description": "Tải video và nhạc từ hơn một nghìn trang web bằng yt-dlp. Sao chép liên kết, nhấn giữ thư mục muốn lưu rồi chọn chất lượng, hoặc chỉ lấy âm thanh MP3 hay M4A; cả danh sách phát và phụ đề. Tự cập nhật vì các trang web hay thay đổi. Chỉ tải nội dung của bạn hoặc bạn được phép tải. Lệnh yt-dlp cũng có trong terminal.",
+      "setting.link": "Liên kết",
+      "setting.quality": "Chất lượng",
+      "option.quality.best": "Tốt nhất",
+      "option.quality.1080": "1080p",
+      "option.quality.720": "720p",
+      "option.quality.480": "480p",
+      "option.quality.mp3": "Chỉ âm thanh (MP3)",
+      "option.quality.m4a": "Chỉ âm thanh (M4A)",
+      "setting.list": "Cả danh sách phát",
+      "setting.subtitles": "Kèm phụ đề",
+      "action.download": "Tải video vào đây"
+    }
+  }
+}

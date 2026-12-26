@@ -1,0 +1,296 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "minVersionCode": 259,
+  "id": "org.openmanager.documents",
+  "name": "Document Converter",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "Documents",
+  "icon": "icon.png",
+  "description": "Converts documents on the phone, without sending them anywhere: old and new Word files (.doc, .docx), ODT and RTF to PDF, DOCX, ODT, web page or text; Excel sheets (.xls, .xlsx) and ODS to PDF, XLSX, ODS or CSV. Long press the file to choose. The light engine is AbiWord and Gnumeric; LibreOffice, optional and much bigger, keeps complex designs better and also does PowerPoint.",
+  "permissions": [
+    "terminal.exec",
+    "file.read",
+    "network.https"
+  ],
+  "tool": {
+    "runtime": "linux",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "downloadMb": 48,
+    "packages": [
+      "abiword",
+      "abiword-plugin-openxml",
+      "abiword-plugin-pdf",
+      "gnumeric",
+      "catdoc",
+      "font-liberation",
+      "font-carlito"
+    ],
+    "install": "if [ \"$SETTING_ENGINE\" = libreoffice ]; then\n    apk add -q --no-progress -u -t \"$EXTRA_GROUP\" libreoffice-writer libreoffice-calc libreoffice-impress\nelse\n    apk del -q --no-progress \"$EXTRA_GROUP\" 2> /dev/null || true\n    rm -rf /root/.om-documents\nfi\nmkdir -p /root/.om-documents /etc/fonts/conf.d\n# The fonts of the phone, for the alphabets that the others do not have.\necho '<?xml version=\"1.0\"?><!DOCTYPE fontconfig SYSTEM \"fonts.dtd\"><fontconfig><dir>/system/fonts</dir></fontconfig>' > /etc/fonts/conf.d/90-phone.conf\nmkdir -p /root/.local/bin\ncat > /root/.local/bin/document <<'OM_END'\n#!/bin/sh\ncase ${LANGUAGE%%_*} in\nes) SAVED='Guardado' FAILED='No se pudo hacer' CONVERTING='Convirtiendo:' OFFICE='Las presentaciones necesitan LibreOffice: elígelo en Ajustes → Plugins → Document Converter → Motor' ;;\nzh) SAVED='已保存' FAILED='操作失败' CONVERTING='正在转换：' OFFICE='演示文稿需要 LibreOffice：请在 设置 → 插件 → Document Converter → 引擎 中选择' ;;\nru) SAVED='Сохранено' FAILED='Не удалось выполнить' CONVERTING='Преобразование:' OFFICE='Для презентаций нужен LibreOffice: выберите его в Настройки → Плагины → Document Converter → Движок' ;;\npt) SAVED='Salvo' FAILED='Não foi possível fazer' CONVERTING='Convertendo:' OFFICE='Apresentações precisam do LibreOffice: escolha-o em Configurações → Plugins → Document Converter → Motor' ;;\nin|id) SAVED='Disimpan' FAILED='Tidak dapat dilakukan' CONVERTING='Mengonversi:' OFFICE='Presentasi memerlukan LibreOffice: pilih di Setelan → Plugin → Document Converter → Mesin' ;;\nvi) SAVED='Đã lưu' FAILED='Không thực hiện được' CONVERTING='Đang chuyển đổi:' OFFICE='Bản trình bày cần LibreOffice: chọn trong Cài đặt → Plugin → Document Converter → Bộ máy' ;;\n*) SAVED='Saved' FAILED='It could not be done' CONVERTING='Converting:' OFFICE='Presentations need LibreOffice: choose it in Settings → Plugins → Document Converter → Engine' ;;\nesac\nfree() { # free DIR/NAME .EXT: a name that nothing has yet\n    free=$1$2; n=2\n    while [ -e \"$free\" ]; do free=\"$1 ($n)$2\"; n=$((n + 1)); done\n    printf %s \"$free\"\n}\nfail() { echo \"✗ ${1:-$FAILED}\" >&2; exit 1; }\nsaved() {\n    echo \"✓ $SAVED: $1\"\n    [ ! -x /usr/local/bin/xdg-open ] || xdg-open \"$1\"\n}\nwork=$(mktemp -d) || exit 1\ntrap 'rm -rf \"${work:?}\"' EXIT\ntrap 'exit 130' INT TERM HUP\n# document FORMAT FILE: converts a text document, a spreadsheet or a presentation.\nformat=$1 file=$2\n[ -f \"$file\" ] || fail \"document FORMAT FILE\"\nname=${file##*/} base=${file%.*}\ntype=$(printf %s \"${file##*.}\" | tr 'A-Z' 'a-z')\nresult=\"$work/out.$format\"\nbroken() { cat \"$work/log\" >&2; fail; }\nsheets() { # A CSV has one sheet: with several they go in a folder.\n    out=$(free \"$base (CSV)\" \"\")\n    mkdir \"$out\" || fail\n    for sheet in \"$work\"/result/*; do\n        title=${sheet##*/}\n        cp \"$sheet\" \"$out/${title#in-}\" || fail\n    done\n    saved \"$out\"\n    exit\n}\noffice() { [ -x /usr/bin/soffice ]; }\nwith_office() {\n    case $format in\n        txt) to=\"txt:Text (encoded):UTF8\" ;;\n        csv) to=\"csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,false,false,false,-1\" ;;\n        *) to=$format ;;\n    esac\n    cp \"$file\" \"$work/in.$type\" && mkdir \"$work/result\" || fail\n    soffice -env:UserInstallation=file:///root/.om-documents/office --headless --norestore \\\n        --convert-to \"$to\" --outdir \"$work/result\" \"$work/in.$type\" > \"$work/log\" 2>&1\n    set -- \"$work\"/result/*\n    [ -e \"$1\" ] || broken\n    [ $# = 1 ] || sheets\n    mv \"$1\" \"$result\"\n}\necho \"$CONVERTING $name\"\nif office; then with_office; else\n    case $type in\n        ppt|pps)\n            [ \"$format\" = txt ] || fail \"$OFFICE\"\n            catppt -d utf-8 \"$file\" > \"$result\" 2> \"$work/log\" ;;\n        pptx|ppsx|odp) fail \"$OFFICE\" ;;\n        xls|xlsx|xlsm|ods|csv)\n            if [ \"$format\" = csv ]; then\n                mkdir \"$work/result\" && ssconvert -S -T Gnumeric_stf:stf_csv \"$file\" \"$work/result/%s.csv\" > \"$work/log\" 2>&1\n                set -- \"$work\"/result/*\n                [ -e \"$1\" ] || broken\n                [ $# = 1 ] || sheets\n                mv \"$1\" \"$result\"\n            else\n                ssconvert \"$file\" \"$result\" > \"$work/log\" 2>&1\n            fi ;;\n        *) abiword --to=\"$format\" --exp-props=\"embed-images: yes\" -o \"$result\" \"$file\" > \"$work/log\" 2>&1 ;;\n    esac\nfi\n[ -s \"$result\" ] || broken\nout=$(free \"$base\" \".$format\")\ncp \"$result\" \"$out\" || fail\nsaved \"$out\"\nOM_END\nchmod 755 /root/.local/bin/document",
+    "version": "abiword --version",
+    "files": [
+      "/root/.om-documents",
+      "/root/.local/bin/document"
+    ],
+    "commands": {
+      "document": "/root/.local/bin/document"
+    }
+  },
+  "settings": [
+    {
+      "key": "engine",
+      "title": "Engine",
+      "type": "select",
+      "defaultValue": "light",
+      "options": [
+        "light",
+        "libreoffice"
+      ],
+      "description": "LibreOffice downloads about 390 MB and takes up 1 GB. It keeps complex documents better and is needed for presentations.",
+      "reinstall": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "document",
+      "type": "file_action",
+      "title": "Convert the document",
+      "icon": "terminal",
+      "extensions": [
+        "doc",
+        "dot",
+        "docx",
+        "dotx",
+        "odt",
+        "rtf",
+        "abw"
+      ],
+      "menuOnly": true,
+      "inputs": [
+        {
+          "key": "format",
+          "title": "Convert to",
+          "type": "select",
+          "defaultValue": "pdf",
+          "options": [
+            "pdf",
+            "docx",
+            "odt",
+            "rtf",
+            "html",
+            "txt"
+          ]
+        }
+      ],
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "document {input.format} {path}",
+        "cwd": "{dir}"
+      }
+    },
+    {
+      "id": "sheet",
+      "type": "file_action",
+      "title": "Convert the spreadsheet",
+      "icon": "terminal",
+      "extensions": [
+        "xls",
+        "xlsx",
+        "xlsm",
+        "ods",
+        "csv"
+      ],
+      "menuOnly": true,
+      "inputs": [
+        {
+          "key": "format",
+          "title": "Convert to",
+          "type": "select",
+          "defaultValue": "pdf",
+          "options": [
+            "pdf",
+            "xlsx",
+            "ods",
+            "csv",
+            "html"
+          ]
+        }
+      ],
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "document {input.format} {path}",
+        "cwd": "{dir}"
+      }
+    },
+    {
+      "id": "slides",
+      "type": "file_action",
+      "title": "Convert the presentation",
+      "icon": "terminal",
+      "extensions": [
+        "ppt",
+        "pps",
+        "pptx",
+        "ppsx",
+        "odp"
+      ],
+      "menuOnly": true,
+      "inputs": [
+        {
+          "key": "format",
+          "title": "Convert to",
+          "type": "select",
+          "defaultValue": "pdf",
+          "options": [
+            "pdf",
+            "txt"
+          ]
+        }
+      ],
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "document {input.format} {path}",
+        "cwd": "{dir}"
+      }
+    }
+  ],
+  "translations": {
+    "en": {
+      "option.engine.light": "Light: AbiWord and Gnumeric",
+      "option.engine.libreoffice": "LibreOffice (about 390 MB more)",
+      "option.format.pdf": "PDF",
+      "option.format.docx": "Word (DOCX)",
+      "option.format.odt": "LibreOffice (ODT)",
+      "option.format.rtf": "RTF",
+      "option.format.html": "Web page (HTML)",
+      "option.format.txt": "Text (TXT)",
+      "option.format.xlsx": "Excel (XLSX)",
+      "option.format.ods": "LibreOffice (ODS)",
+      "option.format.csv": "CSV"
+    },
+    "es": {
+      "description": "Convierte documentos en el teléfono, sin enviarlos a ningún sitio: Word antiguo y nuevo (.doc, .docx), ODT y RTF a PDF, DOCX, ODT, página web o texto; hojas de Excel (.xls, .xlsx) y ODS a PDF, XLSX, ODS o CSV. Mantén pulsado el archivo para elegir. El motor ligero es AbiWord y Gnumeric; LibreOffice, opcional y mucho más grande, respeta mejor los diseños complejos y también hace PowerPoint.",
+      "setting.engine": "Motor",
+      "option.engine.light": "Ligero: AbiWord y Gnumeric",
+      "option.engine.libreoffice": "LibreOffice (unos 390 MB más)",
+      "setting.engine.description": "LibreOffice descarga unos 390 MB y ocupa 1 GB. Respeta mejor los documentos complejos y hace falta para las presentaciones.",
+      "setting.format": "Convertir a",
+      "option.format.pdf": "PDF",
+      "option.format.docx": "Word (DOCX)",
+      "option.format.odt": "LibreOffice (ODT)",
+      "option.format.rtf": "RTF",
+      "option.format.html": "Página web (HTML)",
+      "option.format.txt": "Texto (TXT)",
+      "action.document": "Convertir el documento",
+      "option.format.xlsx": "Excel (XLSX)",
+      "option.format.ods": "LibreOffice (ODS)",
+      "option.format.csv": "CSV",
+      "action.sheet": "Convertir la hoja de cálculo",
+      "action.slides": "Convertir la presentación"
+    },
+    "zh-CN": {
+      "description": "在手机上转换文档，不会上传：新旧 Word 文件（.doc、.docx）、ODT 和 RTF 可转为 PDF、DOCX、ODT、网页或文本；Excel 表格（.xls、.xlsx）和 ODS 可转为 PDF、XLSX、ODS 或 CSV。长按文件即可选择。轻量引擎为 AbiWord 和 Gnumeric；可选的 LibreOffice 体积大得多，但能更好地保留复杂排版，并支持 PowerPoint。",
+      "setting.engine": "引擎",
+      "option.engine.light": "轻量：AbiWord 和 Gnumeric",
+      "option.engine.libreoffice": "LibreOffice（另需约 390 MB）",
+      "setting.engine.description": "LibreOffice 需下载约 390 MB，占用 1 GB。它能更好地保留复杂文档，演示文稿必须使用它。",
+      "setting.format": "转换为",
+      "option.format.pdf": "PDF",
+      "option.format.docx": "Word (DOCX)",
+      "option.format.odt": "LibreOffice (ODT)",
+      "option.format.rtf": "RTF",
+      "option.format.html": "网页 (HTML)",
+      "option.format.txt": "文本 (TXT)",
+      "action.document": "转换文档",
+      "option.format.xlsx": "Excel (XLSX)",
+      "option.format.ods": "LibreOffice (ODS)",
+      "option.format.csv": "CSV",
+      "action.sheet": "转换表格",
+      "action.slides": "转换演示文稿"
+    },
+    "ru": {
+      "description": "Преобразует документы на телефоне, никуда их не отправляя: старые и новые файлы Word (.doc, .docx), ODT и RTF — в PDF, DOCX, ODT, веб-страницу или текст; таблицы Excel (.xls, .xlsx) и ODS — в PDF, XLSX, ODS или CSV. Удерживайте файл, чтобы выбрать. Лёгкий движок — AbiWord и Gnumeric; LibreOffice, необязательный и гораздо больший, лучше сохраняет сложное оформление и работает с PowerPoint.",
+      "setting.engine": "Движок",
+      "option.engine.light": "Лёгкий: AbiWord и Gnumeric",
+      "option.engine.libreoffice": "LibreOffice (ещё около 390 МБ)",
+      "setting.engine.description": "LibreOffice загружает около 390 МБ и занимает 1 ГБ. Он лучше сохраняет сложные документы и нужен для презентаций.",
+      "setting.format": "Преобразовать в",
+      "option.format.pdf": "PDF",
+      "option.format.docx": "Word (DOCX)",
+      "option.format.odt": "LibreOffice (ODT)",
+      "option.format.rtf": "RTF",
+      "option.format.html": "Веб-страница (HTML)",
+      "option.format.txt": "Текст (TXT)",
+      "action.document": "Преобразовать документ",
+      "option.format.xlsx": "Excel (XLSX)",
+      "option.format.ods": "LibreOffice (ODS)",
+      "option.format.csv": "CSV",
+      "action.sheet": "Преобразовать таблицу",
+      "action.slides": "Преобразовать презентацию"
+    },
+    "pt-BR": {
+      "description": "Converte documentos no telefone, sem enviá-los a lugar nenhum: Word antigo e novo (.doc, .docx), ODT e RTF para PDF, DOCX, ODT, página web ou texto; planilhas do Excel (.xls, .xlsx) e ODS para PDF, XLSX, ODS ou CSV. Mantenha o arquivo pressionado para escolher. O motor leve é AbiWord e Gnumeric; o LibreOffice, opcional e bem maior, preserva melhor layouts complexos e também faz PowerPoint.",
+      "setting.engine": "Motor",
+      "option.engine.light": "Leve: AbiWord e Gnumeric",
+      "option.engine.libreoffice": "LibreOffice (cerca de 390 MB a mais)",
+      "setting.engine.description": "O LibreOffice baixa cerca de 390 MB e ocupa 1 GB. Preserva melhor documentos complexos e é necessário para apresentações.",
+      "setting.format": "Converter para",
+      "option.format.pdf": "PDF",
+      "option.format.docx": "Word (DOCX)",
+      "option.format.odt": "LibreOffice (ODT)",
+      "option.format.rtf": "RTF",
+      "option.format.html": "Página web (HTML)",
+      "option.format.txt": "Texto (TXT)",
+      "action.document": "Converter o documento",
+      "option.format.xlsx": "Excel (XLSX)",
+      "option.format.ods": "LibreOffice (ODS)",
+      "option.format.csv": "CSV",
+      "action.sheet": "Converter a planilha",
+      "action.slides": "Converter a apresentação"
+    },
+    "id": {
+      "description": "Mengonversi dokumen di ponsel tanpa mengirimnya ke mana pun: Word lama dan baru (.doc, .docx), ODT dan RTF ke PDF, DOCX, ODT, halaman web, atau teks; lembar Excel (.xls, .xlsx) dan ODS ke PDF, XLSX, ODS, atau CSV. Tekan lama file untuk memilih. Mesin ringannya AbiWord dan Gnumeric; LibreOffice, opsional dan jauh lebih besar, lebih menjaga tata letak rumit dan juga mendukung PowerPoint.",
+      "setting.engine": "Mesin",
+      "option.engine.light": "Ringan: AbiWord dan Gnumeric",
+      "option.engine.libreoffice": "LibreOffice (sekitar 390 MB lagi)",
+      "setting.engine.description": "LibreOffice mengunduh sekitar 390 MB dan memakai 1 GB. Lebih menjaga dokumen rumit dan diperlukan untuk presentasi.",
+      "setting.format": "Konversi ke",
+      "option.format.pdf": "PDF",
+      "option.format.docx": "Word (DOCX)",
+      "option.format.odt": "LibreOffice (ODT)",
+      "option.format.rtf": "RTF",
+      "option.format.html": "Halaman web (HTML)",
+      "option.format.txt": "Teks (TXT)",
+      "action.document": "Konversi dokumen",
+      "option.format.xlsx": "Excel (XLSX)",
+      "option.format.ods": "LibreOffice (ODS)",
+      "option.format.csv": "CSV",
+      "action.sheet": "Konversi lembar kerja",
+      "action.slides": "Konversi presentasi"
+    },
+    "vi": {
+      "description": "Chuyển đổi tài liệu ngay trên điện thoại, không gửi đi đâu: Word cũ và mới (.doc, .docx), ODT và RTF sang PDF, DOCX, ODT, trang web hoặc văn bản; bảng tính Excel (.xls, .xlsx) và ODS sang PDF, XLSX, ODS hoặc CSV. Nhấn giữ tệp để chọn. Bộ máy nhẹ là AbiWord và Gnumeric; LibreOffice, tùy chọn và lớn hơn nhiều, giữ bố cục phức tạp tốt hơn và hỗ trợ cả PowerPoint.",
+      "setting.engine": "Bộ máy",
+      "option.engine.light": "Nhẹ: AbiWord và Gnumeric",
+      "option.engine.libreoffice": "LibreOffice (thêm khoảng 390 MB)",
+      "setting.engine.description": "LibreOffice tải khoảng 390 MB và chiếm 1 GB. Giữ tài liệu phức tạp tốt hơn và cần cho bản trình bày.",
+      "setting.format": "Chuyển sang",
+      "option.format.pdf": "PDF",
+      "option.format.docx": "Word (DOCX)",
+      "option.format.odt": "LibreOffice (ODT)",
+      "option.format.rtf": "RTF",
+      "option.format.html": "Trang web (HTML)",
+      "option.format.txt": "Văn bản (TXT)",
+      "action.document": "Chuyển đổi tài liệu",
+      "option.format.xlsx": "Excel (XLSX)",
+      "option.format.ods": "LibreOffice (ODS)",
+      "option.format.csv": "CSV",
+      "action.sheet": "Chuyển đổi bảng tính",
+      "action.slides": "Chuyển đổi bản trình bày"
+    }
+  }
+}

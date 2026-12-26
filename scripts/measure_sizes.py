@@ -124,8 +124,9 @@ def measure(abi):
                 try:
                     network, disk = container.received(), container.files()
                     if tool.get("packages"):
-                        container.run("apk add -q --no-progress " + " ".join(tool["packages"]))
-                    container.run(tool["install"], tool.get("env", {}))
+                        container.run("apk add -q --no-progress -U -t .plugin " + " ".join(tool["packages"]))
+                    settings = {"SETTING_" + s["key"].upper(): s.get("defaultValue", "") for s in manifest.get("settings", [])}
+                    container.run(tool["install"], {**tool.get("env", {}), **settings, "EXTRA_GROUP": ".plugin-extra", "LANGUAGE": "es_ES"})
                     size = {"downloadBytes": container.received() - network, "installedBytes": container.files() - disk}
                 finally:
                     container.close()

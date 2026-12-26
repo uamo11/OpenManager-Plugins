@@ -1,0 +1,140 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "minVersionCode": 259,
+  "id": "org.openmanager.ocr",
+  "name": "Text from Images (OCR)",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "Documents",
+  "icon": "icon.png",
+  "description": "Reads the text of photos, screenshots and scanned PDFs with Tesseract, on the phone: nothing is sent anywhere. Long press an image or a PDF to save its text in a .txt, or to make a PDF whose text can be searched and copied. It installs English and the language of the phone; more than 60 others can be added in its settings.",
+  "permissions": [
+    "terminal.exec",
+    "file.read",
+    "network.https"
+  ],
+  "tool": {
+    "runtime": "linux",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "downloadMb": 41,
+    "packages": [
+      "tesseract-ocr",
+      "tesseract-ocr-data-osd",
+      "poppler-utils"
+    ],
+    "install": "case $LANGUAGE in\n    zh_TW*|zh_HK*) own=chi_tra ;; zh*) own=chi_sim ;; es*) own=spa ;; ru*) own=rus ;; pt*) own=por ;; in*|id*) own=ind ;; vi*) own=vie ;;\n    fr*) own=fra ;; de*) own=deu ;; it*) own=ita ;; ja*) own=jpn ;; ko*) own=kor ;; ar*) own=ara ;; hi*) own=hin ;; tr*) own=tur ;;\n    pl*) own=pol ;; uk*) own=ukr ;; nl*) own=nld ;; th*) own=tha ;; ro*) own=ron ;; cs*) own=ces ;; *) own= ;;\nesac\nlanguages=$(echo \"$SETTING_LANGUAGES\" | tr ',+' '  ' | xargs)\n[ -n \"$languages\" ] || languages=$(echo eng $own)\nfor l in $languages; do\n    case $l in *[!a-z_]*) echo \"Not the code of a language: $l\"; exit 1 ;; esac\n    packages=\"$packages tesseract-ocr-data-$l\"\ndone\napk add -q --no-progress -u -t \"$EXTRA_GROUP\" $packages\nmkdir -p /root/.om-ocr\necho \"$languages\" | tr ' ' '+' > /root/.om-ocr/languages\nmkdir -p /root/.local/bin\ncat > /root/.local/bin/ocr <<'OM_END'\n#!/bin/sh\ncase ${LANGUAGE%%_*} in\nes) SAVED='Guardado' FAILED='No se pudo hacer' READING='Leyendo…' PAGE='Página' EMPTY='No se encontró texto' ;;\nzh) SAVED='已保存' FAILED='操作失败' READING='正在读取…' PAGE='页' EMPTY='未找到文字' ;;\nru) SAVED='Сохранено' FAILED='Не удалось выполнить' READING='Чтение…' PAGE='Страница' EMPTY='Текст не найден' ;;\npt) SAVED='Salvo' FAILED='Não foi possível fazer' READING='Lendo…' PAGE='Página' EMPTY='Nenhum texto encontrado' ;;\nin|id) SAVED='Disimpan' FAILED='Tidak dapat dilakukan' READING='Membaca…' PAGE='Halaman' EMPTY='Teks tidak ditemukan' ;;\nvi) SAVED='Đã lưu' FAILED='Không thực hiện được' READING='Đang đọc…' PAGE='Trang' EMPTY='Không tìm thấy văn bản' ;;\n*) SAVED='Saved' FAILED='It could not be done' READING='Reading…' PAGE='Page' EMPTY='No text was found' ;;\nesac\nfree() { # free DIR/NAME .EXT: a name that nothing has yet\n    free=$1$2; n=2\n    while [ -e \"$free\" ]; do free=\"$1 ($n)$2\"; n=$((n + 1)); done\n    printf %s \"$free\"\n}\nfail() { echo \"✗ ${1:-$FAILED}\" >&2; exit 1; }\nsaved() {\n    echo \"✓ $SAVED: $1\"\n    [ ! -x /usr/local/bin/xdg-open ] || xdg-open \"$1\"\n}\nwork=$(mktemp -d) || exit 1\ntrap 'rm -rf \"${work:?}\"' EXIT\ntrap 'exit 130' INT TERM HUP\n# ocr text|pdf FILE: writes the text of an image or PDF, or a PDF whose text can be searched and copied.\nkind=$1 file=$2\n[ -f \"$file\" ] || fail \"ocr text|pdf FILE\"\nlanguages=$(cat /root/.om-ocr/languages)\n[ \"$kind\" = pdf ] || kind=txt\nread_page() { # read_page IMAGE OUTPUT [OPTIONS]\n    # Mode 1 also turns the photos taken sideways.\n    tesseract \"$1\" \"$2\" -l \"$languages\" --psm 1 $3 \"$kind\" 2> \"$work/log\" || { cat \"$work/log\" >&2; fail; }\n}\necho \"$READING ($languages)\"\ncase $file in\n    *.[Pp][Dd][Ff])\n        pages=$(pdfinfo \"$file\" | sed -n 's/^Pages: *//p')\n        [ -n \"$pages\" ] || fail\n        page=1\n        while [ \"$page\" -le \"$pages\" ]; do\n            printf '\\r%s %d/%d ' \"$PAGE\" \"$page\" \"$pages\"\n            # Read in grey; the new PDF keeps the colours.\n            if [ \"$kind\" = pdf ]; then format=-jpeg image=\"$work/page.jpg\"; else format=-gray image=\"$work/page.pgm\"; fi\n            pdftoppm -r 200 $format -f \"$page\" -l \"$page\" -singlefile \"$file\" \"$work/page\" || fail\n            read_page \"$image\" \"$work/$(printf 'out%06d' \"$page\")\" \"--dpi 200\"\n            page=$((page + 1))\n        done\n        echo ;;\n    *) read_page \"$file\" \"$work/out\" \"\" ;;\nesac\nif [ \"$kind\" = pdf ]; then\n    set -- \"$work\"/out*.pdf\n    result=\"$work/all.pdf\"\n    if [ $# = 1 ]; then result=$1; else pdfunite \"$@\" \"$result\" || fail; fi\n    out=$(free \"${file%.*} (OCR)\" .pdf)\nelse\n    result=\"$work/all.text\"\n    cat \"$work\"/out*.txt | tr '\\f' '\\n' > \"$result\"\n    grep -q '[^[:space:]]' \"$result\" || fail \"$EMPTY\"\n    out=$(free \"${file%.*}\" .txt)\nfi\ncp \"$result\" \"$out\" || fail\nsaved \"$out\"\nOM_END\nchmod 755 /root/.local/bin/ocr",
+    "version": "tesseract --version | head -n 1",
+    "files": [
+      "/root/.om-ocr",
+      "/root/.local/bin/ocr"
+    ],
+    "commands": {
+      "ocr": "/root/.local/bin/ocr",
+      "tesseract": "/usr/bin/tesseract"
+    }
+  },
+  "settings": [
+    {
+      "key": "languages",
+      "title": "Languages",
+      "type": "string",
+      "defaultValue": "",
+      "description": "Codes separated by spaces: eng spa fra deu por rus chi_sim jpn kor ara… Empty: English and the language of the phone. Fewer languages read faster and better.",
+      "reinstall": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "text",
+      "type": "file_action",
+      "title": "Extract the text",
+      "icon": "terminal",
+      "extensions": [
+        "jpg",
+        "jpeg",
+        "png",
+        "webp",
+        "bmp",
+        "tif",
+        "tiff",
+        "pdf"
+      ],
+      "menuOnly": true,
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "ocr text {path}",
+        "cwd": "{dir}"
+      }
+    },
+    {
+      "id": "pdf",
+      "type": "file_action",
+      "title": "Make a searchable PDF",
+      "icon": "terminal",
+      "extensions": [
+        "jpg",
+        "jpeg",
+        "png",
+        "webp",
+        "bmp",
+        "tif",
+        "tiff",
+        "pdf"
+      ],
+      "menuOnly": true,
+      "runner": {
+        "kind": "terminal_command",
+        "commandTemplate": "ocr pdf {path}",
+        "cwd": "{dir}"
+      }
+    }
+  ],
+  "translations": {
+    "es": {
+      "description": "Lee el texto de fotos, capturas y PDF escaneados con Tesseract, en el teléfono: no se envía nada. Mantén pulsada una imagen o un PDF para guardar su texto en un .txt, o para crear un PDF cuyo texto se pueda buscar y copiar. Instala inglés y el idioma del teléfono; en sus ajustes se pueden añadir más de 60.",
+      "setting.languages": "Idiomas",
+      "setting.languages.description": "Códigos separados por espacios: eng spa fra deu por rus chi_sim jpn kor ara… Vacío: inglés y el idioma del teléfono. Con menos idiomas lee más rápido y mejor.",
+      "action.text": "Extraer el texto",
+      "action.pdf": "Crear un PDF con texto"
+    },
+    "zh-CN": {
+      "description": "使用 Tesseract 在手机上读取照片、截图和扫描 PDF 中的文字，不会上传任何内容。长按图片或 PDF，可将文字保存为 .txt，或生成可搜索、可复制文字的 PDF。默认安装英语和手机语言，可在设置中添加 60 多种语言。",
+      "setting.languages": "语言",
+      "setting.languages.description": "用空格分隔的代码：eng spa fra deu por rus chi_sim jpn kor ara…留空：英语和手机语言。语言越少，读取越快越准。",
+      "action.text": "提取文字",
+      "action.pdf": "生成可搜索的 PDF"
+    },
+    "ru": {
+      "description": "Читает текст с фотографий, снимков экрана и отсканированных PDF с помощью Tesseract прямо на телефоне: ничего никуда не отправляется. Удерживайте изображение или PDF, чтобы сохранить текст в .txt или создать PDF с поиском и копированием текста. Устанавливаются английский и язык телефона; в настройках можно добавить более 60 других.",
+      "setting.languages": "Языки",
+      "setting.languages.description": "Коды через пробел: eng spa fra deu por rus chi_sim jpn kor ara… Пусто: английский и язык телефона. Чем меньше языков, тем быстрее и точнее.",
+      "action.text": "Извлечь текст",
+      "action.pdf": "Создать PDF с текстом"
+    },
+    "pt-BR": {
+      "description": "Lê o texto de fotos, capturas e PDFs digitalizados com o Tesseract, no telefone: nada é enviado. Mantenha pressionada uma imagem ou um PDF para salvar o texto em um .txt ou criar um PDF com texto pesquisável e copiável. Instala inglês e o idioma do telefone; mais de 60 outros podem ser adicionados nas configurações.",
+      "setting.languages": "Idiomas",
+      "setting.languages.description": "Códigos separados por espaços: eng spa fra deu por rus chi_sim jpn kor ara… Vazio: inglês e o idioma do telefone. Com menos idiomas, lê mais rápido e melhor.",
+      "action.text": "Extrair o texto",
+      "action.pdf": "Criar um PDF pesquisável"
+    },
+    "id": {
+      "description": "Membaca teks dari foto, tangkapan layar, dan PDF hasil pindai dengan Tesseract, di ponsel: tidak ada yang dikirim. Tekan lama gambar atau PDF untuk menyimpan teksnya ke .txt, atau membuat PDF yang teksnya dapat dicari dan disalin. Memasang bahasa Inggris dan bahasa ponsel; lebih dari 60 lainnya dapat ditambahkan di setelannya.",
+      "setting.languages": "Bahasa",
+      "setting.languages.description": "Kode dipisah spasi: eng spa fra deu por rus chi_sim jpn kor ara… Kosong: Inggris dan bahasa ponsel. Makin sedikit bahasa, makin cepat dan baik.",
+      "action.text": "Ekstrak teks",
+      "action.pdf": "Buat PDF yang dapat dicari"
+    },
+    "vi": {
+      "description": "Đọc chữ trong ảnh, ảnh chụp màn hình và PDF quét bằng Tesseract, ngay trên điện thoại: không gửi đi đâu cả. Nhấn giữ ảnh hoặc PDF để lưu chữ vào tệp .txt, hoặc tạo PDF có thể tìm kiếm và sao chép chữ. Cài sẵn tiếng Anh và ngôn ngữ của điện thoại; có thể thêm hơn 60 ngôn ngữ khác trong cài đặt.",
+      "setting.languages": "Ngôn ngữ",
+      "setting.languages.description": "Mã cách nhau bằng dấu cách: eng spa fra deu por rus chi_sim jpn kor ara… Để trống: tiếng Anh và ngôn ngữ điện thoại. Càng ít ngôn ngữ càng nhanh và chính xác.",
+      "action.text": "Trích xuất chữ",
+      "action.pdf": "Tạo PDF tìm kiếm được"
+    }
+  }
+}
