@@ -85,5 +85,5 @@ out=$(free "$folder/$name (Il2Cpp)" "")
 mv "$work/out/Dump0" "$out" || fail
 echo "✓ $SAVED: $out"
 [ -x /usr/local/bin/xdg-open ] || exit 0
-# The editor opens it up to 20 MB.
-if [ "$(stat -c %s "$out/dump.cs")" -le 20000000 ]; then xdg-open "$out/dump.cs"; else xdg-open "$out"; fi
+# The editor opens the big ones a part at a time.
+xdg-open "$out/dump.cs"

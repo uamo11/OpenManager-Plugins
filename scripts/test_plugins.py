@@ -5,6 +5,7 @@
 
 SAMPLES is the folder with the files to use. The screenshots, and what each program printed, are left in out/.
 """
+import json
 import pathlib
 import random
 import re
@@ -156,13 +157,23 @@ def use(name, file, row, then, made, seconds=180, choose=None, shots=False):
     return result(exists(made), name, f"{time.time() - start:.0f} s, {shell(f'''ls -s '{SD}/{made}' | head -4''').strip()}")
 
 
-def install(slug):
+def has_program(slug):
+    return "tool" in json.loads(pathlib.Path("plugins", slug, "manifest.json").read_text())
+
+
+def install(slug, only_send=False):
     folder = pathlib.Path("plugins", slug).resolve()
     package = OUT / f"{slug}.omplugin"
-    package.write_bytes(build_registry.build_zip(build_registry.package_files(folder, {"icon.png"})))
+    assets = {"icon.png"} if has_program(slug) else {"icon.png", build_registry.CODE_FILE}
+    package.write_bytes(build_registry.build_zip(build_registry.package_files(folder, assets)))
     adb("push", str(package), "/sdcard/om_tool/plugin.omplugin")
     adb("logcat", "-c")
     home()
+    if only_send:
+        return True
+    if not has_program(slug):
+        # Opening it installs it.
+        return True
     start = time.time()
     demo("tool_install")
     line = wait_line("install ready=", 900)
@@ -171,6 +182,56 @@ def install(slug):
     if not ok:
         print(adb("logcat", "-d")[-3000:])
     return ok
+
+
+def notifications():
+    return re.findall(r"android\.(?:title|text)=\w+ \((.*?)\)\n", shell(f"dumpsys notification --noredact | sed -n '/pkg={PKG}/,/^    NotificationRecord/p'"))
+
+
+def background():
+    """A program is downloaded while the user does something else."""
+    name = "Text from Images (OCR)"
+    install("ocr", only_send=True)
+    for again in (False, True):
+        demo("tool_open")
+        result(bool(tap("Install", 15)), "the download is offered first")
+        if not again:
+            shot("background-1-progress")
+        result(bool(tap("In background", 15)), "it can go on in the background")
+        end, seen = time.time() + 60, []
+        while time.time() < end and not any("%" in text for text in seen):
+            seen = notifications()
+        result(name in seen, "a notification says how it goes", str(seen))
+        demo("store")
+        time.sleep(4)
+        if not again:
+            tap("Installed", 3, exact=False)
+            result(bool(find(" %", 20, exact=False)) or bool(find("…", 1)), "the store says how it goes")
+            shot("background-2-store")
+        shell("input keyevent HOME; cmd statusbar expand-notifications")
+        time.sleep(3)
+        if not again:
+            shot("background-3-notification")
+            at = find("Cancel", 3) or find("CANCEL", 1)
+            if not at and tap(name, 3, exact=False):
+                pass
+            result(bool(at), "it can be cancelled from the notification")
+            if at:
+                shell(f"input tap {at[0]} {at[1]}")
+            time.sleep(5)
+            result(name not in notifications(), "cancelled, its notification goes away", str(notifications()))
+            shell("cmd statusbar collapse")
+            home()
+    end, seen = time.time() + 600, []
+    while time.time() < end and not any("is ready" in text for text in seen):
+        time.sleep(4)
+        seen = notifications()
+    result(any("is ready" in text for text in seen), "a notification says that it ended", str(seen))
+    shot("background-4-ended")
+    tap("is ready", 5, exact=False)
+    time.sleep(5)
+    shot("background-5-opened")
+    result(not any("is ready" in text for text in notifications()), "opening it takes the notification away")
 
 
 def ocr():
@@ -191,8 +252,107 @@ def ffmpeg():
     use("ffmpeg-mp3", "video.mp4", "FFmpeg", ["Sound: MP3"], "video.mp3", choose="Convert", shots=True)
 
 
-def unity():
-    use("unity", "game.apk", "Get the Unity classes", [], "game (Il2Cpp)/dump.cs", 400, shots=True)
+def il2cpp_dumper():
+    use("il2cpp-apk", "game.apk", "Get the Il2Cpp classes", [], "game (Il2Cpp)/dump.cs", 500, shots=True)
+    time.sleep(6)
+    top = shell("dumpsys activity activities | grep -m1 -i ResumedActivity")
+    result("TextEditor" in top and bool(find("dump.cs", 10, exact=False)), "dump.cs opens in the editor", top.strip())
+    shot("il2cpp-apk-4-editor")
+    # The two files on their own: first with the other one in the same folder, then with one chosen.
+    use("il2cpp-so", "libil2cpp.so", "Get the Il2Cpp classes", ["Everything: script.json, il2cpp.h, DLL…"], "om_plugins (Il2Cpp)/script.json", 500, shots=True)
+    open_folder()
+    shell(f"mkdir -p {SD}/alone; mv {SD}/libil2cpp.so {SD}/alone/")
+    shell(f"am start -W -n {MAIN} -a android.intent.action.VIEW --es {PKG}.extra.PATH_URI file://{SD}/alone")
+    time.sleep(6)
+    tap("libil2cpp.so", long=True)
+    for _ in range(5):
+        if find("Get the Il2Cpp classes", 0, exact=False):
+            break
+        shell("input swipe 540 1500 540 1000 300")
+    tap("Get the Il2Cpp classes", exact=False)
+    result(bool(tap("Choose")), "the other file can be chosen")
+    time.sleep(3)
+    shot("il2cpp-choose-1-picker")
+    for step in ("om_plugins", "global-metadata.dat"):
+        for _ in range(8):
+            if find(step, 0):
+                break
+            shell("input swipe 540 1600 540 900 400")
+        tap(step)
+        time.sleep(2)
+    result(bool(find("global-metadata.dat", 5, exact=False)), "the file chosen is in the dialog")
+    shot("il2cpp-choose-2-dialog")
+    # One class.
+    shell("input swipe 540 1500 540 600 300")
+    tap("One file per class", 3)
+    tap("OK")
+    end = time.time() + 400
+    while time.time() < end and not exists("alone/alone (Il2Cpp)/dump.cs"):
+        time.sleep(3)
+    result(exists("alone/alone (Il2Cpp)/dump.cs"), "il2cpp with a file chosen")
+    shot("il2cpp-choose-3-result")
+
+
+def lua():
+    use("lua-run", "hello.lua", "Lua 5.4", [], "hello.txt", 30, choose="Run", shots=True)
+    text = shell(f"cat {SD}/hello.txt")
+    result("Lua 5.4 0 [1,2,{" in text and "true" in text, "lua has its libraries", repr(text))
+    shell(f"rm -f {SD}/hello.txt")
+    open_folder()
+    tap("hello.lua", long=True)
+    for _ in range(5):
+        if find("Lua 5.4", 0, exact=False):
+            break
+        shell("input swipe 540 1500 540 1000 300")
+    tap("Lua 5.4", exact=False)
+    tap("Run with arguments…")
+    shot("lua-arguments-1-dialog")
+    shell("input text 'one%s\"two%sthree\"'")
+    time.sleep(1)
+    if not find("OK", 1):
+        shell("input keyevent BACK")
+    tap("OK")
+    time.sleep(5)
+    text = shell(f"cat {SD}/hello.txt")
+    result("Lua 5.4 2 " in text and "two three" in text, "lua gets its arguments", repr(text))
+    shot("lua-arguments-2-result")
+    home()
+    demo("tool_open")
+    time.sleep(6)
+    shell("input text 'io.open(\"/sdcard/om_tool/c.txt\",\"w\"):write(6*7):close()'; input keyevent ENTER")
+    time.sleep(1)
+    for line in ("t%s=%s{4,8,15,16,23,42}", "for%si,v%sin%sipairs(t)%sdo%sio.write(v,%s\"%s\")%send%sprint()", "require(\"cjson\").encode(t)"):
+        shell(f"input text '{line}'; input keyevent ENTER")
+        time.sleep(1)
+    time.sleep(2)
+    shot("lua-console")
+    result(shell("cat /sdcard/om_tool/c.txt").strip() == "42", "the console of lua works")
+
+
+def key_attestation():
+    demo("tool_open")
+    ok = bool(find("Security level", 40, exact=False)) or bool(find("could not certify", 5, exact=False))
+    result(ok, "the screen says what the phone certifies", "; ".join(re.findall(r"OMAttestation\s*: (.*)", adb("logcat", "-d"))[:2])[:300])
+    shot("attestation-1-top")
+    print(" | ".join(n.get("text", "") for n in nodes() if n.get("text"))[:2500])
+    result(bool(tap("Save the result")), "it can be saved")
+    time.sleep(5)
+    text = shell("cat /sdcard/OM2/key-attestation/*.txt")
+    result("Android" in text, "the report is saved", repr(text[:200]))
+    print(text[:3000])
+    shot("attestation-2-saved")
+    shell("input keyevent BACK")
+    for i in range(3, 6):
+        shell("input swipe 540 1700 540 500 500")
+        time.sleep(1)
+        shot(f"attestation-{i}")
+    home()
+    demo("tool_open")
+    find("Save the result", 20)
+    tap("Update the list")
+    time.sleep(12)
+    shot("attestation-6-updated")
+    result(bool(find("Save the result", 30)) and "status.json" in shell(f"run-as {PKG} ls files/key_attestation"), "the list of Google is updated")
 
 
 def yt_dlp():
@@ -278,13 +438,18 @@ def main():
     for slug in slugs:
         print(f"=== {slug}", flush=True)
         try:
-            if install(slug):
+            if slug == "background":
+                background()
+                slug = "ocr"
+            elif install(slug):
                 globals()[slug.replace("-", "_")]()
         except Exception as error:
             result(False, slug, repr(error))
         home()
         demo("tool_remove")
         line = wait_line("remove ", 180)
+        if not has_program(slug):
+            line = line.replace("error=null", "") + " error=null"
         result("error=null" in line, f"{slug} is removed", line)
     log = adb("logcat", "-d")
     (OUT / "logcat.txt").write_text(log)

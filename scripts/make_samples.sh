@@ -15,4 +15,14 @@ printf 'Month,Coffee,Tea\nJanuary,120,45\nFebruary,135,50\nMarch,160,62\n' > sal
 soffice --headless --convert-to 'doc:MS Word 97' report.html
 soffice --headless --convert-to xls sales.csv
 ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:r=30:d=12 -f lavfi -i sine=d=12 -c:v libx264 -pix_fmt yuv420p -c:a aac video.mp4
+cat > hello.lua <<'L'
+local json, lfs = require("cjson"), require("lfs")
+print("Hello from " .. _VERSION)
+for name in lfs.dir(".") do
+    if name:sub(1, 1) ~= "." then print(string.format("%9d  %s", lfs.attributes(name, "size"), name)) end
+end
+local out = assert(io.open("hello.txt", "w"))
+out:write(_VERSION, " ", #arg, " ", json.encode({ 1, 2, { ok = true } }), " ", table.concat(arg, "|"), "\n")
+out:close()
+L
 rm report.html sales.csv

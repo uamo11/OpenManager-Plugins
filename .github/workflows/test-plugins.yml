@@ -18,10 +18,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 34, plugins: 'cloud' }
+          - { api: 34, plugins: 'ocr documents ffmpeg' }
+          - { api: 34, plugins: 'background cloud voices' }
+          - { api: 34, plugins: 'lua key-attestation yt-dlp il2cpp-dumper' }
           # The first Android that OpenManager's Linux supports, and the first that forbids downloaded programs.
-          - { api: 24, plugins: 'cloud' }
-          - { api: 29, plugins: 'cloud' }
+          - { api: 24, plugins: 'lua key-attestation ocr cloud voices documents' }
+          - { api: 29, plugins: 'lua key-attestation ffmpeg voices yt-dlp' }
     steps:
       - uses: actions/checkout@v4
       - name: Download OpenManager
@@ -39,9 +41,10 @@ jobs:
           sudo apt-get update -q > /dev/null
           sudo apt-get install -yq libreoffice-writer libreoffice-calc imagemagick ffmpeg fonts-dejavu-core > /dev/null
           scripts/make_samples.sh samples
-          case "${{ matrix.plugins }}" in *unity*)
+          case "${{ matrix.plugins }}" in *il2cpp*)
               # A game with its source code published (Apache-2.0).
-              curl -fsSL -o samples/game.apk https://github.com/icosa-foundation/open-brush/releases/download/2.1.7/OpenBrush_Quest_2.1.7.apk ;;
+              curl -fsSL -o samples/game.apk https://github.com/icosa-foundation/open-brush/releases/download/2.1.7/OpenBrush_Quest_2.1.7.apk
+              unzip -jq samples/game.apk 'lib/*/libil2cpp.so' '*/global-metadata.dat' -d samples ;;
           esac
       - name: Enable KVM
         run: |

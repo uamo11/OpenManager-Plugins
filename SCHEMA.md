@@ -83,7 +83,9 @@ Settings with the keys `all_storage`, `start_dir`, `model`, `continue_last`, `au
 
 Parts of OpenManager that few people need, left out of the APK. `"code": "java_tools"` names the part, and `code.jar` has its DEX files. The app runs this code itself, so each version only installs the exact file it was tested with: its SHA-256 is written in the app, and other repositories cannot offer their own. These plugins have no `actions`, `permissions` or `tool`, need `minVersionCode`, and go in the list `tools` of `registry.json`.
 
-The source of `java_tools` is in OpenManager, in `tools/java-tools`, with the script that builds it.
+`"code": "key_attestation"` is another one: what the security chip of the phone certifies. It has a screen of its own, which opens from its card and from the menu of the plugin.
+
+Their source is in OpenManager, in `tools/java-tools` and `tools/key-attestation`, with the scripts that build them.
 
 ## 3. Theme Package (`.omtheme`)
 
