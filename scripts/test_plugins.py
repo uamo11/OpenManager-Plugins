@@ -61,7 +61,7 @@ def find(text, seconds=10, exact=True):
     while True:
         for node in nodes():
             for value in (node.get("text", ""), node.get("content-desc", "")):
-                if value == text if exact else text in value:
+                if value.lower() == text.lower() if exact else text in value:
                     x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", node["bounds"]))
                     return (x1 + x2) // 2, (y1 + y2) // 2
         if time.time() > end:
@@ -212,22 +212,22 @@ def background():
         time.sleep(3)
         if not again:
             shot("background-3-notification")
-            at = find("Cancel", 3) or find("CANCEL", 1)
-            if not at and tap(name, 3, exact=False):
-                pass
+            at = find("Cancel", 5)
             result(bool(at), "it can be cancelled from the notification")
             if at:
                 shell(f"input tap {at[0]} {at[1]}")
             time.sleep(5)
             result(name not in notifications(), "cancelled, its notification goes away", str(notifications()))
-            shell("cmd statusbar collapse")
-            home()
+        shell("cmd statusbar collapse")
+        home()
     end, seen = time.time() + 600, []
     while time.time() < end and not any("is ready" in text for text in seen):
         time.sleep(4)
         seen = notifications()
     result(any("is ready" in text for text in seen), "a notification says that it ended", str(seen))
     shot("background-4-ended")
+    shell("cmd statusbar expand-notifications")
+    time.sleep(3)
     tap("is ready", 5, exact=False)
     time.sleep(5)
     shot("background-5-opened")
@@ -270,8 +270,9 @@ def il2cpp_dumper():
             break
         shell("input swipe 540 1500 540 1000 300")
     tap("Get the Il2Cpp classes", exact=False)
-    result(bool(tap("Choose")), "the other file can be chosen")
-    time.sleep(3)
+    tap("Choose")
+    time.sleep(4)
+    result("FilePicker" in shell("dumpsys activity activities | grep -m1 -i ResumedActivity"), "the other file can be chosen")
     shot("il2cpp-choose-1-picker")
     for step in ("om_plugins", "global-metadata.dat"):
         for _ in range(8):
@@ -280,7 +281,7 @@ def il2cpp_dumper():
             shell("input swipe 540 1600 540 900 400")
         tap(step)
         time.sleep(2)
-    result(bool(find("global-metadata.dat", 5, exact=False)), "the file chosen is in the dialog")
+    result(bool(find(f"{SD}/global-metadata.dat", 5)), "the file chosen is in the dialog")
     shot("il2cpp-choose-2-dialog")
     # One class.
     shell("input swipe 540 1500 540 600 300")
