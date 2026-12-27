@@ -85,7 +85,9 @@ Parts of OpenManager that few people need, left out of the APK. `"code": "java_t
 
 `"code": "key_attestation"` is another one: what the security chip of the phone certifies. It has a screen of its own, which opens from its card and from the menu of the plugin.
 
-Their source is in OpenManager, in `tools/java-tools` and `tools/key-attestation`, with the scripts that build them.
+`"code": "mcp"` (since 3.8.24) is a server for AI assistants, with its screen and with a service that goes on in the background until the person turns it off.
+
+Their source is in OpenManager, in `tools/java-tools`, `tools/key-attestation` and `tools/mcp`, with the scripts that build them.
 
 ## 3. Theme Package (`.omtheme`)
 

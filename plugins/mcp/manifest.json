@@ -1,0 +1,40 @@
+{
+  "format": "omplugin",
+  "schemaVersion": 1,
+  "id": "org.openmanager.mcp",
+  "name": "MCP server",
+  "version": "1.0.0",
+  "author": "uamo11",
+  "category": "AI",
+  "icon": "icon.png",
+  "minVersionCode": 263,
+  "code": "mcp",
+  "description": "Lets an AI assistant that you choose (Claude Code, OpenCode or any other with MCP) work with this phone through OpenManager: files and archives, also inside them; apps, their permissions and their backups; the code of an APK, to read it, change it, sign it and install it; bytes, databases, terminal, settings, and what an app does inside, seen from the kernel. It connects from the phone itself, from a computer by USB or, if you allow it, from your Wi-Fi. It is off until you turn it on. Each assistant has its own key and only the permissions you give it, what cannot be undone is asked on the phone, and you can see all that it has done. What it reads goes to the assistant you connect and to its company. Android 7 or later; some tools need root or Shizuku.",
+  "screenshots": [
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/mcp/screenshots/mcp-1-on.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/mcp/screenshots/mcp-2-permissions.png",
+    "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/mcp/screenshots/mcp-3-question.png"
+  ],
+  "permissions": [],
+  "actions": [],
+  "translations": {
+    "es": {
+      "description": "Permite que un asistente de IA que tú elijas (Claude Code, OpenCode o cualquier otro con MCP) trabaje con este teléfono a través de OpenManager: archivos y comprimidos, también por dentro; apps, sus permisos y sus copias; el código de un APK, para leerlo, cambiarlo, firmarlo e instalarlo; bytes, bases de datos, terminal, ajustes y lo que hace una app por dentro, visto desde el kernel. Se conecta desde el propio teléfono, desde un ordenador por USB o, si lo permites, desde tu Wi-Fi. Está apagado hasta que lo enciendas. Cada asistente tiene su propia clave y solo los permisos que le des, lo que no se puede deshacer se pregunta en el teléfono, y puedes ver todo lo que ha hecho. Lo que lee llega al asistente que conectes y a su empresa. Android 7 o posterior; algunas herramientas necesitan root o Shizuku."
+    },
+    "zh-CN": {
+      "description": "让你选择的 AI 助手（Claude Code、OpenCode 或其他支持 MCP 的助手）通过 OpenManager 操作此手机：文件和压缩包（包括其内部）；应用及其权限和备份；读取、修改、签名和安装 APK 代码；字节、数据库、终端、设置，以及从内核查看应用的内部行为。可从手机本机、通过 USB 从电脑连接，或在你允许后通过 Wi-Fi 连接。在你开启之前始终关闭。每个助手都有自己的密钥，只拥有你给予的权限；无法撤销的操作会先在手机上询问，你可以查看它做过的一切。它读取的内容会发送给你连接的助手及其公司。需要 Android 7 或更高版本；部分工具需要 root 或 Shizuku。"
+    },
+    "ru": {
+      "description": "Позволяет выбранному вами ИИ-ассистенту (Claude Code, OpenCode или любому другому с MCP) работать с этим телефоном через OpenManager: файлы и архивы, в том числе внутри них; приложения, их разрешения и копии; код APK — читать, менять, подписывать и устанавливать; байты, базы данных, терминал, настройки и то, что делает приложение, — взгляд из ядра. Подключается с самого телефона, с компьютера по USB или, если разрешите, по Wi-Fi. Выключен, пока вы его не включите. У каждого ассистента свой ключ и только те разрешения, что вы дали; о необратимом телефон спрашивает, и видно всё, что сделано. Прочитанное попадает к подключённому ассистенту и его компании. Android 7 или новее; некоторым инструментам нужен root или Shizuku."
+    },
+    "pt-BR": {
+      "description": "Permite que um assistente de IA que você escolher (Claude Code, OpenCode ou qualquer outro com MCP) trabalhe com este telefone pelo OpenManager: arquivos e compactados, também por dentro; apps, suas permissões e backups; o código de um APK, para ler, mudar, assinar e instalar; bytes, bancos de dados, terminal, configurações e o que um app faz por dentro, visto do kernel. Conecta-se do próprio telefone, de um computador por USB ou, se você permitir, pelo seu Wi-Fi. Fica desligado até você ligar. Cada assistente tem sua própria chave e só as permissões que você der, o que não pode ser desfeito é perguntado no telefone, e você vê tudo o que ele fez. O que ele lê vai para o assistente que você conectar e para a empresa dele. Android 7 ou posterior; algumas ferramentas precisam de root ou Shizuku."
+    },
+    "id": {
+      "description": "Memungkinkan asisten AI pilihan Anda (Claude Code, OpenCode, atau lainnya dengan MCP) bekerja dengan ponsel ini lewat OpenManager: berkas dan arsip, juga di dalamnya; aplikasi, izin, dan cadangannya; kode APK untuk dibaca, diubah, ditandatangani, dan dipasang; byte, basis data, terminal, setelan, dan apa yang dilakukan aplikasi dilihat dari kernel. Terhubung dari ponsel itu sendiri, dari komputer lewat USB atau, jika Anda izinkan, dari Wi-Fi Anda. Mati sampai Anda menyalakannya. Setiap asisten punya kunci sendiri dan hanya izin yang Anda berikan, yang tidak dapat dibatalkan ditanyakan di ponsel, dan Anda dapat melihat semua yang telah dilakukannya. Yang dibacanya dikirim ke asisten yang Anda hubungkan dan perusahaannya. Android 7 atau yang lebih baru; beberapa alat perlu root atau Shizuku."
+    },
+    "vi": {
+      "description": "Cho phép trợ lý AI bạn chọn (Claude Code, OpenCode hoặc trợ lý khác có MCP) làm việc với điện thoại này qua OpenManager: tệp và tệp nén, cả bên trong; ứng dụng, quyền và bản sao lưu; mã của APK để đọc, sửa, ký và cài đặt; byte, cơ sở dữ liệu, terminal, cài đặt và những gì ứng dụng làm bên trong, nhìn từ kernel. Kết nối từ chính điện thoại, từ máy tính qua USB hoặc, nếu bạn cho phép, từ Wi-Fi của bạn. Luôn tắt cho đến khi bạn bật. Mỗi trợ lý có khóa riêng và chỉ có quyền bạn cấp, việc không thể hoàn tác được hỏi trên điện thoại, và bạn xem được mọi thứ nó đã làm. Những gì nó đọc sẽ đến trợ lý bạn kết nối và công ty của nó. Android 7 trở lên; một số công cụ cần root hoặc Shizuku."
+    }
+  }
+}

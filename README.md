@@ -55,6 +55,7 @@ Left out of the APK because few people need them. OpenManager offers the downloa
 | --- | --- |
 | `dist/java-tools-1.0.0.omplugin` | JAR to DEX, DEX to JAR and the Java code of `.class` files and apps, with [D8](https://r8.googlesource.com/r8) (BSD-3-Clause), [dex2jar](https://github.com/ThexXTURBOXx/dex2jar) (Apache-2.0), [ASM](https://asm.ow2.io) (BSD-3-Clause) and [CFR](https://github.com/leibnitz27/cfr) (MIT). Android 7 or later. |
 | `dist/key-attestation-1.0.0.omplugin` | A screen with what the phone's security chip certifies: bootloader, security level, Verified Boot, certificates up to Google's root and revoked keyboxes. Its source is in [OpenManager](https://github.com/uamo11/OpenManager/tree/main/tools/key-attestation). The idea is that of [Key Attestation](https://github.com/vvb2060/KeyAttestation) (Apache-2.0). Android 7 or later. |
+| `dist/mcp-1.0.0.omplugin` | A server of the [Model Context Protocol](https://modelcontextprotocol.io): an AI assistant (Claude Code, OpenCode…) works with the phone using 49 tools of OpenManager: files and archives, apps and backups, the code of APKs, bytes, SQLite, terminal, system and, with root, what an app does seen from the kernel. Off by default, with a key and permissions for each assistant. Its source is in [OpenManager](https://github.com/uamo11/OpenManager/tree/main/tools/mcp). Android 7 or later. |
 
 ### Plugins with their own screen (OpenManager 3.8.0 or later)
 
