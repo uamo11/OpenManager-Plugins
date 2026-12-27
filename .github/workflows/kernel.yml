@@ -1,0 +1,56 @@
+name: om-kernel
+
+# The engine that sees what an app does from inside the kernel. A branch native/kernel... builds and
+# tests it on each Android.
+on:
+  push:
+    branches: [ 'native/kernel**' ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: touch /tmp/empty.o && cd native/kernel && OM_BPF=/tmp/empty.o cargo test --locked
+      - run: native/kernel/build.sh out arm64-v8a x86_64
+      - uses: actions/upload-artifact@v4
+        with: { name: om-kernel, path: out, if-no-files-found: error }
+  # No Android emulator runs on ARM here, but its kernel gives the arguments in the same places.
+  arm:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd native/kernel
+          clang -O2 -Wall -Werror -target bpf -mcpu=v1 -DARM64 -c bpf/om.bpf.c -o /tmp/om.o
+          OM_BPF=/tmp/om.o cargo build --release --locked
+          sudo mkdir -p /system/bin; sudo cp /bin/true /system/bin/true
+          sudo "$(find target -path '*release*' -name om-kernel -type f -perm -u+x | head -1)" check | tee arm.json
+          python3 - <<'P'
+          import json
+          r = json.load(open('arm.json')); print('ARM', r['kernel']); s = r['can_see']
+          for k, v in s.items(): print('SEE' if v['seen'] else 'NOT', k, 'with', v['with'], 'tried', v['tried'])
+          raise SystemExit([k for k, v in s.items() if not v['seen'] and k != 'binder'] and 'FAIL' or 0)
+          P
+  phone:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [ { api: '29', target: default }, { api: '31', target: google_apis }, { api: '33', target: google_apis }, { api: '34', target: google_apis }, { api: '36', target: google_apis } ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: om-kernel, path: out }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: '${{ matrix.api }}', target: '${{ matrix.target }}', arch: x86_64, disable-animations: true, emulator-options: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio', script: bash native/kernel/test.sh }

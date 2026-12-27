@@ -1,0 +1,19 @@
+[package]
+name = "om-kernel"
+version = "0.1.0"
+edition = "2021"
+description = "What an app does, seen from inside the kernel (eBPF), for a phone with root"
+license = "GPL-2.0-only"
+publish = false
+
+[dependencies]
+aya = "0.13"
+bytes = "1"
+libc = "0.2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
