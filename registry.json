@@ -970,12 +970,12 @@
       "format": "omplugin",
       "id": "org.openmanager.mcp",
       "name": "MCP server",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "uamo11",
       "description": "Lets an AI assistant that you choose (Claude Code, OpenCode or any other with MCP) work with this phone through OpenManager: files and archives, also inside them; apps, their permissions and their backups; the code of an APK, to read it, change it, sign it and install it; bytes, databases, terminal, settings, and what an app does inside, seen from the kernel. It connects from the phone itself, from a computer by USB or, if you allow it, from your Wi-Fi. It is off until you turn it on. Each assistant has its own key and only the permissions you give it, what cannot be undone is asked on the phone, and you can see all that it has done. What it reads goes to the assistant you connect and to its company. Android 7 or later; some tools need root or Shizuku.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/mcp-1.0.0.omplugin",
-      "sha256": "eed693dda8c195d136b3554745039cf77ecddb990499f3fd7e1eee603c1760c9",
-      "sizeBytes": 285842,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/mcp-1.1.0.omplugin",
+      "sha256": "65e55d2d1958e3703a42e8a6ceaafc3aa41d067830e36492fb77891948a30e95",
+      "sizeBytes": 355646,
       "permissions": [],
       "tags": [
         "plugin",
@@ -1008,7 +1008,7 @@
           "description": "Cho phép trợ lý AI bạn chọn (Claude Code, OpenCode hoặc trợ lý khác có MCP) làm việc với điện thoại này qua OpenManager: tệp và tệp nén, cả bên trong; ứng dụng, quyền và bản sao lưu; mã của APK để đọc, sửa, ký và cài đặt; byte, cơ sở dữ liệu, terminal, cài đặt và những gì ứng dụng làm bên trong, nhìn từ kernel. Kết nối từ chính điện thoại, từ máy tính qua USB hoặc, nếu bạn cho phép, từ Wi-Fi của bạn. Luôn tắt cho đến khi bạn bật. Mỗi trợ lý có khóa riêng và chỉ có quyền bạn cấp, việc không thể hoàn tác được hỏi trên điện thoại, và bạn xem được mọi thứ nó đã làm. Những gì nó đọc sẽ đến trợ lý bạn kết nối và công ty của nó. Android 7 trở lên; một số công cụ cần root hoặc Shizuku."
         }
       },
-      "minVersionCode": 263
+      "minVersionCode": 264
     },
     {
       "format": "omplugin",
