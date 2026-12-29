@@ -184,13 +184,151 @@ static ut64 code_size(RCore *core) {
 	return size;
 }
 
+/* --- Calls through the PLT --------------------------------------------------------------------- */
+
+/* A library calls its own exported functions like the ones of others: through a stub that jumps to the
+ * address in a slot. Who asks for a function wants its real callers, and the stubs with its name. */
+typedef struct {
+	ut64 slot;
+	ut64 stub;
+	ut64 target;
+	const char *name;
+} Local;
+
+static Local *locals;
+static size_t local_count;
+
+/* radare2 has it, and names with it the stubs of ARM64 and x86-64. */
+R_API void r_core_anal_plt_stubs(RCore *core);
+
+static int by_slot(const void *a, const void *b) {
+	const Local *x = a, *y = b;
+	return x->slot < y->slot? -1: x->slot > y->slot;
+}
+
+static bool is_plt(const RBinSection *section) {
+	return section && section->name && !section->is_segment && (section->perm & R_PERM_X) && strstr (section->name, "plt");
+}
+
+static ut32 arm_immediate(ut32 word) {
+	ut32 value = word & 0xff, turn = (word >> 7) & 30;
+	return turn? (value >> turn) | (value << (32 - turn)): value;
+}
+
+/* The slot of the stub that starts there, or 0. */
+static ut64 stub_slot(const ut8 *code, size_t size, ut64 addr, bool is_arm, ut64 got) {
+	if (is_arm) {
+		/* add ip, pc, A; add ip, ip, B; ldr pc, [ip, C]! */
+		if (size < 12) {
+			return 0;
+		}
+		ut32 a = r_read_le32 (code), b = r_read_le32 (code + 4), c = r_read_le32 (code + 8);
+		if ((a & 0xfffff000) != 0xe28fc000 || (b & 0xfffff000) != 0xe28cc000 || (c & 0xfffff000) != 0xe5bcf000) {
+			return 0;
+		}
+		return (ut32)(addr + 8 + arm_immediate (a) + arm_immediate (b) + (c & 0xfff));
+	}
+	/* endbr32, which is not always there; jmp [ebx + A] or jmp [A] */
+	if (size >= 4 && r_read_le32 (code) == 0xfb1e0ff3) {
+		code += 4;
+		size -= 4;
+	}
+	if (size < 6 || code[0] != 0xff || (code[1] != 0xa3 && code[1] != 0x25)) {
+		return 0;
+	}
+	return (ut32)(r_read_le32 (code + 2) + (code[1] == 0xa3? got: 0));
+}
+
+static void name_stubs(RCore *core) {
+	RBinInfo *info = r_bin_get_info (core->bin);
+	RVecRBinReloc *relocs = r_bin_get_relocs (core->bin);
+	RVecRBinSection *sections = r_bin_get_sections_vec (core->bin);
+	RBinSection *section;
+	RBinReloc *reloc;
+	bool is_arm = !strcmp (info->arch, "arm");
+	ut64 got = 0;
+	if (!relocs || !sections) {
+		return;
+	}
+	locals = calloc (RVecRBinReloc_length (relocs) + 1, sizeof (Local));
+	if (!locals) {
+		fail ("There is not enough memory");
+	}
+	R_VEC_FOREACH (relocs, reloc) {
+		const RBinSymbol *symbol = reloc->symbol;
+		if (symbol && !symbol->is_imported && symbol->vaddr && *symbol_name (symbol->name)) {
+			Local *local = &locals[local_count++];
+			local->slot = address_of (core, reloc->paddr, reloc->vaddr);
+			local->target = address_of (core, symbol->paddr, symbol->vaddr);
+			local->name = symbol_name (symbol->name);
+		}
+	}
+	qsort (locals, local_count, sizeof (Local), by_slot);
+	r_core_anal_plt_stubs (core);
+	if (info->bits == 64 || info->big_endian || (!is_arm && strcmp (info->arch, "x86"))) {
+		return;
+	}
+	R_VEC_FOREACH (sections, section) {
+		if (section->name && (!strcmp (section->name, ".got.plt") || (!got && !strcmp (section->name, ".got")))) {
+			got = address_of (core, section->paddr, section->vaddr);
+		}
+	}
+	R_VEC_FOREACH (sections, section) {
+		if (!is_plt (section) || section->size > MUCH_CODE) {
+			continue;
+		}
+		ut64 start = address_of (core, section->paddr, section->vaddr), at;
+		ut8 *code = calloc (1, section->size + 1);
+		if (code && r_io_read_at (core->io, start, code, (int)section->size)) {
+			for (at = 0; at < section->size; at += 4) {
+				Local wanted = { .slot = stub_slot (code + at, section->size - at, start + at, is_arm, got) };
+				Local *local = wanted.slot? bsearch (&wanted, locals, local_count, sizeof (Local), by_slot): NULL;
+				if (local && !local->stub) {
+					char *name = r_str_newf ("sym.plt.%s", local->name);
+					local->stub = start + at;
+					r_flag_set (core->flags, name, local->stub, is_arm? 12: 6);
+					free (name);
+				}
+			}
+		}
+		free (code);
+	}
+}
+
 /* --- Functions --------------------------------------------------------------------------------- */
+
+/* A library has no entry point, and radare2 calls entry0 its first function, which may have a name. */
+static void name_entries(RCore *core) {
+	RListIter *iter;
+	RAnalFunction *function;
+	RBinSymbol *symbol;
+	RList *functions = r_anal_get_fcns (core->anal);
+	RVecRBinSymbol *symbols = r_bin_get_symbols_vec (core->bin);
+	if (!symbols) {
+		return;
+	}
+	r_list_foreach (functions, iter, function) {
+		if (!function->name || !r_str_startswith (function->name, "entry")) {
+			continue;
+		}
+		R_VEC_FOREACH (symbols, symbol) {
+			if (!symbol->is_imported && symbol->type && !strcmp (symbol->type, R_BIN_TYPE_FUNC_STR) && *symbol_name (symbol->name)
+				&& address_of (core, symbol->paddr, symbol->vaddr) == function->addr) {
+				char *name = r_str_newf ("sym.%s", symbol_name (symbol->name));
+				r_anal_function_rename (function, name);
+				free (name);
+				break;
+			}
+		}
+	}
+}
 
 static void analyse(RCore *core) {
 	r_core_cmd0 (core, "aa");
 	if (code_size (core) <= MUCH_CODE) {
 		r_core_cmd0 (core, "aac");
 	}
+	name_entries (core);
 }
 
 static RAnalFunction *function_in(RCore *core, ut64 addr) {
@@ -287,6 +425,7 @@ static RAnalFunction *function_at(RCore *core, ut64 *addr) {
 	RAnalFunction *function = function_in (core, *addr);
 	if (!function) {
 		r_core_call_at (core, *addr, "af");
+		name_entries (core);
 		function = function_in (core, *addr);
 	}
 	if (function) {
@@ -524,33 +663,75 @@ static const char *reference_type(int type) {
 	}
 }
 
-static void show_references(RCore *core, const char *list, const char *key, RVecAnalRef *references) {
+/* What a call to that address ends up in. */
+static ut64 without_stub(ut64 addr) {
+	size_t i;
+	for (i = 0; i < local_count; i++) {
+		if (locals[i].stub == addr) {
+			return locals[i].target;
+		}
+	}
+	return addr;
+}
+
+static const char *show_references(RCore *core, const char *before, const char *key, RVecAnalRef *references) {
 	RAnalRef *reference;
-	const char *before = "{";
-	fprintf (out, ",\"%s\":[", list);
 	if (references) {
 		R_VEC_FOREACH (references, reference) {
-			json_address (before, key, reference->addr);
-			json_key (",", "func", name_at (core, reference->addr));
+			ut64 addr = without_stub (reference->addr);
+			json_address (before, key, addr);
+			json_key (",", "func", name_at (core, addr));
 			json_key (",", "type", reference_type (reference->type));
 			fputs ("}", out);
 			before = ",{";
 		}
 		RVecAnalRef_free (references);
 	}
-	fputs ("]", out);
+	return before;
+}
+
+/* The stubs that name_stubs did not find: the code in the PLT that reads the slot. */
+static void find_stubs(RCore *core) {
+	RAnalRef *reference;
+	size_t i;
+	RBinObject *object = r_bin_cur_object (core->bin);
+	for (i = 0; i < local_count; i++) {
+		RVecAnalRef *references = locals[i].stub? NULL: r_anal_xrefs_get (core->anal, locals[i].slot);
+		if (!references) {
+			continue;
+		}
+		R_VEC_FOREACH (references, reference) {
+			if (is_plt (r_bin_get_section_at (object, reference->addr, true))) {
+				RFlagItem *flag = r_flag_get_at (core->flags, reference->addr, true);
+				RAnalFunction *function = function_in (core, reference->addr);
+				bool is_named = flag && flag->name && r_str_startswith (flag->name, "sym.plt.");
+				locals[i].stub = is_named? flag->addr: function? function->addr: reference->addr;
+				break;
+			}
+		}
+		RVecAnalRef_free (references);
+	}
 }
 
 static void command_xrefs(RCore *core, const char *where) {
 	ut64 addr = find (core, where);
+	size_t i;
 	analyse (core);
 	/* Every instruction of the program: also the references from code that is not in a function. */
 	r_core_cmd0 (core, "aar");
+	find_stubs (core);
 	RAnalFunction *function = r_anal_get_function_at (core->anal, addr);
 	json_address ("{\"ok\":true,", "addr", addr);
-	show_references (core, "to", "from", r_anal_xrefs_get (core->anal, addr));
-	show_references (core, "from", "to", function? r_anal_function_get_refs (function): r_anal_refs_get (core->anal, addr));
-	fputs ("}\n", out);
+	fputs (",\"to\":[", out);
+	const char *before = show_references (core, "{", "from", r_anal_xrefs_get (core->anal, addr));
+	for (i = 0; i < local_count; i++) {
+		if (locals[i].target == addr && locals[i].stub) {
+			before = show_references (core, before, "from", r_anal_xrefs_get (core->anal, locals[i].stub));
+		}
+	}
+	fputs ("],\"from\":[", out);
+	show_references (core, "{", "to", function? r_anal_function_get_refs (function): r_anal_refs_get (core->anal, addr));
+	fputs ("]}\n", out);
 }
 
 /* --- Start ------------------------------------------------------------------------------------- */
@@ -598,6 +779,7 @@ static void run(int argc, char **argv) {
 		fail ("%s needs a file%s", values[0], command < 3? "": " and the address or the name of a function");
 	}
 	RCore *core = open_file (values[1]);
+	name_stubs (core);
 	switch (command) {
 	case 0: command_info (core, values[1]); break;
 	case 1: command_functions (core, &options); break;

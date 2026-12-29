@@ -94,6 +94,10 @@ def check(r2om, file, arch, bits, kind, decompiles=True, names=True):
         exports = {item["name"]: item["vaddr"] for item in info["exports"]}
         found = r2om("functions", file, "--filter", "OM_SUM")
         assert found["total"] == 1 and found["functions"][0]["addr"] == exports["om_sum"], found
+        assert any(item["addr"] == exports["om_add"] and "om_add" in item["name"] for item in functions["functions"]), functions
+        if kind.startswith("elf"):
+            assert all(item["size"] for item in info["exports"]), info["exports"]
+            assert [item["name"] for item in info["imports"] if item["plt"] != "0x0"] == ["puts"], info["imports"]
         where = "om_sum"
 
     strings = r2om("strings", file, "--filter", "openmanager")
@@ -128,6 +132,7 @@ def check(r2om, file, arch, bits, kind, decompiles=True, names=True):
         assert "return" in code and "{" in code and ("while" in code or "for" in code or "do" in code) and "\x1b" not in code, code
         assert r2om("decompile", file, result["addr"])["c"] == code
         assert "* 3" in r2om("decompile", file, "om_add")["c"]
+        assert "om_add" in code and "entry0" not in code, code
     print(f"✓ {file}: {arch} {bits} {kind}, {functions['total']} functions, {len(info['imports'])} imports, {len(info['exports'])} exports", flush=True)
     return code
 
@@ -187,6 +192,18 @@ def main(out):
             text = r2om("decompile", has_dex, found[0]["addr"])["c"]
             assert "return" in text, text
             print("✓ classes.dex\n" + text)
+
+        # The actions of the plugin, with the script that its manifest installs.
+        install = json.loads((ROOT / "plugins/r2-decompiler/manifest.json").read_text(encoding="utf-8"))["tool"]["install"]
+        container.run(install[install.index("mkdir -p /root/.local/bin\n"):])
+        for arguments, result, texts in (
+                (("report", "libaarch64.so", "", ""), "libaarch64.so (report).txt", ("om_sum", "== Imports (1) ==", "Hello from OpenManager")),
+                (("decompile", "libaarch64.so", "om_sum"), "libaarch64.so - *om_sum.c", ("return", "om_add")),
+                (("disasm", "sample.wasm", r2om("functions", "/samples/sample.wasm")["functions"][-1]["addr"]), "sample.wasm - *.asm", ("0x",))):
+            container.run(f"mkdir -p /actions; cp /samples/{arguments[1]} /actions/; r2-decompiler {arguments[0]} /actions/{arguments[1]} " + " ".join(f"'{a}'" for a in arguments[2:])
+                          + "".join(f"; grep -qF '{text}' /actions/{result.replace(' ', chr(92) + ' ').replace('(', chr(92) + '(').replace(')', chr(92) + ')')}" for text in texts), {"LANGUAGE": "es_ES"})
+        container.run("! LANGUAGE=es_ES r2-decompiler decompile /actions/libaarch64.so nothing 2> /tmp/error; grep -q '^✗ There is no function' /tmp/error; rm -r /actions")
+        print("✓ the actions of the plugin")
 
         # Nothing of what is written is run, and every error is an answer.
         container.run("cp /samples/libaarch64.so '/samples/a;!touch pwned `touch pwned`.so'; echo text > /samples/text.so; "

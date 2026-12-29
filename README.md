@@ -43,9 +43,10 @@ These need OpenManager 3.8.20. Press and hold a file or folder to use them; each
 | `dist/ffmpeg-1.0.0.omplugin` | `mediatool`, `ffmpeg`, `ffprobe` | Converts, compresses and cuts video and sound with [FFmpeg](https://ffmpeg.org). |
 | `dist/yt-dlp-1.0.0.omplugin` | `download`, `yt-dlp` | Downloads videos and music with [yt-dlp](https://github.com/yt-dlp/yt-dlp). Only download what is yours or what you have permission for. |
 | `dist/il2cpp-dumper-1.0.0.omplugin` | `il2cpp`, `il2cpp-dumper` | The classes, fields and methods of games made with Unity, from the app or from `libil2cpp.so` and `global-metadata.dat`, with [il2cpp-dumper-rs](https://github.com/rodroidmods/il2cpp-dumper-rs) by Rodroid. |
+| `dist/r2-decompiler-1.0.0.omplugin` | `r2-decompiler`, `r2om` | The functions, imports and texts of programs and native libraries (`.so`, `.elf`, `.dll`, `.exe`, `.wasm`), and their code in assembly or C, with [radare2](https://github.com/radareorg/radare2) and [r2ghidra](https://github.com/radareorg/r2ghidra). `r2om` answers in JSON. |
 | `dist/lua-1.0.0.omplugin` | `lua`, `luac` | [Lua 5.4](https://www.lua.org) built for Android, with [lfs](https://github.com/lunarmodules/luafilesystem), [cjson](https://github.com/openresty/lua-cjson), [lpeg](https://www.inf.puc-rio.br/~roberto/lpeg/) and [linenoise](https://github.com/antirez/linenoise). |
 
-The programs of the first five are in [`programs/`](programs), and `python3 programs/build.py` puts them in their manifests.
+The programs of the first six are in [`programs/`](programs), and `python3 programs/build.py` puts them in their manifests.
 
 ### Parts of OpenManager (3.8.20 or later)
 
@@ -127,4 +128,5 @@ See [SCHEMA.md](SCHEMA.md) for the complete v1 format specification.
 - NetVex is made by [drag-team](https://github.com/drag-team/netvex-go) (Apache-2.0). The plugin packs its engine and is not made or endorsed by them.
 - The uv, OpenCode, Antigravity and Claude icons belong to Astral, Anomaly, Google and Anthropic. These plugins are not made or endorsed by them.
 - Lua and its logo belong to Lua.org, PUC-Rio. Lua and its libraries have the MIT licence (linenoise, BSD-2-Clause).
+- radare2 and r2ghidra are made by [radareorg](https://github.com/radareorg) under the LGPL-3.0, and the decompiler inside r2ghidra is that of [Ghidra](https://github.com/NationalSecurityAgency/ghidra) (Apache-2.0). The release of the engine has the source of everything it is built from. They do not make or endorse this plugin.
 - il2cpp-dumper-rs is made by [Rodroid](https://github.com/rodroidmods) under the GPL-3.0. The [release](https://github.com/uamo11/OpenManager-Plugins/releases/tag/il2cpp-8.5.0) has the source that it is built from, with what is changed in it. Unity and its logo are trademarks of Unity Technologies, which does not make or endorse this plugin.

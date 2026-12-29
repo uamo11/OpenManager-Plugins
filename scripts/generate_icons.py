@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Draw the theme's RGBA PNG icons using only the Python stdlib.
+"""Draw the theme's RGBA PNG icons, and the one of R2 Decompiler, using only the Python stdlib.
 
-The plugins' icons are logos, not drawn here: see "Credits" in README.md.
+The icons of the other plugins are logos, not drawn here: see "Credits" in README.md.
 
 Every glyph is a signed distance function (negative inside, in pixels), so
 edges get exact one-pixel anti-aliasing without supersampling.
@@ -109,8 +109,8 @@ def bezier(p0, p1, p2, p3, steps=16):
 def render(layers, scale=1):
     """Composite (sdf, color) layers; color is RGB or a (top, bottom) gradient."""
     out = bytearray()
-    for py in range(SIZE * scale):
-        for px in range(SIZE * scale):
+    for py in range(round(SIZE * scale)):
+        for px in range(round(SIZE * scale)):
             x, y = (px + 0.5) / scale, (py + 0.5) / scale
             r = g = b = alpha = 0.0  # premultiplied
             for sdf, color in layers:
@@ -261,6 +261,25 @@ def cyber_emerald_icon():
     ]
 
 
+def r2_decompiler_icon():
+    """A chip between the braces of C: the code that comes out of a program."""
+    left = (bezier((30, 20), (21, 20), (21, 26), (21, 32)) + bezier((21, 36), (21, 44), (18, 48), (12, 48))
+            + bezier((12, 48), (18, 48), (21, 52), (21, 60)) + bezier((21, 64), (21, 70), (21, 76), (30, 76)))
+    # Without the points where two curves meet twice.
+    left = [point for point, after in zip(left, left[1:] + [None]) if point != after]
+    right = [(96 - x, y) for x, y in left]
+    pins = [line([(x, 29), (x, 67)], 3.6) for x in (40, 48, 56)] + [line([(29, y), (67, y)], 3.6) for y in (40, 48, 56)]
+    chip = box(34, 34, 62, 62, 5)
+    return [
+        (box(2, 2, 94, 94, 21), ((0x24, 0x33, 0x52), (0x0E, 0x16, 0x28))),
+        (union(line(left, 6.5), line(right, 6.5)), ((0x7D, 0xE3, 0xFF), (0x2E, 0x9B, 0xF0))),
+        (union(*pins), (0xF5, 0xB9, 0x4A)),
+        (chip, (0xFF, 0xD1, 0x6B)),
+        (line([(43, 42), (49, 48), (43, 54)], 4), (0x14, 0x1E, 0x33)),
+        (line([(51, 54.5), (55, 54.5)], 4), (0x14, 0x1E, 0x33)),
+    ]
+
+
 def all_icons():
     icons = {f"themes/cyber-emerald/icons/{slot}.png": layers
              for slot, layers in theme_icons().items()}
@@ -304,6 +323,9 @@ def main():
     size = SIZE * STORE_SCALE
     icon = render(cyber_emerald_icon(), STORE_SCALE)
     (ROOT / "themes/cyber-emerald/icon.png").write_bytes(encode_png(size, size, icon))
+    folder = ROOT / "plugins/r2-decompiler"
+    folder.mkdir(exist_ok=True)
+    (folder / "icon.png").write_bytes(encode_png(256, 256, render(r2_decompiler_icon(), 256 / SIZE)))
 
 
 if __name__ == "__main__":

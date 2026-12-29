@@ -79,6 +79,11 @@ MESSAGES = {
                "Hãy chọn trò chơi: tệp .apk, hoặc libil2cpp.so và global-metadata.dat"),
     "NO_MATCH": ("No class of the game matches the filter:", "Ninguna clase del juego coincide con el filtro:", "游戏中没有与筛选条件匹配的类：", "Ни один класс игры не подходит под фильтр:",
                  "Nenhuma classe do jogo corresponde ao filtro:", "Tidak ada kelas gim yang cocok dengan filter:", "Không có lớp nào của trò chơi khớp với bộ lọc:"),
+    "ANALYSING": ("Analysing the code…", "Analizando el código…", "正在分析代码…", "Анализ кода…", "Analisando o código…", "Menganalisis kode…", "Đang phân tích mã…"),
+    "WHICH": ("Write the name or the address of a function: the report has the list", "Escribe el nombre o la dirección de una función: la lista está en el informe",
+              "请输入函数的名称或地址：列表在报告中", "Введите имя или адрес функции: список есть в отчёте",
+              "Escreva o nome ou o endereço de uma função: a lista está no relatório", "Tulis nama atau alamat fungsi: daftarnya ada di laporan",
+              "Hãy nhập tên hoặc địa chỉ của hàm: danh sách có trong báo cáo"),
 }
 
 OWN_LANGUAGE = """case $LANGUAGE in
@@ -398,6 +403,53 @@ chmod 755 "$home/il2cpp-dumper"
                                      "File lainnya: global-metadata.dat atau libil2cpp.so", "Tệp còn lại: global-metadata.dat hoặc libil2cpp.so"), "file", "",
                        description=t("Empty: the one in the same folder", "Vacío: el de la misma carpeta", "留空：同一文件夹中的文件", "Пусто: из той же папки",
                                      "Vazio: o da mesma pasta", "Kosong: yang ada di folder yang sama", "Để trống: tệp trong cùng thư mục")), *IL2CPP])])
+
+# --- R2 Decompiler -------------------------------------------------------------------------------
+x = Texts()
+PROGRAMS = "so elf dll exe wasm"
+FUNCTION = [setting(x, "function", t("Function", "Función", "函数", "Функция", "Função", "Fungsi", "Hàm"), "string", "",
+                    description=t("Its name or its address: main, JNI_OnLoad, 0x1a2b0. The report has the list.", "Su nombre o su dirección: main, JNI_OnLoad, 0x1a2b0. La lista está en el informe.",
+                                  "函数的名称或地址：main、JNI_OnLoad、0x1a2b0。列表在报告中。", "Её имя или адрес: main, JNI_OnLoad, 0x1a2b0. Список есть в отчёте.",
+                                  "O nome ou o endereço: main, JNI_OnLoad, 0x1a2b0. A lista está no relatório.", "Nama atau alamatnya: main, JNI_OnLoad, 0x1a2b0. Daftarnya ada di laporan.",
+                                  "Tên hoặc địa chỉ: main, JNI_OnLoad, 0x1a2b0. Danh sách có trong báo cáo."))]
+write(
+    "r2-decompiler", "R2 Decompiler (radare2)", "1.0.0", "Reverse engineering",
+    {"name": "radare2 + r2ghidra", "author": "radareorg", "url": "https://github.com/radareorg/radare2", "license": "LGPL-3.0"},
+    t("Looks inside programs and native libraries on the phone, without sending them anywhere: .so, .elf, .dll, .exe and .wasm. Long press the file for a report with its sections, imports, exports, functions and texts, or to get a function as C code or as assembly, by its name or its address. It uses radare2 and the decompiler of Ghidra, for ARM, ARM64, x86 and x86-64; of .wasm there is assembly but not C. The code it writes is an approximation of the original. The r2om command, which answers in JSON, stays in the terminal too.",
+      "Mira dentro de programas y bibliotecas nativas en el teléfono, sin enviarlos a ningún sitio: .so, .elf, .dll, .exe y .wasm. Mantén pulsado el archivo para sacar un informe con sus secciones, importaciones, exportaciones, funciones y textos, o para ver una función como código C o en ensamblador, por su nombre o su dirección. Usa radare2 y el descompilador de Ghidra, para ARM, ARM64, x86 y x86-64; de los .wasm hay ensamblador pero no C. El código que escribe es una aproximación del original. El comando r2om, que responde en JSON, queda también en la terminal.",
+      "在手机上查看程序和原生库的内部，不会上传：支持 .so、.elf、.dll、.exe 和 .wasm。长按文件可生成包含节区、导入、导出、函数和文本的报告，或按名称或地址将某个函数转为 C 代码或汇编。使用 radare2 和 Ghidra 的反编译器，支持 ARM、ARM64、x86 和 x86-64；.wasm 仅提供汇编，不提供 C。生成的代码是原始代码的近似结果。终端中也可使用以 JSON 回答的 r2om 命令。",
+      "Показывает, что внутри программ и нативных библиотек, прямо на телефоне, никуда их не отправляя: .so, .elf, .dll, .exe и .wasm. Удерживайте файл, чтобы получить отчёт с секциями, импортом, экспортом, функциями и текстами или увидеть функцию в виде кода на C либо ассемблера по её имени или адресу. Используются radare2 и декомпилятор Ghidra для ARM, ARM64, x86 и x86-64; для .wasm есть ассемблер, но не C. Полученный код — приближение к исходному. Команда r2om, отвечающая в JSON, доступна и в терминале.",
+      "Olha dentro de programas e bibliotecas nativas no telefone, sem enviá-los a lugar nenhum: .so, .elf, .dll, .exe e .wasm. Mantenha o arquivo pressionado para obter um relatório com seções, importações, exportações, funções e textos, ou para ver uma função como código C ou em assembly, pelo nome ou pelo endereço. Usa o radare2 e o descompilador do Ghidra, para ARM, ARM64, x86 e x86-64; de .wasm há assembly, mas não C. O código gerado é uma aproximação do original. O comando r2om, que responde em JSON, também fica no terminal.",
+      "Melihat isi program dan pustaka native di ponsel tanpa mengirimnya ke mana pun: .so, .elf, .dll, .exe, dan .wasm. Tekan lama file untuk membuat laporan berisi section, impor, ekspor, fungsi, dan teksnya, atau melihat sebuah fungsi sebagai kode C atau assembly berdasarkan nama atau alamatnya. Memakai radare2 dan dekompiler Ghidra untuk ARM, ARM64, x86, dan x86-64; untuk .wasm tersedia assembly, tetapi tidak C. Kode yang dihasilkan adalah perkiraan dari aslinya. Perintah r2om, yang menjawab dalam JSON, juga tersedia di terminal.",
+      "Xem bên trong chương trình và thư viện gốc ngay trên điện thoại, không gửi đi đâu: .so, .elf, .dll, .exe và .wasm. Nhấn giữ tệp để tạo báo cáo gồm các phân đoạn, hàm nhập, hàm xuất, hàm và văn bản, hoặc để xem một hàm dưới dạng mã C hay hợp ngữ theo tên hoặc địa chỉ. Dùng radare2 và trình dịch ngược của Ghidra cho ARM, ARM64, x86 và x86-64; với .wasm chỉ có hợp ngữ, không có C. Mã tạo ra chỉ gần đúng với bản gốc. Lệnh r2om, trả lời bằng JSON, cũng có trong terminal."),
+    {"runtime": "linux", "downloadMb": 0, "packages": ["libstdc++", "jq"],
+     "install": """home=/root/.om-r2
+case $(uname -m) in
+    aarch64) sum=SUM_AARCH64 ;;
+    x86_64) sum=SUM_X86_64 ;;
+esac
+rm -rf "$home.new"
+mkdir -p "$home.new"
+curl -fsSL -o "$home.new/r2om.tar.xz" "https://github.com/uamo11/OpenManager-Plugins/releases/download/r2-6.2.6/r2om-$(uname -m).tar.xz"
+echo "$sum  $home.new/r2om.tar.xz" | sha256sum -c - > /dev/null
+tar -xJf "$home.new/r2om.tar.xz" -C "$home.new"
+rm -f "$home.new/r2om.tar.xz"
+rm -rf "$home"
+mv "$home.new" "$home"
+""" + program("r2-decompiler", "r2.sh"),
+     "version": "r2om --version", "files": ["/root/.om-r2", "/root/.om-r2.new", "/root/.local/bin/r2-decompiler"],
+     "commands": {"r2-decompiler": "/root/.local/bin/r2-decompiler", "r2om": "/root/.om-r2/bin/r2om"}},
+    x, (),
+    [action(x, "report", t("Report: functions, imports, texts…", "Informe: funciones, importaciones, textos…", "报告：函数、导入、文本…", "Отчёт: функции, импорт, тексты…",
+                           "Relatório: funções, importações, textos…", "Laporan: fungsi, impor, teks…", "Báo cáo: hàm, nhập, văn bản…"),
+            "r2-decompiler report {path} '' {input.filter}", PROGRAMS,
+            [setting(x, "filter", t("Only the functions and texts with", "Solo las funciones y textos con", "仅限包含以下内容的函数和文本", "Только функции и тексты, содержащие", "Só as funções e textos com",
+                                    "Hanya fungsi dan teks dengan", "Chỉ các hàm và văn bản có"), "string", "",
+                     description=t("Empty: all", "Vacío: todos", "留空：全部", "Пусто: все", "Vazio: todos", "Kosong: semua", "Để trống: tất cả"))]),
+     action(x, "decompile", t("Decompile a function to C", "Descompilar una función a C", "将函数反编译为 C", "Декомпилировать функцию в C", "Descompilar uma função para C", "Dekompilasi fungsi ke C", "Dịch ngược một hàm sang C"),
+            "r2-decompiler decompile {path} {input.function}", "so elf dll exe", FUNCTION),
+     action(x, "disasm", t("Disassemble a function", "Desensamblar una función", "反汇编函数", "Дизассемблировать функцию", "Desmontar uma função", "Disassembly fungsi", "Phân rã một hàm thành hợp ngữ"),
+            "r2-decompiler disasm {path} {input.function}", PROGRAMS, FUNCTION)])
 
 # --- Lua -----------------------------------------------------------------------------------------
 x = Texts()
