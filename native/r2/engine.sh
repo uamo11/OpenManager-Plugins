@@ -1,5 +1,6 @@
 #!/bin/sh
-# radare2, r2ghidra and the processors of Ghidra, for build.sh, which runs this in Alpine.
+# radare2, r2ghidra and the processors of Ghidra, for build.sh, which runs this in Alpine. CI keeps the
+# result until this file changes.
 #   engine.sh OUT      # OUT/root is what is installed, OUT/files the source code
 set -eu
 out=$1

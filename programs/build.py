@@ -422,11 +422,11 @@ write(
       "Olha dentro de programas e bibliotecas nativas no telefone, sem enviá-los a lugar nenhum: .so, .elf, .dll, .exe e .wasm. Mantenha o arquivo pressionado para obter um relatório com seções, importações, exportações, funções e textos, ou para ver uma função como código C ou em assembly, pelo nome ou pelo endereço. Usa o radare2 e o descompilador do Ghidra, para ARM, ARM64, x86 e x86-64; de .wasm há assembly, mas não C. O código gerado é uma aproximação do original. O comando r2om, que responde em JSON, também fica no terminal.",
       "Melihat isi program dan pustaka native di ponsel tanpa mengirimnya ke mana pun: .so, .elf, .dll, .exe, dan .wasm. Tekan lama file untuk membuat laporan berisi section, impor, ekspor, fungsi, dan teksnya, atau melihat sebuah fungsi sebagai kode C atau assembly berdasarkan nama atau alamatnya. Memakai radare2 dan dekompiler Ghidra untuk ARM, ARM64, x86, dan x86-64; untuk .wasm tersedia assembly, tetapi tidak C. Kode yang dihasilkan adalah perkiraan dari aslinya. Perintah r2om, yang menjawab dalam JSON, juga tersedia di terminal.",
       "Xem bên trong chương trình và thư viện gốc ngay trên điện thoại, không gửi đi đâu: .so, .elf, .dll, .exe và .wasm. Nhấn giữ tệp để tạo báo cáo gồm các phân đoạn, hàm nhập, hàm xuất, hàm và văn bản, hoặc để xem một hàm dưới dạng mã C hay hợp ngữ theo tên hoặc địa chỉ. Dùng radare2 và trình dịch ngược của Ghidra cho ARM, ARM64, x86 và x86-64; với .wasm chỉ có hợp ngữ, không có C. Mã tạo ra chỉ gần đúng với bản gốc. Lệnh r2om, trả lời bằng JSON, cũng có trong terminal."),
-    {"runtime": "linux", "downloadMb": 0, "packages": ["libstdc++", "jq"],
+    {"runtime": "linux", "downloadMb": 15, "packages": ["libstdc++", "jq"],
      "install": """home=/root/.om-r2
 case $(uname -m) in
-    aarch64) sum=SUM_AARCH64 ;;
-    x86_64) sum=SUM_X86_64 ;;
+    aarch64) sum=6c98b22a487e4e02ecfa87fa5911f7cd8a497ce5c9956296e3262b8defa5e913 ;;
+    x86_64) sum=e8e1446c57fd0cfec80bc399f91640a055b06826c78b623f20aa6d5720fe0709 ;;
 esac
 rm -rf "$home.new"
 mkdir -p "$home.new"

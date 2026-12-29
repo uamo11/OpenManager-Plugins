@@ -125,6 +125,16 @@
       "installedBytes": 131955475
     }
   },
+  "org.openmanager.r2-decompiler": {
+    "arm64-v8a": {
+      "downloadBytes": 14715114,
+      "installedBytes": 54861610
+    },
+    "x86_64": {
+      "downloadBytes": 15573054,
+      "installedBytes": 54722884
+    }
+  },
   "org.openmanager.voices": {
     "arm64-v8a": {
       "downloadBytes": 18876431,

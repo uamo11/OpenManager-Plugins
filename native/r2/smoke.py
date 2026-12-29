@@ -7,6 +7,7 @@ Every answer has to be strict JSON with exactly the fields that OpenManager read
 sizes for sizes.json, the way scripts/measure_sizes.py does it.
 """
 import concurrent.futures
+import hashlib
 import json
 import pathlib
 import re
@@ -196,6 +197,7 @@ def main(out):
 
         # The actions of the plugin, with the script that its manifest installs.
         install = json.loads((ROOT / "plugins/r2-decompiler/manifest.json").read_text(encoding="utf-8"))["tool"]["install"]
+        assert hashlib.sha256(archive.read_bytes()).hexdigest() in install, "the plugin has the checksum of another build: put this one in programs/build.py"
         container.run(install[install.index("mkdir -p /root/.local/bin\n"):])
         for arguments, result, texts in (
                 (("report", "libaarch64.so", "", ""), "libaarch64.so (report).txt", ("om_sum", "== Imports (1) ==", "Hello from OpenManager")),
