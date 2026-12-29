@@ -22,6 +22,17 @@ apk add -q --no-progress build-base pkgconf tar xz clang lld
 cp -a "$out/work/engine/root" $prefix
 mkdir -p $prefix/bin
 export PKG_CONFIG_PATH=$prefix/lib/pkgconfig
+show() { echo "=== $1"; shift; "$@" || true; }
+mkdir /tmp/look
+for name in radare2 r2ghidra; do mkdir /tmp/look/$name; tar -xf "$out"/work/engine/files/$name-*.tar.xz -C /tmp/look/$name --strip-components=1; done
+show symbols sed -n '3040,3260p' /tmp/look/radare2/libr/core/cbin.c
+show elfsize grep -rnE "size" /tmp/look/radare2/libr/bin/format/elf/elf_symbols.inc.c /tmp/look/radare2/libr/bin/p/bin_elf.inc.c
+show bin grep -nE "SYMBOL|sym.*[sS]ize|[sS]ize.*sym" -r /tmp/look/radare2/libr/include/r_bin.h /tmp/look/radare2/libr/include/r_core.h /tmp/look/radare2/libr/bin/bin.c /tmp/look/radare2/libr/bin/bobj.c
+show attr grep -n "RBinAttr" -B3 -A3 /tmp/look/radare2/libr/include/r_bin.h
+show pdg sed -n '420,900p' /tmp/look/r2ghidra/src/core_ghidra.cpp
+show needed sh -c "for f in $prefix/lib/radare2/*/core_r2ghidra.so $prefix/lib/libr_core.so; do readelf -d \$f | grep -E 'NEEDED|RUNPATH|RPATH'; done"
+show files ls -l $prefix $prefix/lib $prefix/lib/radare2/* $prefix/sleigh
+echo "=== end"
 # shellcheck disable=SC2046
 gcc -std=gnu11 -O2 -ffile-prefix-map=/native=. -Wall -Wextra -Wno-unused-parameter -D_FORTIFY_SOURCE=2 -fstack-protector-strong \
     -o $prefix/bin/r2om /native/r2om.c $(pkg-config --cflags --libs r_core) -Wl,-rpath,'$ORIGIN/../lib' -s

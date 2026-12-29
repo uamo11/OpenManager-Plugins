@@ -25,17 +25,6 @@ fetch radare2 $r2 $r2_sum
 fetch r2ghidra $ghidra $ghidra_sum
 cd $work
 
-show() { echo "=== $1"; shift; "$@" || true; }
-show size grep -n "size" radare2/libr/include/r_bin.h
-show cbin grep -rnE "sym(bol)?->[a-z]*size|symbol_size" radare2/libr/core/cbin.c
-show lib grep -nE "R_LIB_LOAD_|r_lib_open|r_lib_load_paths" radare2/libr/include/r_lib.h
-show pdg sed -n '100,420p' r2ghidra/src/core_ghidra.cpp
-show archs sed -n '1,330p' r2ghidra/src/ArchMap.cpp
-show sleigh cat r2ghidra/ghidra/meson.build r2ghidra/ghidra-processors.txt.x86arm
-show sleighc grep -n "sleighc\|executable" -A6 r2ghidra/subprojects/ghidra-native/meson.build
-show ldefs grep -hE "slafile=| id=" r2ghidra/subprojects/ghidra-native/src/Processors/ARM/data/languages/ARM.ldefs r2ghidra/subprojects/ghidra-native/src/Processors/Dalvik/data/languages/Dalvik.ldefs
-echo "=== end"
-
 quiet() { # quiet NAME COMMAND...: its output only if it fails
     name=$1; shift
     echo "$name…"
@@ -43,22 +32,24 @@ quiet() { # quiet NAME COMMAND...: its output only if it fails
 }
 # Without what a decompiler does not need: scripts, debugger, network, screens and tests.
 CFLAGS=$flags quiet setup-radare2 meson setup radare2/build radare2 --prefix $prefix --libdir lib --buildtype plain --default-library shared --strip --wrap-mode nodownload \
-    -Dcli=disabled -Dwant_qjs=false -Dwant_panels=false -Dwant_mmc=false -Dwant_zydis=false -Duse_webui=false -Denable_tests=false -Denable_r2r=false \
+    -Dwant_qjs=false -Dwant_panels=false -Dwant_mmc=false -Dwant_zydis=false -Duse_webui=false -Denable_tests=false -Denable_r2r=false \
     -Ddebugger=false -Dnetwork=false
 quiet build-radare2 ninja -C radare2/build install
-export PKG_CONFIG_PATH=$prefix/lib/pkgconfig
+# The build of r2ghidra asks the program of radare2 where things are. It is not installed.
+export PKG_CONFIG_PATH=$prefix/lib/pkgconfig PATH="$prefix/bin:$PATH" LD_LIBRARY_PATH=$prefix/lib
 CFLAGS=$flags CXXFLAGS=$flags quiet setup-r2ghidra meson setup r2ghidra/build r2ghidra --prefix $prefix --libdir lib --buildtype plain --wrap-mode nodownload
 quiet build-r2ghidra meson compile -C r2ghidra/build core_r2ghidra sleighc
 mkdir -p $prefix/lib/radare2/$r2 $prefix/sleigh $prefix/licenses
 cp "$(find r2ghidra/build -name core_r2ghidra.so -type f)" $prefix/lib/radare2/$r2/
+rm -rf $prefix/bin
 sleighc=$work/$(find r2ghidra/build -name sleighc -type f)
 
-# Only the processors of phones and computers.
+# Only the processors of phones and computers, in the variants that r2ghidra chooses (ArchMap.cpp).
 processors=r2ghidra/subprojects/ghidra-native/src/Processors
-for file in AARCH64/AARCH64 x86/x86 x86/x86-64 ARM/ARM4t_le ARM/ARM5t_le ARM/ARM6_le ARM/ARM7_le ARM/ARM8_le ARM/ARM8m_le; do
+for file in AARCH64/AARCH64 ARM/ARM7_le x86/x86 x86/x86-64 Dalvik/Dalvik_Base Dalvik/Dalvik_DEX_Nougat Dalvik/Dalvik_DEX_Oreo \
+    Dalvik/Dalvik_DEX_Pie Dalvik/Dalvik_DEX_Android10 Dalvik/Dalvik_DEX_Android12; do
     echo "$processors/${file%/*}/data/languages/${file#*/}.slaspec"
 done > specs
-ls $processors/Dalvik/data/languages/*.slaspec >> specs
 # shellcheck disable=SC2016
 quiet sleigh xargs -P "$(nproc)" -a specs -I{} sh -c '"$0" "$1" "$2/$(basename "$1" .slaspec).sla"' "$sleighc" {} $prefix/sleigh
 for processor in AARCH64 ARM Dalvik x86; do
