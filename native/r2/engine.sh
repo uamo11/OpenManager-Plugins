@@ -40,9 +40,15 @@ export PKG_CONFIG_PATH=$prefix/lib/pkgconfig PATH="$prefix/bin:$PATH" LD_LIBRARY
 CFLAGS=$flags CXXFLAGS=$flags quiet setup-r2ghidra meson setup r2ghidra/build r2ghidra --prefix $prefix --libdir lib --buildtype plain --wrap-mode nodownload
 quiet build-r2ghidra meson compile -C r2ghidra/build core_r2ghidra sleighc
 mkdir -p $prefix/lib/radare2/$r2 $prefix/sleigh $prefix/licenses
-cp "$(find r2ghidra/build -name core_r2ghidra.so -type f)" $prefix/lib/radare2/$r2/
+built() { # built REGEX: the file with that name among the ones just built
+    found=$(find $work/r2ghidra/build -type f -regex ".*/$1" | head -1)
+    [ "$found" ] || { echo "There is no $1:"; find $work/r2ghidra/build -type f ! -name '*.o' | grep -v meson-; exit 1; } >&2
+    echo "$found"
+}
+plugin=$(built '\(lib\)?core_r2ghidra\.so[.0-9]*')
+sleighc=$(built sleighc)
+cp "$plugin" $prefix/lib/radare2/$r2/core_r2ghidra.so
 rm -rf $prefix/bin
-sleighc=$work/$(find r2ghidra/build -name sleighc -type f)
 
 # Only the processors of phones and computers, in the variants that r2ghidra chooses (ArchMap.cpp).
 processors=r2ghidra/subprojects/ghidra-native/src/Processors
