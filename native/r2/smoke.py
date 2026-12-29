@@ -79,6 +79,7 @@ def check(r2om, file, arch, bits, kind, decompiles=True, names=True):
     for item in info["exports"]:
         fields(item, name=str, vaddr="address", size=int)
     assert info["sections"]
+    assert len({(item["name"], item["vaddr"]) for item in info["exports"]}) == len(info["exports"]), info["exports"]
 
     functions = r2om("functions", file)
     fields(functions, ok=bool, total=int, functions=list)
@@ -129,7 +130,7 @@ def check(r2om, file, arch, bits, kind, decompiles=True, names=True):
         result = r2om("decompile", file, where)
         fields(result, ok=bool, addr="address", name=str, c=str)
         code = result["c"]
-        assert "return" in code and "{" in code and ("while" in code or "for" in code or "do" in code) and "\x1b" not in code, code
+        assert "return" in code and "{" in code and ("while" in code or "for" in code or "do" in code) and "\x1b" not in code and code[0] != "\n", code
         assert r2om("decompile", file, result["addr"])["c"] == code
         assert "* 3" in r2om("decompile", file, "om_add")["c"]
         assert "om_add" in code and "entry0" not in code, code

@@ -497,6 +497,59 @@ static void show_imports(RCore *core) {
 	free (stubs);
 }
 
+typedef struct {
+	const char *name;
+	ut64 addr;
+	ut64 size;
+	size_t order;
+} Export;
+
+static int by_export(const void *a, const void *b) {
+	const Export *x = a, *y = b;
+	int names = strcmp (x->name, y->name);
+	return names? names: x->addr != y->addr? (x->addr < y->addr? -1: 1): x->order < y->order? -1: 1;
+}
+
+static int by_order(const void *a, const void *b) {
+	return ((const Export *)a)->order < ((const Export *)b)->order? -1: 1;
+}
+
+/* Each one once: an ELF that is not stripped has them in two tables. */
+static void show_exports(RCore *core) {
+	size_t found = 0, count = 0, i;
+	RBinSymbol *symbol;
+	RVecRBinSymbol *symbols = r_bin_get_symbols_vec (core->bin);
+	Export *exports = calloc (symbols? RVecRBinSymbol_length (symbols) + 1: 1, sizeof (Export));
+	if (!exports) {
+		fail ("There is not enough memory");
+	}
+	if (symbols) {
+		R_VEC_FOREACH (symbols, symbol) {
+			bool is_public = symbol->bind && (!strcmp (symbol->bind, R_BIN_BIND_GLOBAL_STR) || !strcmp (symbol->bind, R_BIN_BIND_WEAK_STR));
+			if (!symbol->is_imported && is_public && *symbol_name (symbol->name)) {
+				exports[found] = (Export){ symbol_name (symbol->name), address_of (core, symbol->paddr, symbol->vaddr), symbol->attr.size, found };
+				found++;
+			}
+		}
+	}
+	qsort (exports, found, sizeof (Export), by_export);
+	for (i = 0; i < found; i++) {
+		if (!count || strcmp (exports[count - 1].name, exports[i].name) || exports[count - 1].addr != exports[i].addr) {
+			exports[count++] = exports[i];
+		}
+	}
+	qsort (exports, count, sizeof (Export), by_order);
+	fputs (",\"exports\":[", out);
+	for (i = 0; i < count; i++) {
+		json_key (i? ",{": "{", "name", exports[i].name);
+		json_address (",", "vaddr", exports[i].addr);
+		json_number (",", "size", exports[i].size);
+		fputs ("}", out);
+	}
+	fputs ("]", out);
+	free (exports);
+}
+
 static void command_info(RCore *core, const char *file) {
 	RBinInfo *info = r_bin_get_info (core->bin);
 	const char *before = "";
@@ -506,7 +559,6 @@ static void command_info(RCore *core, const char *file) {
 	bool is_wide = !strcmp (kind, "elf") || !strcmp (kind, "pe") || !strcmp (kind, "mach0");
 	char *format = is_wide? r_str_newf ("%s%d", kind, bits): strdup (kind);
 	RBinSection *section;
-	RBinSymbol *symbol;
 	json_key ("{\"ok\":true,", "file", file);
 	json_key (",", "arch", info->arch);
 	json_number (",", "bits", bits);
@@ -533,24 +585,8 @@ static void command_info(RCore *core, const char *file) {
 	}
 	fputs ("]", out);
 	show_imports (core);
-	fputs (",\"exports\":[", out);
-	before = "";
-	RVecRBinSymbol *symbols = r_bin_get_symbols_vec (core->bin);
-	if (symbols) {
-		R_VEC_FOREACH (symbols, symbol) {
-			bool is_public = symbol->bind && (!strcmp (symbol->bind, R_BIN_BIND_GLOBAL_STR) || !strcmp (symbol->bind, R_BIN_BIND_WEAK_STR));
-			if (symbol->is_imported || !is_public || !*symbol_name (symbol->name)) {
-				continue;
-			}
-			fputs (before, out);
-			json_key ("{", "name", symbol_name (symbol->name));
-			json_address (",", "vaddr", address_of (core, symbol->paddr, symbol->vaddr));
-			json_number (",", "size", symbol->attr.size);
-			fputs ("}", out);
-			before = ",";
-		}
-	}
-	fputs ("]}\n", out);
+	show_exports (core);
+	fputs ("}\n", out);
 }
 
 static void command_functions(RCore *core, const Options *options) {
@@ -613,6 +649,7 @@ static void command_strings(RCore *core, const Options *options) {
 }
 
 static void show_text(RCore *core, ut64 addr, const char *key, const char *text) {
+	text += strspn (text, "\n");
 	json_address ("{\"ok\":true,", "addr", addr);
 	json_key (",", "name", name_at (core, addr));
 	json_key (",", key, text);
