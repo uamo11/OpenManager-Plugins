@@ -25,13 +25,9 @@ export PKG_CONFIG_PATH=$prefix/lib/pkgconfig
 show() { echo "=== $1"; shift; "$@" || true; }
 mkdir /tmp/look
 for name in radare2 r2ghidra; do mkdir /tmp/look/$name; tar -xf "$out"/work/engine/files/$name-*.tar.xz -C /tmp/look/$name --strip-components=1; done
-show symbols sed -n '3040,3260p' /tmp/look/radare2/libr/core/cbin.c
-show elfsize grep -rnE "size" /tmp/look/radare2/libr/bin/format/elf/elf_symbols.inc.c /tmp/look/radare2/libr/bin/p/bin_elf.inc.c
-show bin grep -nE "SYMBOL|sym.*[sS]ize|[sS]ize.*sym" -r /tmp/look/radare2/libr/include/r_bin.h /tmp/look/radare2/libr/include/r_core.h /tmp/look/radare2/libr/bin/bin.c /tmp/look/radare2/libr/bin/bobj.c
-show attr grep -n "RBinAttr" -B3 -A3 /tmp/look/radare2/libr/include/r_bin.h
-show pdg sed -n '420,900p' /tmp/look/r2ghidra/src/core_ghidra.cpp
-show needed sh -c "for f in $prefix/lib/radare2/*/core_r2ghidra.so $prefix/lib/libr_core.so; do readelf -d \$f | grep -E 'NEEDED|RUNPATH|RPATH'; done"
-show files ls -l $prefix $prefix/lib $prefix/lib/radare2/* $prefix/sleigh
+show reloc grep -n "typedef struct r_bin_reloc_t" -A24 /tmp/look/radare2/libr/include/r_bin.h
+show elf sed -n '110,200p;540,625p;1165,1215p;2280,2350p' /tmp/look/radare2/libr/bin/p/bin_elf.inc.c
+show plt grep -rnEi "plt" /tmp/look/radare2/libr/bin/format/elf/elf.c /tmp/look/radare2/libr/core/cbin.c /tmp/look/radare2/libr/core/canal.c
 echo "=== end"
 # shellcheck disable=SC2046
 gcc -std=gnu11 -O2 -ffile-prefix-map=/native=. -Wall -Wextra -Wno-unused-parameter -D_FORTIFY_SOURCE=2 -fstack-protector-strong \
@@ -75,5 +71,30 @@ clang --target=aarch64-linux-gnu -O1 -fPIC -shared -nostdlib -fuse-ld=lld -Wl,--
 clang --target=x86_64-pc-windows-msvc -O1 -c -o /tmp/pe.obj /native/sample.c
 lld-link /dll /noentry /force:unresolved /export:om_add /export:om_sum /out:sample.dll /tmp/pe.obj
 clang --target=wasm32 -O1 -nostdlib -Wl,--no-entry -Wl,--export-all -Wl,--allow-undefined -o sample.wasm /native/sample.c
+cat > /tmp/look.c <<'OM_END'
+#include <r_core.h>
+int main(int argc, char **argv) {
+	int i;
+	RCore *core = r_core_new ();
+	r_config_set_i (core->config, "scr.color", 0);
+	r_core_loadlibs (core, R_CORE_LOADLIBS_ALL, NULL);
+	r_core_file_open (core, argv[1], R_PERM_R, 0);
+	r_core_bin_load (core, argv[1], UT64_MAX);
+	for (i = 2; i < argc; i++) {
+		char *text = r_core_cmd_str (core, argv[i]);
+		printf ("--- %s\n%s\n", argv[i], text? text: "");
+		free (text);
+	}
+	fflush (stdout);
+	_exit (0);
+}
+OM_END
+tar -xf "$out"/work/engine/files/radare2-*.tar.xz -C /tmp/look/radare2 --strip-components=1
+cp -a "$out/work/engine/root/include" $prefix/include; mkdir -p $prefix/lib/pkgconfig; cp "$out"/work/engine/root/lib/pkgconfig/* $prefix/lib/pkgconfig/
+# shellcheck disable=SC2046
+gcc -w -o /tmp/look.bin /tmp/look.c $(pkg-config --cflags --libs r_core) -Wl,-rpath,$prefix/lib
+for target in aarch64 armv7a i686 x86_64; do
+    show "$target" env HOME=/tmp SLEIGHHOME=$prefix/sleigh /tmp/look.bin lib$target.so iS ir is ii aa aac aar afl axl "pd 60 @ section..text" "pd 24 @ section..plt" f
+done
 chmod -R a+rwX "$out"
 ls -l "$out" "$samples"

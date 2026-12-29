@@ -170,11 +170,6 @@ static const char *symbol_name(const RBinName *name) {
 	return !name? "": R_STR_ISNOTEMPTY (name->oname)? name->oname: R_STR_ISNOTEMPTY (name->name)? name->name: "";
 }
 
-static ut64 symbol_size(RCore *core, const RBinSymbol *symbol) {
-	RAnalFunction *function = r_anal_get_function_at (core->anal, address_of (core, symbol->paddr, symbol->vaddr));
-	return function? r_anal_function_realsize (function): 0;
-}
-
 static ut64 code_size(RCore *core) {
 	ut64 size = 0;
 	RBinSection *section;
@@ -411,7 +406,7 @@ static void command_info(RCore *core, const char *file) {
 			fputs (before, out);
 			json_key ("{", "name", symbol_name (symbol->name));
 			json_address (",", "vaddr", address_of (core, symbol->paddr, symbol->vaddr));
-			json_number (",", "size", symbol_size (core, symbol));
+			json_number (",", "size", symbol->attr.size);
 			fputs ("}", out);
 			before = ",";
 		}
