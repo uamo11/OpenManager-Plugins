@@ -1,58 +1,68 @@
 #!/bin/sh
 # Builds the engine of the R2 Decompiler plugin: radare2 and r2ghidra (LGPL-3.0), and r2om, the
 # program of r2om.c that OpenManager talks to. For the machine it runs on, in the Alpine of the plugin.
-#   native/r2/build.sh OUT            # needs docker
-#   native/r2/build.sh OUT api        # only prints the parts of the sources that r2om.c depends on
+#   sh native/r2/build.sh OUT [engine]      # needs docker; engine: only the part that takes long
+# OUT gets r2om-ARCH.tar.xz, which is unpacked in /root/.om-r2, the source of everything in it, and
+# in OUT/work the engine, used again if it is there, and what smoke.py tests.
 set -eu
-here=$(cd "$(dirname "$0")" && pwd)
-r2=6.2.6
-r2_sum=1a0e09c0f781337ae8cd3f4a1d295ac64344d0b019031f75755dbc8e246b9f8a
-ghidra=6.2.6
-ghidra_sum=4fe9aeb4ab226b6b552b5d61a284f9b6b08b20579bbac1bcaa6785bfe957991f
-
 if [ ! -f /etc/alpine-release ]; then
-    mkdir -p "$1"; out=$(cd "$1" && pwd)
-    exec docker run --rm -v "$here:/native:ro" -v "$out:/out" alpine:3.25 sh /native/build.sh /out "${2:-all}"
-fi
-
-apk add -q --no-progress curl tar xz
-work=/tmp/r2
-mkdir -p $work/radare2 $work/r2ghidra
-fetch() { # fetch NAME VERSION SHA256
-    curl -fsSL --retry 3 -o "$work/$1.tar.xz" "https://github.com/radareorg/$1/releases/download/$2/$1-$2.tar.xz"
-    echo "$3  $work/$1.tar.xz" | sha256sum -c -
-    tar -xf "$work/$1.tar.xz" -C "$work/$1" --strip-components=1
-}
-fetch radare2 $r2 $r2_sum
-fetch r2ghidra $ghidra $ghidra_sum
-
-if [ "${2:-all}" = api ]; then
-    show() { echo "=== $1"; shift; "$@" || true; }
-    cd $work/radare2
-    show r2-tree ls . subprojects
-    show r2-options cat meson_options.txt
-    show r2-prefix grep -rn "R2_PREFIX\|R2_LIBR_PLUGINS\|R2_NOPLUGINS" libr/util libr/core/core.c libr/core/libs.c libr/include/r_userconf.h.in
-    show r2-libs cat libr/core/libs.c
-    show core grep -nE "r_core_(new|free|init|fini|file_open|bin_load|cmd|call|seek|loadlibs|anal_all|flag_get)[a-z0-9_]*\(|R_CORE_LOADLIBS" libr/include/r_core.h
-    show bin grep -nE "R_API .*r_bin_(get|name|cur|symbol|open|options|string)[a-z0-9_]*\(" libr/include/r_bin.h
-    for s in r_bin_addr_t r_bin_name_t r_bin_section_t r_bin_import_t r_bin_symbol_t r_bin_string_t r_bin_info_t r_bin_object_t; do
-        show "struct $s" sed -n "/^typedef struct $s/,/^}/p" libr/include/r_bin.h
-    done
-    show anal grep -nE "R_API .*(refs_|_function|get_fcn|ref_type)[a-z0-9_]*\(|R_ANAL_REF_TYPE" libr/include/r_anal.h
-    for s in r_anal_function_t r_anal_ref_t; do show "struct $s" sed -n "/^typedef struct $s/,/^}/p" libr/include/r_anal.h; done
-    show flag grep -nE "R_API .*r_flag_get[a-z0-9_]*\(" libr/include/r_flag.h
-    show flag-item sed -n "/^typedef struct r_flag_item_t/,/^}/p" libr/include/r_flag.h
-    show json cat libr/include/r_util/r_json.h
-    show vec grep -nE "define R_VEC_(FOREACH|TYPE)|define RVecType|RVec##|_length|_free" libr/include/r_vec.h
-    show sandbox grep -rn "R_SANDBOX_GRAIN\|sandbox.grain" libr/include libr/core/cconfig.c
-    show plugins sed -n "1,400p" meson.build
-    cd $work/r2ghidra
-    show ghidra-tree ls . src subprojects ghidra ghidra-processors
-    show ghidra-meson cat meson.build
-    show ghidra-options cat meson_options.txt
-    show ghidra-files find . -name "*.wrap" -o -name "*.ldefs" -o -name "*.slaspec" -o -name "LICENSE*" -o -name "COPYING*"
-    show ghidra-home grep -rn -i -A12 "sleighhome" src
+    here=$(cd "$(dirname "$0")" && pwd)
+    mkdir -p "$1/work"; out=$(cd "$1" && pwd)
+    alpine() { docker run --rm -v "$here:/native:ro" -v "$out:/out" alpine:3.25 sh "$@"; }
+    [ -d "$out/work/engine/root" ] || alpine /native/engine.sh /out/work/engine
+    [ "${2:-}" = engine ] || alpine /native/build.sh /out
     exit
 fi
-echo "Not written yet" >&2
-exit 1
+
+out=$1
+arch=$(uname -m)
+prefix=/root/.om-r2
+export SOURCE_DATE_EPOCH=1767225600 LC_ALL=C TZ=UTC
+apk add -q --no-progress build-base pkgconf tar xz clang lld
+cp -a "$out/work/engine/root" $prefix
+mkdir -p $prefix/bin
+export PKG_CONFIG_PATH=$prefix/lib/pkgconfig
+# shellcheck disable=SC2046
+gcc -std=gnu11 -O2 -ffile-prefix-map=/native=. -Wall -Wextra -Wno-unused-parameter -D_FORTIFY_SOURCE=2 -fstack-protector-strong \
+    -o $prefix/bin/r2om /native/r2om.c $(pkg-config --cflags --libs r_core) -Wl,-rpath,'$ORIGIN/../lib' -s
+$prefix/bin/r2om --version
+
+# What is only for developers or for the terminal of radare2.
+cd $prefix
+du -sk lib/* share/radare2/*/* sleigh | sort -n
+rm -rf include lib/pkgconfig share/man share/doc share/zsh
+for name in www cons hud panels fortunes scripts zigns; do rm -rf share/radare2/*/$name; done
+find lib -name '*.a' -delete
+find lib -name '*.so*' -type f -exec strip --strip-unneeded {} +
+cat > licenses/README.txt <<OM_END
+r2om (OpenManager), radare2 and r2ghidra are free software under the LGPL-3.0; the decompiler of
+Ghidra, inside r2ghidra, has the Apache-2.0 licence. They come without any warranty.
+https://github.com/radareorg/radare2
+https://github.com/radareorg/r2ghidra
+The source code of this build, with the scripts that build it, is r2om-source.tar in the same release:
+https://github.com/uamo11/OpenManager-Plugins/releases
+The libraries are apart, in lib, so that they can be replaced by others.
+OM_END
+chmod -R u=rwX,go=rX .
+
+# The same bytes for the same files: the plugin only accepts the SHA-256 it was written with.
+archive() { tar --sort=name --mtime=@$SOURCE_DATE_EPOCH --owner=0 --group=0 --numeric-owner -C "$1" -cf - .; }
+archive $prefix | xz -9e -T1 > "$out/r2om-$arch.tar.xz"
+mkdir /tmp/source
+cp "$out"/work/engine/files/* /native/* /tmp/source/
+chmod -R u=rwX,go=rX /tmp/source
+archive /tmp/source > "$out/r2om-source.tar"
+
+# The same code for every architecture: smoke.py asks r2om about each one.
+samples=$out/work/samples
+rm -rf "$samples"; mkdir -p "$samples"; cd "$samples"
+for target in aarch64 x86_64 armv7a i686; do
+    clang --target=$target-linux-gnu -O1 -fPIC -shared -nostdlib -fuse-ld=lld -o lib$target.so /native/sample.c
+done
+# Where a double would lose the last digits of the addresses.
+clang --target=aarch64-linux-gnu -O1 -fPIC -shared -nostdlib -fuse-ld=lld -Wl,--image-base=0x7fedcba987650000 -o libhigh.so /native/sample.c
+clang --target=x86_64-pc-windows-msvc -O1 -c -o /tmp/pe.obj /native/sample.c
+lld-link /dll /noentry /force:unresolved /export:om_add /export:om_sum /out:sample.dll /tmp/pe.obj
+clang --target=wasm32 -O1 -nostdlib -Wl,--no-entry -Wl,--export-all -Wl,--allow-undefined -o sample.wasm /native/sample.c
+chmod -R a+rwX "$out"
+ls -l "$out" "$samples"

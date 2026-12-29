@@ -1,11 +1,11 @@
 name: Native programs
 
 # The programs of the plugins that nobody publishes for a phone. A branch native/NAME... only builds
-# them; a tag lua-VERSION or il2cpp-VERSION also publishes them.
+# them; a tag lua-VERSION, il2cpp-VERSION or r2-VERSION also publishes them.
 on:
   push:
     branches: [ 'native/**' ]
-    tags: [ 'lua-*', 'il2cpp-*' ]
+    tags: [ 'lua-*', 'il2cpp-*', 'r2-*' ]
 
 permissions:
   contents: read
@@ -62,7 +62,44 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - run: sh native/r2/build.sh out api
+      # radare2 and r2ghidra take most of the time and only change with engine.sh. A tag never finds the
+      # ones of a branch: what is published is built whole.
+      - uses: actions/cache/restore@v4
+        id: engine
+        with:
+          path: out/work/engine
+          key: r2-${{ matrix.os }}-${{ hashFiles('native/r2/engine.sh') }}
+      - run: sh native/r2/build.sh out engine
+      - uses: actions/cache/save@v4
+        if: steps.engine.outputs.cache-hit != 'true'
+        with:
+          path: out/work/engine
+          key: ${{ steps.engine.outputs.cache-primary-key }}
+      - run: sh native/r2/build.sh out
+      - run: python3 native/r2/smoke.py out
+      - run: rm -rf out/work && cd out && sha256sum *
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r2-${{ matrix.os }}
+          path: out
+
+  publish-r2:
+    if: startsWith(github.ref, 'refs/tags/r2-')
+    needs: r2
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd out && sha256sum *)
+          gh release create "$GITHUB_REF_NAME" out/* --latest=false -R "$GITHUB_REPOSITORY" --title "R2 Decompiler engine $GITHUB_REF_NAME" \
+            --notes "[radare2](https://github.com/radareorg/radare2) and [r2ghidra](https://github.com/radareorg/r2ghidra) 6.2.6, LGPL-3.0, with r2om, for Linux (musl) on ARM64 and x86-64. The decompiler of Ghidra has the Apache-2.0 licence. The source code of everything is in r2om-source.tar. Built by native/r2/build.sh."
 
   publish-il2cpp:
     if: startsWith(github.ref, 'refs/tags/il2cpp-')
