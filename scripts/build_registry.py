@@ -57,7 +57,7 @@ COMMAND_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
 # What each program downloads and takes up, by phone: scripts/measure_sizes.py.
 SIZES = json.loads((ROOT / "sizes.json").read_text(encoding="utf-8"))
 # Code the app itself runs: each version of OpenManager has the SHA-256 of the one it accepts.
-CODES = {"java_tools", "key_attestation", "mcp"}
+CODES = {"java_tools", "key_attestation", "mcp", "music"}
 CODE_FILE = "code.jar"
 TOOL_KEYS = {"runtime", "commands", "abis", "downloadMb"}
 OPTIONAL_TOOL_KEYS = {"packages", "install", "files", "release", "version", "env", "packageManager", "ui", "images", "folder"}
@@ -363,6 +363,9 @@ def package_files(folder, assets):
         require(not path.is_symlink(), f"symlinks are not allowed: {relative}")
         # Screenshots are downloaded when the details are opened, not installed.
         if relative.parts[0] == "screenshots":
+            continue
+        # The versions that OM Music says it is, which it reads from here when YouTube no longer takes its own.
+        if relative.as_posix() == "clients.json":
             continue
         if path.is_file() and not any(part.startswith(".") for part in relative.parts):
             found[relative.as_posix()] = path

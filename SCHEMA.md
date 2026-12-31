@@ -87,7 +87,7 @@ Parts of OpenManager that few people need, left out of the APK. `"code": "java_t
 
 `"code": "mcp"` (since 3.8.24) is a server for AI assistants, with its screen and with a service that goes on in the background until the person turns it off.
 
-Their source is in OpenManager, in `tools/java-tools`, `tools/key-attestation` and `tools/mcp`, with the scripts that build them.
+Their source is in OpenManager, in `tools/java-tools`, `tools/key-attestation`, `tools/mcp` and `tools/music`, with the scripts that build them.
 
 ## 3. Theme Package (`.omtheme`)
 

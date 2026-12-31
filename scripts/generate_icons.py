@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the theme's RGBA PNG icons, and the one of R2 Decompiler, using only the Python stdlib.
+"""Draw the theme's RGBA PNG icons, and those of R2 Decompiler and OM Music, using only the Python stdlib.
 
 The icons of the other plugins are logos, not drawn here: see "Credits" in README.md.
 
@@ -280,6 +280,18 @@ def r2_decompiler_icon():
     ]
 
 
+def music_icon():
+    """A note over the waves of its sound."""
+    note = union(circle(35, 66, 10.5), circle(65, 59, 10.5), line([(42.5, 65), (42.5, 31)], 6), line([(72.5, 58), (72.5, 24)], 6),
+                 polygon([(41.5, 27), (73.5, 19.5), (73.5, 31), (41.5, 38.5)], 2))
+    waves = union(line([(17, 43), (17, 53)], 4.5), line([(26, 37), (26, 47)], 4.5), line([(83, 40), (83, 56)], 4.5))
+    return [
+        (box(2, 2, 94, 94, 21), ((0x6D, 0x3B, 0xF5), (0x1E, 0x10, 0x4A))),
+        (waves, (0xA7, 0x8B, 0xFA)),
+        (note, ((0xFF, 0xFF, 0xFF), (0xE4, 0xD9, 0xFF))),
+    ]
+
+
 def all_icons():
     icons = {f"themes/cyber-emerald/icons/{slot}.png": layers
              for slot, layers in theme_icons().items()}
@@ -323,9 +335,10 @@ def main():
     size = SIZE * STORE_SCALE
     icon = render(cyber_emerald_icon(), STORE_SCALE)
     (ROOT / "themes/cyber-emerald/icon.png").write_bytes(encode_png(size, size, icon))
-    folder = ROOT / "plugins/r2-decompiler"
-    folder.mkdir(exist_ok=True)
-    (folder / "icon.png").write_bytes(encode_png(256, 256, render(r2_decompiler_icon(), 256 / SIZE)))
+    for name, layers in (("r2-decompiler", r2_decompiler_icon()), ("music", music_icon())):
+        folder = ROOT / "plugins" / name
+        folder.mkdir(exist_ok=True)
+        (folder / "icon.png").write_bytes(encode_png(256, 256, render(layers, 256 / SIZE)))
 
 
 if __name__ == "__main__":
