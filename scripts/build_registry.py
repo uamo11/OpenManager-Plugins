@@ -57,7 +57,7 @@ COMMAND_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,39}")
 # What each program downloads and takes up, by phone: scripts/measure_sizes.py.
 SIZES = json.loads((ROOT / "sizes.json").read_text(encoding="utf-8"))
 # Code the app itself runs: each version of OpenManager has the SHA-256 of the one it accepts.
-CODES = {"java_tools", "key_attestation", "mcp", "music"}
+CODES = {"java_tools", "key_attestation", "localsend", "mcp", "music"}
 CODE_FILE = "code.jar"
 TOOL_KEYS = {"runtime", "commands", "abis", "downloadMb"}
 OPTIONAL_TOOL_KEYS = {"packages", "install", "files", "release", "version", "env", "packageManager", "ui", "images", "folder"}
