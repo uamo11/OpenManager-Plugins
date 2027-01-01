@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the theme's RGBA PNG icons, and those of R2 Decompiler, OM Music and LocalSend, using only the Python stdlib.
+"""Draw the theme's RGBA PNG icons, and those of R2 Decompiler and OM Music, using only the Python stdlib.
 
 The icons of the other plugins are logos, not drawn here: see "Credits" in README.md.
 
@@ -292,20 +292,6 @@ def music_icon():
     ]
 
 
-def localsend_icon():
-    """What goes to another device and what comes from it, between two screens."""
-    def device(x0, y0, x1, y1):
-        return box(x0, y0, x1, y1, 5), box(x0 + 4, y0 + 5, x1 - 4, y1 - 9, 2)
-    left, right = device(13, 27, 37, 69), device(59, 27, 83, 69)
-    return [
-        (box(2, 2, 94, 94, 21), ((0x14, 0xB8, 0xA6), (0x06, 0x3F, 0x46))),
-        (union(left[0], right[0]), ((0xFF, 0xFF, 0xFF), (0xD5, 0xF5, 0xF0))),
-        (union(left[1], right[1]), (0x0B, 0x5B, 0x60)),
-        (union(line([(30, 41), (62, 41)], 5.5), line([(54, 33), (62, 41), (54, 49)], 5.5)), (0xFF, 0xD1, 0x6B)),
-        (union(line([(66, 56), (34, 56)], 5.5), line([(42, 48), (34, 56), (42, 64)], 5.5)), (0x7D, 0xF0, 0xDC)),
-    ]
-
-
 def all_icons():
     icons = {f"themes/cyber-emerald/icons/{slot}.png": layers
              for slot, layers in theme_icons().items()}
@@ -349,7 +335,7 @@ def main():
     size = SIZE * STORE_SCALE
     icon = render(cyber_emerald_icon(), STORE_SCALE)
     (ROOT / "themes/cyber-emerald/icon.png").write_bytes(encode_png(size, size, icon))
-    for name, layers in (("r2-decompiler", r2_decompiler_icon()), ("music", music_icon()), ("localsend", localsend_icon())):
+    for name, layers in (("r2-decompiler", r2_decompiler_icon()), ("music", music_icon())):
         folder = ROOT / "plugins" / name
         folder.mkdir(exist_ok=True)
         (folder / "icon.png").write_bytes(encode_png(256, 256, render(layers, 256 / SIZE)))

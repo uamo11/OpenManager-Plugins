@@ -3,11 +3,11 @@
   "schemaVersion": 1,
   "id": "org.openmanager.localsend",
   "name": "LocalSend",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "uamo11",
   "category": "Network",
   "icon": "icon.png",
-  "minVersionCode": 282,
+  "minVersionCode": 284,
   "code": "localsend",
   "description": "Send and receive files, folders and texts on your local network, with LocalSend on the other device: phones, tablets and computers with Android, iPhone, Windows, macOS or Linux. Hold what you want to send in OpenManager and choose “Send with LocalSend”: also several folders, what is inside a ZIP or what is on a server. Receiving is off until you turn it on, and each delivery is asked before anything is saved; you can also set a PIN. What is sent goes encrypted and straight from one device to the other, without Internet, accounts or servers. While it waits it hardly uses battery. Compatible with the LocalSend protocol; it is not made by LocalSend. Android 7 or later.",
   "screenshots": [

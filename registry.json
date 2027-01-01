@@ -894,19 +894,19 @@
       "format": "omplugin",
       "id": "org.openmanager.localsend",
       "name": "LocalSend",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "uamo11",
       "description": "Send and receive files, folders and texts on your local network, with LocalSend on the other device: phones, tablets and computers with Android, iPhone, Windows, macOS or Linux. Hold what you want to send in OpenManager and choose “Send with LocalSend”: also several folders, what is inside a ZIP or what is on a server. Receiving is off until you turn it on, and each delivery is asked before anything is saved; you can also set a PIN. What is sent goes encrypted and straight from one device to the other, without Internet, accounts or servers. While it waits it hardly uses battery. Compatible with the LocalSend protocol; it is not made by LocalSend. Android 7 or later.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/localsend-1.0.0.omplugin",
-      "sha256": "57242197a1aed4be79d556dcd7f99141cfee3b75271125bc7a87b26c0f9c8059",
-      "sizeBytes": 192365,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/localsend-1.1.0.omplugin",
+      "sha256": "ab6cf29b527a5964f27c6b8186e8714bf9b8c5c40b6529be9976b00f9501b215",
+      "sizeBytes": 252221,
       "permissions": [],
       "tags": [
         "plugin",
         "localsend"
       ],
       "category": "Network",
-      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/localsend/icon.png?v=65b831ff",
+      "iconUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/localsend/icon.png?v=00774a95",
       "screenshots": [
         "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/localsend/screenshots/localsend-1-send.png",
         "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/plugins/localsend/screenshots/localsend-2-sending.png",
@@ -932,7 +932,7 @@
           "description": "Gửi và nhận tệp, thư mục và văn bản trong mạng nội bộ, với LocalSend trên thiết bị kia: điện thoại, máy tính bảng và máy tính dùng Android, iPhone, Windows, macOS hoặc Linux. Nhấn giữ thứ bạn muốn gửi trong OpenManager rồi chọn “Gửi bằng LocalSend”: cả nhiều thư mục, nội dung trong ZIP hoặc tệp trên máy chủ. Chức năng nhận tắt cho đến khi bạn bật, và mỗi lần đều hỏi trước khi lưu; bạn cũng có thể đặt mã PIN. Dữ liệu được mã hóa và đi thẳng từ thiết bị này sang thiết bị kia, không cần Internet, tài khoản hay máy chủ. Khi chờ hầu như không tốn pin. Tương thích với giao thức LocalSend; không phải do LocalSend làm. Android 7 trở lên."
         }
       },
-      "minVersionCode": 282
+      "minVersionCode": 284
     },
     {
       "format": "omplugin",
