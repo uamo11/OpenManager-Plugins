@@ -3,11 +3,11 @@
   "schemaVersion": 1,
   "id": "org.openmanager.music",
   "name": "OM Music",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "uamo11",
   "category": "Media",
   "icon": "icon.png",
-  "minVersionCode": 285,
+  "minVersionCode": 286,
   "code": "music",
   "description": "Search and play the songs, albums, artists and playlists of YouTube Music, with your account or without one. The quick picks have a button to play them all, and a radio of similar songs goes on when yours end. If you sign in (on the page of Google: the app does not see your password), they are your own recommendations, playlists and liked songs. Automatic downloads: twice a day, over Wi-Fi and without notifications, it leaves on the phone the songs you are most likely to play and lets go of those you no longer do, in the room that you choose. What you hear stays to be played without a connection. Favorites, your own playlists, lyrics in time with the song (LRCLIB), queue, sleep timer and controls in the notification. Unofficial; it is based on Prism (GPL-3.0). It connects to YouTube and LRCLIB. Android 7 or later.",
   "screenshots": [

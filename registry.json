@@ -1067,12 +1067,12 @@
       "format": "omplugin",
       "id": "org.openmanager.music",
       "name": "OM Music",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "uamo11",
       "description": "Search and play the songs, albums, artists and playlists of YouTube Music, with your account or without one. The quick picks have a button to play them all, and a radio of similar songs goes on when yours end. If you sign in (on the page of Google: the app does not see your password), they are your own recommendations, playlists and liked songs. Automatic downloads: twice a day, over Wi-Fi and without notifications, it leaves on the phone the songs you are most likely to play and lets go of those you no longer do, in the room that you choose. What you hear stays to be played without a connection. Favorites, your own playlists, lyrics in time with the song (LRCLIB), queue, sleep timer and controls in the notification. Unofficial; it is based on Prism (GPL-3.0). It connects to YouTube and LRCLIB. Android 7 or later.",
-      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/music-1.1.0.omplugin",
-      "sha256": "a0e972965a4d66aa214e4f436ec2019b4f3eea301b4af8b4822dfe038ebf2d39",
-      "sizeBytes": 284202,
+      "downloadUrl": "https://raw.githubusercontent.com/uamo11/OpenManager-Plugins/main/dist/music-1.1.1.omplugin",
+      "sha256": "23f888bc99d574bec560d041207689b81fc6208f414f5951ecbdacdcbf5d6a5a",
+      "sizeBytes": 284806,
       "permissions": [],
       "tags": [
         "plugin",
@@ -1105,7 +1105,7 @@
           "description": "Tìm và phát bài hát, album, nghệ sĩ và danh sách phát của YouTube Music, có hoặc không có tài khoản. Mục chọn nhanh có nút phát tất cả, và khi bài của bạn kết thúc sẽ tiếp tục bằng radio các bài tương tự. Nếu đăng nhập (trên trang của Google: ứng dụng không thấy mật khẩu), đó là đề xuất, danh sách phát và bài hát bạn thích. Tự động tải: hai lần mỗi ngày, qua Wi-Fi và không có thông báo, lưu vào điện thoại những bài bạn có khả năng nghe nhất và xóa những bài không còn nghe, trong dung lượng bạn chọn. Những gì bạn nghe được giữ lại để phát khi không có mạng. Yêu thích, danh sách riêng, lời đồng bộ (LRCLIB), hàng đợi, hẹn giờ tắt và điều khiển trong thông báo. Không chính thức; dựa trên Prism (GPL-3.0). Kết nối với YouTube và LRCLIB. Android 7 trở lên."
         }
       },
-      "minVersionCode": 285
+      "minVersionCode": 286
     },
     {
       "format": "omplugin",
